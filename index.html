@@ -309,7 +309,7 @@
                 <div>
                     <h1 class="font-serif text-2xl font-bold tracking-widest text-cosmic-100 uppercase">Cosmic Tarot</h1>
                     <p class="text-xs text-cosmic-300 tracking-wider">A Digital Portal into the Arcana & AI Insight</p>
-                    <p id="app-version" class="text-[10px] font-mono text-cosmic-300/70 tracking-wider mt-0.5" title="App version">v1.2.2</p>
+                    <p id="app-version" class="text-[10px] font-mono text-cosmic-300/70 tracking-wider mt-0.5" title="App version">v1.2.3</p>
                 </div>
             </div>
             
@@ -743,7 +743,7 @@
         const READING_SESSION_STORAGE_KEY = 'cosmic_tarot_reading_session_v1';
         const USER_SETTINGS_STORAGE_KEY = 'cosmic_tarot_user_settings_v1';
         const SERVER_STATE_ENDPOINT = '/api/state';
-        const APP_VERSION = '1.2.2'; // Keep in step with APP_VERSION in server.js
+        const APP_VERSION = '1.2.3'; // Keep in step with APP_VERSION in server.js
 
         // Show the page version plus the server's build (commit and time), and flag a mismatch.
         async function showAppVersion() {
@@ -2520,6 +2520,19 @@
             return lines.join('\n');
         }
 
+        function buildReadingPrompts(question, cardsInfo, spreadPatterns, positionExample = 'Past Context, Seven of Cups:') {
+            const systemPrompt = "You are an intuitive, direct and empathetic tarot reader. Your whole reading must answer the seeker's question. Interpret every card as it applies to that question and its details, not in general. Stay faithful to the meaning given for each card in its orientation (upright or reversed); do not substitute a different meaning. Use the card's picture and advice only as inspiration: turn them into concrete advice about the seeker's own situation, never repeat them word for word. Do not repeat the question or the card details back. Keep it brief: one short paragraph per card, then the advice line.";
+            const userPrompt = `The seeker asks: "${question}"
+
+Cards drawn, in spread order:
+${cardsInfo}
+${spreadPatterns ? `\nPatterns across the spread:\n${spreadPatterns}\n` : ''}
+Now give the reading for this exact question: "${question}"
+Write one short paragraph per card, in spread order. Start each paragraph with the position and card name, for example "${positionExample}". In each paragraph, say in two or three sentences what that card means for "${question}".
+Finish with a line starting "Advice:" giving one sentence of practical advice about "${question}".`;
+            return { systemPrompt, userPrompt };
+        }
+
         async function fetchAICosmicReading() {
             const userQuestion = document.getElementById('oracle-question').value.trim();
             const loader = document.getElementById('ai-loader');
@@ -2539,17 +2552,12 @@
             const cardsInfo = drawnCards.map(describeDrawForPrompt).join('\n');
             const spreadPatterns = buildSpreadPatterns(drawnCards);
 
-            // Construct System prompt instructions (Direct, concise, and focused on the query)
-            const systemPrompt = "You are an intuitive, direct, and empathetic Tarot Reader. Deliver a brief, highly focused reading (maximum 3 concise paragraphs). Avoid listing generic card definitions or reciting book descriptions. Instead, immediately address the seeker's question, synthesizing what the cards mean specifically in the context of their query. Stay faithful to the meaning given for each card in its orientation (upright or reversed); do not substitute a different meaning. Use the picture and advice to make the reading vivid and practical, and weave in any patterns across the spread. The card advice is general: always turn it into concrete advice about the seeker's own question and its details, never repeat it word for word.";
-            
-            // Construct user prompt with optional custom question
-            const finalQuestion = userQuestion || "A general guidance query on cosmic alignment and current life momentum.";
-            const userPrompt = `Seeker's Question: "${finalQuestion}"
-
-Drawn Cards & Placements:
-${cardsInfo}
-${spreadPatterns ? `\nPatterns across the spread:\n${spreadPatterns}\n` : ''}
-Please provide a brief, tailored reading (maximum 3 short paragraphs). Do not give raw keyword lists or generic copy-pasted definitions. For each card drawn, explain only what it means specifically in direct relation to the seeker's question, and finish with a single sentence of advice that answers the seeker's question directly, using the specific details they gave. Keep it compact, targeted, and powerful.`;
+            // Build the prompts. Small local models lose track of a question stated only at the top,
+            // so the question is repeated at the end, right before the model starts writing.
+            const finalQuestion = userQuestion || "General guidance on my current situation and where it is heading.";
+            const firstDraw = drawnCards[0];
+            const positionExample = firstDraw ? `${SPREADS[currentSpread][0].label}, ${firstDraw.card.name}${firstDraw.isReversed ? ' (Reversed)' : ''}:` : undefined;
+            const { systemPrompt, userPrompt } = buildReadingPrompts(finalQuestion, cardsInfo, spreadPatterns, positionExample);
 
             try {
                 let text = "";
