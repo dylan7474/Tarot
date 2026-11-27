@@ -6,7 +6,7 @@ const path = require('node:path');
 const PORT = Number(process.env.PORT || 8000);
 
 // Bump APP_VERSION with every release (and APP_VERSION in index.html to match).
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.2.1';
 // deploy.sh writes build-info.json (git commit + build time) into the image.
 const BUILD_INFO = (() => {
   try {
@@ -188,9 +188,12 @@ async function downloadAsset(relativePath, destinationPath) {
 
 // Write to a temporary file and rename it into place, so an interrupted download
 // never leaves a truncated file that later looks like a complete cached asset.
+let temporaryFileCounter = 0;
+
 async function writeFileAtomic(destinationPath, payload) {
   await fs.mkdir(path.dirname(destinationPath), { recursive: true });
-  const temporaryPath = `${destinationPath}.${process.pid}.tmp`;
+  temporaryFileCounter += 1;
+  const temporaryPath = `${destinationPath}.${process.pid}.${temporaryFileCounter}.tmp`;
   await fs.writeFile(temporaryPath, payload);
   await fs.rename(temporaryPath, destinationPath);
 }
@@ -338,14 +341,43 @@ async function generateAiReading({ system, prompt }) {
   return result?.candidates?.[0]?.content?.parts?.[0]?.text;
 }
 
-async function readState() {
+// Older versions could leave a valid JSON document followed by leftover bytes when saves
+// overlapped. Recover the valid part, keep a copy of the damaged file, and carry on.
+function parseStateWithRecovery(content) {
   try {
-    const content = await fs.readFile(STATE_FILE, 'utf8');
-    return { ...defaultState, ...JSON.parse(content) };
+    return { state: JSON.parse(content), recovered: false };
   } catch (error) {
-    if (error.code === 'ENOENT') return defaultState;
+    const match = /position (\d+)/.exec(error.message);
+    if (match) {
+      try {
+        return { state: JSON.parse(content.slice(0, Number(match[1]))), recovered: true };
+      } catch (innerError) {
+        // fall through
+      }
+    }
+    return { state: null, recovered: true };
+  }
+}
+
+async function readState() {
+  let content;
+  try {
+    content = await fs.readFile(STATE_FILE, 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return { ...defaultState };
     throw error;
   }
+
+  const { state, recovered } = parseStateWithRecovery(content);
+  if (recovered) {
+    const backupPath = `${STATE_FILE}.damaged-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+    await fs.writeFile(backupPath, content).catch(() => {});
+    console.warn(`State file was damaged; ${state ? 'recovered its valid part' : 'starting from defaults'} (copy kept at ${backupPath}).`);
+    const repaired = { ...defaultState, ...(state || {}) };
+    await writeFileAtomic(STATE_FILE, `${JSON.stringify(repaired, null, 2)}\n`);
+    return repaired;
+  }
+  return { ...defaultState, ...state };
 }
 
 async function writeState(state) {
@@ -353,6 +385,14 @@ async function writeState(state) {
   const nextState = { ...defaultState, ...state, updatedAt: new Date().toISOString() };
   await writeFileAtomic(STATE_FILE, `${JSON.stringify(nextState, null, 2)}\n`);
   return nextState;
+}
+
+// The page saves on every keystroke, so run each read-modify-write of the state one at a time.
+let stateQueue = Promise.resolve();
+function withStateLock(task) {
+  const run = stateQueue.then(task, task);
+  stateQueue = run.catch(() => {});
+  return run;
 }
 
 function readRequestBody(request) {
@@ -427,16 +467,19 @@ const server = http.createServer(async (request, response) => {
 
     if (url.pathname === '/api/state') {
       if (request.method === 'GET') {
-        sendJson(response, 200, publicState(await readState()));
+        sendJson(response, 200, publicState(await withStateLock(readState)));
         return;
       }
 
       if (request.method === 'PUT') {
         const body = await readRequestBody(request);
         const { geminiApiKey, geminiKeySet, ...incoming } = body ? JSON.parse(body) : {};
-        const current = await readState();
         // The key is only changed through /api/gemini-key, never by a settings sync.
-        sendJson(response, 200, publicState(await writeState({ ...incoming, geminiApiKey: current.geminiApiKey })));
+        const saved = await withStateLock(async () => {
+          const current = await readState();
+          return writeState({ ...incoming, geminiApiKey: current.geminiApiKey });
+        });
+        sendJson(response, 200, publicState(saved));
         return;
       }
 
@@ -451,8 +494,10 @@ const server = http.createServer(async (request, response) => {
       }
       const body = await readRequestBody(request);
       const { key } = body ? JSON.parse(body) : {};
-      const current = await readState();
-      const saved = await writeState({ ...current, geminiApiKey: typeof key === 'string' ? key.trim() : '' });
+      const saved = await withStateLock(async () => {
+        const current = await readState();
+        return writeState({ ...current, geminiApiKey: typeof key === 'string' ? key.trim() : '' });
+      });
       sendJson(response, 200, publicState(saved));
       return;
     }
