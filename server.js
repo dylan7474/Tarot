@@ -6,7 +6,7 @@ const path = require('node:path');
 const PORT = Number(process.env.PORT || 8000);
 
 // Bump APP_VERSION with every release (and APP_VERSION in index.html to match).
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.2.2';
 // deploy.sh writes build-info.json (git commit + build time) into the image.
 const BUILD_INFO = (() => {
   try {
@@ -323,12 +323,20 @@ async function generateAiReading({ system, prompt }) {
   const state = await readState();
   if (state.aiProvider === 'ollama') {
     if (!state.ollamaModel) throw new Error('No Ollama model selected. Choose one in AI Setup.');
-    const result = await requestJson(`${cleanOllamaAddress(state.ollamaAddress)}/api/generate`, {
-      method: 'POST',
-      body: { model: state.ollamaModel, system, prompt, stream: false },
-      timeoutMs: AI_TIMEOUT_MS,
-    });
-    return result && result.response;
+    const address = cleanOllamaAddress(state.ollamaAddress);
+    try {
+      const result = await requestJson(`${address}/api/generate`, {
+        method: 'POST',
+        body: { model: state.ollamaModel, system, prompt, stream: false },
+        timeoutMs: AI_TIMEOUT_MS,
+      });
+      return result && result.response;
+    } catch (error) {
+      if (/\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(`${address}/`)) {
+        throw new Error(`${describeError(error)}. The Ollama address is ${address}, but to this server "localhost" means the server itself. In AI Setup, use the Ollama machine's LAN address (or http://host.docker.internal:11434 if Ollama runs on the Docker host).`);
+      }
+      throw error;
+    }
   }
 
   if (!state.geminiApiKey) throw new Error('No Gemini API key saved. Add one in AI Setup.');
@@ -512,7 +520,7 @@ const server = http.createServer(async (request, response) => {
         const data = await requestJson(`${address}/api/tags`, { timeoutMs: 10 * 1000 });
         sendJson(response, 200, { models: (data && data.models) || [] });
       } catch (error) {
-        sendJson(response, 502, { error: describeError(error) });
+        sendJson(response, 424, { error: describeError(error) }); // not 502: proxies such as Cloudflare replace 502 bodies with their own page
       }
       return;
     }
@@ -534,7 +542,7 @@ const server = http.createServer(async (request, response) => {
         sendJson(response, 200, { text });
       } catch (error) {
         console.error(`AI reading failed: ${describeError(error)}`);
-        sendJson(response, 502, { error: describeError(error) });
+        sendJson(response, 424, { error: describeError(error) }); // not 502: proxies such as Cloudflare replace 502 bodies with their own page
       }
       return;
     }
