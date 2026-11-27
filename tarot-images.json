@@ -25,7 +25,9 @@
           "Recklessness or a careless risk taken without looking where you are stepping.",
           "Holding back from a new beginning out of fear, or acting foolishly and naively."
         ]
-      }
+      },
+      "imagery": "A young traveller with a small bundle and a white rose steps towards a cliff edge, a little dog at his heels and the sun behind him.",
+      "advice": "Take the first step with an open mind, but glance down before you leap."
     },
     {
       "name": "The Magician",
@@ -50,7 +52,9 @@
           "Manipulation, trickery or talents used for selfish ends.",
           "Untapped potential, poor planning or scattered energy that never becomes action."
         ]
-      }
+      },
+      "imagery": "A magician raises a wand to the sky and points to the earth; a cup, sword, pentacle and wand lie on his table beneath an infinity sign.",
+      "advice": "Use the skills and resources already in front of you, and act with clear intent."
     },
     {
       "name": "The High Priestess",
@@ -75,7 +79,9 @@
           "Ignoring your inner voice or being cut off from your intuition.",
           "Secrets, hidden agendas or surface appearances that mislead."
         ]
-      }
+      },
+      "imagery": "A veiled priestess sits between a black and a white pillar with a scroll in her lap and a crescent moon at her feet.",
+      "advice": "Be still and listen inward before acting; not everything needs to be said yet."
     },
     {
       "name": "The Empress",
@@ -100,7 +106,9 @@
           "Creative block or neglecting your own needs while caring for others.",
           "Smothering, dependence or a lack of growth in the home or a project."
         ]
-      }
+      },
+      "imagery": "A crowned woman reclines on cushions in a lush garden of ripening wheat, a stream and forest behind her.",
+      "advice": "Nurture what you want to grow, including yourself, and let it take its natural time."
     },
     {
       "name": "The Emperor",
@@ -125,7 +133,9 @@
           "Domination, rigidity or abuse of power.",
           "Lack of discipline or structure, or rebellion against authority."
         ]
-      }
+      },
+      "imagery": "A stern, armoured ruler sits on a stone throne carved with rams' heads, holding a sceptre and orb before barren mountains.",
+      "advice": "Bring order: set clear rules and boundaries and take responsibility for leading."
     },
     {
       "name": "The Hierophant",
@@ -150,7 +160,9 @@
           "Challenging convention and finding your own beliefs.",
           "Rigid dogma, restriction or rules followed without understanding."
         ]
-      }
+      },
+      "imagery": "A religious teacher sits between two pillars, blessing two kneeling followers, with crossed keys at his feet.",
+      "advice": "Learn from established wisdom or a mentor, then decide what you truly believe."
     },
     {
       "name": "The Lovers",
@@ -175,7 +187,9 @@
           "Disharmony, imbalance or a relationship out of alignment.",
           "Misaligned values, temptation or avoiding responsibility for a choice."
         ]
-      }
+      },
+      "imagery": "A naked man and woman stand beneath an angel in the sun; behind her is a tree with a serpent, behind him a tree of flames.",
+      "advice": "Choose from your real values, in love and in life, and commit to the choice."
     },
     {
       "name": "The Chariot",
@@ -200,7 +214,9 @@
           "Lack of direction or control; being pulled in different directions.",
           "Aggression, obstacles or a loss of willpower stalling progress."
         ]
-      }
+      },
+      "imagery": "A crowned warrior stands in a chariot drawn by a black and a white sphinx, holding no reins, a city behind him.",
+      "advice": "Hold steady and steer by willpower; keep opposing pulls in check and drive on."
     },
     {
       "name": "Strength",
@@ -225,7 +241,9 @@
           "Self-doubt, low confidence or feeling drained of energy.",
           "Losing control of raw emotions or impulses."
         ]
-      }
+      },
+      "imagery": "A woman in white gently closes the jaws of a lion, an infinity sign above her head.",
+      "advice": "Meet the challenge with calm patience and kindness rather than force."
     },
     {
       "name": "The Hermit",
@@ -250,7 +268,9 @@
           "Isolation or loneliness that has gone too far.",
           "Withdrawal from the world, or refusing to look within."
         ]
-      }
+      },
+      "imagery": "An old hooded man stands alone on a snowy peak, holding up a lantern with a star inside and leaning on a staff.",
+      "advice": "Take time alone to reflect; the answer comes from looking within."
     },
     {
       "name": "Wheel of Fortune",
@@ -275,7 +295,9 @@
           "Bad luck, setbacks or a run of unwelcome change.",
           "Resisting change, or repeating the same pattern instead of breaking the cycle."
         ]
-      }
+      },
+      "imagery": "A great wheel marked with letters and symbols turns in the clouds, a sphinx on top, a serpent and a jackal-headed figure on its sides, winged creatures in the corners.",
+      "advice": "Accept that circumstances are shifting; adapt and make the most of the turn."
     },
     {
       "name": "Justice",
@@ -300,7 +322,9 @@
           "Unfairness, dishonesty or a lack of accountability.",
           "Avoiding the consequences of your actions, or an unjust decision."
         ]
-      }
+      },
+      "imagery": "A crowned figure sits between two pillars holding upright a double-edged sword in one hand and scales in the other.",
+      "advice": "Be honest and fair, weigh the facts, and accept the consequences of your choices."
     },
     {
       "name": "The Hanged Man",
@@ -325,7 +349,9 @@
           "Stalling, indecision or delays that achieve nothing.",
           "Resisting a needed pause, or making pointless sacrifices."
         ]
-      }
+      },
+      "imagery": "A calm man hangs upside down by one foot from a living tree, a halo of light around his head.",
+      "advice": "Stop forcing it; pause, let go and look at the situation from another angle."
     },
     {
       "name": "Death",
@@ -350,7 +376,9 @@
           "Resisting change and clinging to what has already ended.",
           "Stagnation, fear of endings or a transition that drags on."
         ]
-      }
+      },
+      "imagery": "A skeleton in black armour rides a white horse carrying a banner with a white rose; a king lies fallen and the sun rises between two towers.",
+      "advice": "Let what is finished end cleanly so something new can begin."
     },
     {
       "name": "Temperance",
@@ -375,7 +403,9 @@
           "Imbalance, excess or overindulgence.",
           "Impatience, conflict or a lack of long-term vision."
         ]
-      }
+      },
+      "imagery": "A winged angel pours water between two cups, one foot on land and one in a pool, a path leading to distant mountains.",
+      "advice": "Find the middle way; combine things in moderation and be patient."
     },
     {
       "name": "The Devil",
@@ -400,7 +430,9 @@
           "Release: breaking free from an addiction or restriction.",
           "Facing your shadow and reclaiming your power and independence."
         ]
-      }
+      },
+      "imagery": "A horned devil squats on a pedestal above a naked man and woman chained loosely to it by their necks.",
+      "advice": "Name what has a hold on you; the chains are loose enough to lift off."
     },
     {
       "name": "The Tower",
@@ -425,7 +457,9 @@
           "Avoiding a needed disaster or delaying the inevitable.",
           "Fear of change, or a crisis that is internal rather than external."
         ]
-      }
+      },
+      "imagery": "Lightning strikes a tall tower on a crag, knocking off its crown; flames burst out and two people fall headlong.",
+      "advice": "Let false structures fall; the shock clears the ground for the truth."
     },
     {
       "name": "The Star",
@@ -450,7 +484,9 @@
           "Despair, lost faith or discouragement.",
           "Feeling disconnected or uninspired; hope needs rekindling."
         ]
-      }
+      },
+      "imagery": "A naked woman kneels by a pool under a large bright star and seven smaller ones, pouring water onto the land and into the pool.",
+      "advice": "Keep faith and let yourself heal; things are getting better."
     },
     {
       "name": "The Moon",
@@ -475,7 +511,9 @@
           "Confusion lifting and the truth emerging.",
           "Releasing fear and anxiety, or facing a deception that is now exposed."
         ]
-      }
+      },
+      "imagery": "A moon with a face shines between two towers; a dog and a wolf howl at it and a crayfish crawls from a pool onto a winding path.",
+      "advice": "Go carefully, trust your instincts and do not take things at face value."
     },
     {
       "name": "The Sun",
@@ -500,7 +538,9 @@
           "Temporary sadness or a dimmed outlook; the sun is behind a cloud.",
           "Delayed success, or overconfidence and unrealistic optimism."
         ]
-      }
+      },
+      "imagery": "A smiling child rides a white horse beneath a radiant sun, sunflowers blooming over a wall behind.",
+      "advice": "Enjoy the good times and share your warmth; be open and confident."
     },
     {
       "name": "Judgement",
@@ -525,7 +565,9 @@
           "Self-doubt and harsh self-judgement.",
           "Ignoring the call, or refusing to learn from the past."
         ]
-      }
+      },
+      "imagery": "An angel blows a trumpet from the clouds as naked figures rise from their coffins with arms outstretched.",
+      "advice": "Answer the call: review the past honestly, forgive, and begin again."
     },
     {
       "name": "The World",
@@ -550,7 +592,9 @@
           "Incompletion, loose ends or lack of closure.",
           "Delays, or taking shortcuts to reach the finish."
         ]
-      }
+      },
+      "imagery": "A dancing figure holding two wands floats inside a laurel wreath, with a figure in each corner: angel, eagle, bull and lion.",
+      "advice": "Celebrate what you have completed, then get ready for the next cycle."
     },
     {
       "name": "Ace of Wands",
@@ -575,7 +619,9 @@
           "Delays, lack of motivation or a false start.",
           "An idea that fizzles out before it gets going."
         ]
-      }
+      },
+      "imagery": "A hand emerges from a cloud holding a sprouting wooden wand, a castle on a hill in the distance.",
+      "advice": "Act on the idea while the enthusiasm is fresh."
     },
     {
       "name": "Two of Wands",
@@ -600,7 +646,9 @@
           "Fear of the unknown or playing it too safe.",
           "Poor planning, or lack of vision holding you back."
         ]
-      }
+      },
+      "imagery": "A man stands on castle battlements holding a globe, a wand in his other hand, looking out over land and sea.",
+      "advice": "Make a plan and decide where you want to go before setting out."
     },
     {
       "name": "Three of Wands",
@@ -625,7 +673,9 @@
           "Obstacles, delays or plans that fall short.",
           "Lack of foresight, or frustration at slow results."
         ]
-      }
+      },
+      "imagery": "A man stands on a cliff with his back turned, watching ships sail across the sea, three wands planted around him.",
+      "advice": "Look ahead and widen your horizons; your plans are moving."
     },
     {
       "name": "Four of Wands",
@@ -650,7 +700,9 @@
           "Tension at home or a lack of support.",
           "A cancelled celebration, or feeling unwelcome or in transition."
         ]
-      }
+      },
+      "imagery": "Four wands hung with a flower garland form a canopy; two figures raise bouquets in celebration before a castle.",
+      "advice": "Celebrate milestones with the people who matter to you."
     },
     {
       "name": "Five of Wands",
@@ -675,7 +727,9 @@
           "Avoiding conflict, or the struggle coming to an end.",
           "Inner conflict, or tension simmering below the surface."
         ]
-      }
+      },
+      "imagery": "Five young men brandish wands at each other in a chaotic scuffle.",
+      "advice": "Handle the competition fairly; turn the clash into healthy rivalry or step out of it."
     },
     {
       "name": "Six of Wands",
@@ -700,7 +754,9 @@
           "Lack of recognition, a fall from grace or a private success.",
           "Egotism, or self-doubt despite achievement."
         ]
-      }
+      },
+      "imagery": "A rider wearing a laurel wreath parades on a white horse, holding a wand with a wreath, a crowd with wands around him.",
+      "advice": "Accept the recognition graciously and keep your feet on the ground."
     },
     {
       "name": "Seven of Wands",
@@ -725,7 +781,9 @@
           "Feeling overwhelmed or giving up the fight.",
           "Exhaustion, or being too defensive."
         ]
-      }
+      },
+      "imagery": "A man on a hilltop defends himself with a wand against six wands rising from below.",
+      "advice": "Stand your ground on what matters to you and do not give up."
     },
     {
       "name": "Eight of Wands",
@@ -750,7 +808,9 @@
           "Delays, frustration or waiting.",
           "Rushing too fast, or energy scattered in all directions."
         ]
-      }
+      },
+      "imagery": "Eight wands fly through clear sky over open country, all pointing the same way.",
+      "advice": "Move quickly while things are flowing; respond promptly to news."
     },
     {
       "name": "Nine of Wands",
@@ -775,7 +835,9 @@
           "Paranoia, defensiveness or exhaustion.",
           "Being on the verge of giving up, or refusing help."
         ]
-      }
+      },
+      "imagery": "A wounded man with a bandaged head grips a wand and glances warily at eight wands standing behind him like a fence.",
+      "advice": "Hold on a little longer; you are close, but rest and accept help."
     },
     {
       "name": "Ten of Wands",
@@ -800,7 +862,9 @@
           "Putting down a burden, delegating or saying no.",
           "Collapse under pressure, or refusing to let go of responsibilities."
         ]
-      }
+      },
+      "imagery": "A man bends under the weight of ten wands he carries in his arms towards a distant town.",
+      "advice": "Put some of the load down: delegate, prioritise or say no."
     },
     {
       "name": "Page of Wands",
@@ -825,7 +889,9 @@
           "Lack of direction, or ideas without follow-through.",
           "Impatience, hasty decisions or bad news."
         ]
-      }
+      },
+      "imagery": "A young man in a desert landscape holds a tall wand and looks at it with curiosity, salamanders on his tunic.",
+      "advice": "Follow your curiosity and explore the new idea, but plan the next step too."
     },
     {
       "name": "Knight of Wands",
@@ -850,7 +916,9 @@
           "Recklessness, haste or a scattered temper.",
           "Frustration, delays, or starting things without finishing them."
         ]
-      }
+      },
+      "imagery": "A knight in armour charges on a rearing horse, wand raised, pyramids in the distance.",
+      "advice": "Channel the energy into action, but do not rush in recklessly."
     },
     {
       "name": "Queen of Wands",
@@ -875,7 +943,9 @@
           "Self-doubt, jealousy or insecurity.",
           "Selfishness, demanding behaviour or a quick temper."
         ]
-      }
+      },
+      "imagery": "A queen sits on a throne decorated with lions, holding a wand and a sunflower, a black cat at her feet.",
+      "advice": "Be confident and warm, and let your enthusiasm lead others."
     },
     {
       "name": "King of Wands",
@@ -900,7 +970,9 @@
           "Impulsiveness, arrogance or high expectations of others.",
           "Ruthless or overbearing leadership."
         ]
-      }
+      },
+      "imagery": "A king sits on a throne decorated with lions and salamanders, holding a flowering wand, a small salamander at his feet.",
+      "advice": "Lead with vision and boldness; take charge of the big picture."
     },
     {
       "name": "Ace of Cups",
@@ -925,7 +997,9 @@
           "Emotional loss, blocked feelings or emptiness.",
           "Love that is held back, or giving without receiving."
         ]
-      }
+      },
+      "imagery": "A hand emerges from a cloud holding a cup overflowing with five streams of water; a dove carries a wafer down into it above a lily pond.",
+      "advice": "Open your heart to the new feeling or connection that is offered."
     },
     {
       "name": "Two of Cups",
@@ -950,7 +1024,9 @@
           "Breakup, imbalance or disharmony in a relationship.",
           "Mistrust, or a broken communication between two people."
         ]
-      }
+      },
+      "imagery": "A young man and woman exchange cups and pledge to each other, a winged lion's head above a caduceus between them.",
+      "advice": "Meet the other person as an equal; mutual respect and care will grow the bond."
     },
     {
       "name": "Three of Cups",
@@ -975,7 +1051,9 @@
           "Overindulgence, gossip or excess.",
           "Isolation, or a third party coming between people."
         ]
-      }
+      },
+      "imagery": "Three women raise their cups together in a dance, surrounded by fruit and harvest.",
+      "advice": "Gather with friends and celebrate; let your community support you."
     },
     {
       "name": "Four of Cups",
@@ -1000,7 +1078,9 @@
           "Waking up to new possibilities and accepting the offer.",
           "Withdrawal ending, or sudden clarity after a slump."
         ]
-      }
+      },
+      "imagery": "A young man sits under a tree with arms folded, staring at three cups on the grass while a hand from a cloud offers him a fourth.",
+      "advice": "Look up from what is missing and notice what is being offered."
     },
     {
       "name": "Five of Cups",
@@ -1025,7 +1105,9 @@
           "Acceptance and moving on after loss.",
           "Finding peace, forgiveness and the cups still standing."
         ]
-      }
+      },
+      "imagery": "A figure in a black cloak looks down at three spilled cups, not seeing the two cups still standing behind; a bridge leads to a house.",
+      "advice": "Grieve the loss, then turn round to see what still remains."
     },
     {
       "name": "Six of Cups",
@@ -1050,7 +1132,9 @@
           "Living in the past or idealising it.",
           "Leaving home, or moving forward and letting old memories go."
         ]
-      }
+      },
+      "imagery": "A boy gives a girl a cup filled with white flowers in a courtyard, other cups of flowers around them.",
+      "advice": "Draw comfort from good memories and old friends, and be kind."
     },
     {
       "name": "Seven of Cups",
@@ -1075,7 +1159,9 @@
           "Clarity: seeing through illusions and making a firm choice.",
           "Focus returns, or overwhelm from too many options."
         ]
-      }
+      },
+      "imagery": "A figure stands before seven cups floating in clouds, each holding something different: a head, a veiled figure, a snake, a castle, jewels, a wreath, a dragon.",
+      "advice": "Pick one realistic option and commit; do not chase every dream at once."
     },
     {
       "name": "Eight of Cups",
@@ -1100,7 +1186,9 @@
           "Fear of moving on, or staying out of obligation.",
           "Aimless drifting, or trying one more time before leaving."
         ]
-      }
+      },
+      "imagery": "A cloaked figure with a staff walks away from eight stacked cups towards barren mountains under the moon.",
+      "advice": "Have the courage to leave what no longer fulfils you."
     },
     {
       "name": "Nine of Cups",
@@ -1125,7 +1213,9 @@
           "Smugness, overindulgence or materialism.",
           "Inner unhappiness despite outward success, or a wish that is delayed."
         ]
-      }
+      },
+      "imagery": "A contented man sits with arms crossed in front of nine cups arranged on a curved, cloth-covered shelf.",
+      "advice": "Enjoy what you have achieved and be grateful for it."
     },
     {
       "name": "Ten of Cups",
@@ -1150,7 +1240,9 @@
           "Family conflict, broken harmony or misaligned values.",
           "Disconnection at home, or an idealised picture that does not match reality."
         ]
-      }
+      },
+      "imagery": "A couple stand with arms raised under a rainbow of ten cups while two children dance beside them, a house in the distance.",
+      "advice": "Invest in the relationships and home life that make you happy."
     },
     {
       "name": "Page of Cups",
@@ -1175,7 +1267,9 @@
           "Emotional immaturity or creative block.",
           "Unrealistic dreams, or moodiness and insecurity."
         ]
-      }
+      },
+      "imagery": "A young man in a floral tunic stands by the sea, looking with surprise at a fish poking its head out of his cup.",
+      "advice": "Stay open to unexpected feelings and creative ideas, however odd they seem."
     },
     {
       "name": "Knight of Cups",
@@ -1200,7 +1294,9 @@
           "Moodiness, unrealistic expectations or jealousy.",
           "Empty promises, or being swept away by fantasy."
         ]
-      }
+      },
+      "imagery": "A knight on a calm white horse rides slowly, holding a cup out before him, wings on his helmet and heels.",
+      "advice": "Follow your heart, but check that the offer is real and not only a dream."
     },
     {
       "name": "Queen of Cups",
@@ -1225,7 +1321,9 @@
           "Emotional insecurity, codependency or martyrdom.",
           "Feelings overwhelming judgement, or neglecting self-care."
         ]
-      }
+      },
+      "imagery": "A queen sits on a throne at the water's edge, gazing at an ornate closed cup, her throne carved with sea creatures.",
+      "advice": "Lead with empathy and trust your intuition, while caring for yourself too."
     },
     {
       "name": "King of Cups",
@@ -1250,7 +1348,9 @@
           "Emotional manipulation, coldness or moodiness.",
           "Feelings suppressed or kept volatile below the surface."
         ]
-      }
+      },
+      "imagery": "A king on a throne floating on a rough sea holds a cup and sceptre calmly, a fish leaping and a ship behind him.",
+      "advice": "Stay calm and balanced; respond to emotions with wisdom, not reaction."
     },
     {
       "name": "Ace of Swords",
@@ -1275,7 +1375,9 @@
           "Confusion, misinformation or clouded judgement.",
           "Harsh words, or ideas that lack clarity."
         ]
-      }
+      },
+      "imagery": "A hand emerges from a cloud gripping an upright sword topped with a crown hung with olive and palm, above mountains.",
+      "advice": "Cut through the confusion: get the facts and speak plainly."
     },
     {
       "name": "Two of Swords",
@@ -1300,7 +1402,9 @@
           "Information overload or a decision forced on you.",
           "Confusion ending, or the truth finally coming out."
         ]
-      }
+      },
+      "imagery": "A blindfolded woman sits on a bench with two swords crossed over her chest, a sea with rocks behind her under a crescent moon.",
+      "advice": "Take off the blindfold, look at the facts and make the decision."
     },
     {
       "name": "Three of Swords",
@@ -1325,7 +1429,9 @@
           "Recovery: releasing pain and beginning to forgive.",
           "Optimism returning, or holding on to old hurts."
         ]
-      }
+      },
+      "imagery": "A red heart is pierced by three swords against a grey, rainy sky.",
+      "advice": "Let yourself feel the hurt so it can heal; do not hide from the truth."
     },
     {
       "name": "Four of Swords",
@@ -1350,7 +1456,9 @@
           "Restlessness, burnout or refusing to rest.",
           "Re-awakening and returning to activity after a break."
         ]
-      }
+      },
+      "imagery": "A knight lies as if in sleep on a tomb in a church, hands together in prayer, three swords on the wall and one beneath him.",
+      "advice": "Rest and recover now; take a break before the next push."
     },
     {
       "name": "Five of Swords",
@@ -1375,7 +1483,9 @@
           "Reconciliation and making amends.",
           "Past resentment lingering, or walking away from a fight."
         ]
-      }
+      },
+      "imagery": "A smirking man gathers swords while two defeated figures walk away towards the sea under a stormy sky.",
+      "advice": "Ask whether winning is worth the cost; pick your battles."
     },
     {
       "name": "Six of Swords",
@@ -1400,7 +1510,9 @@
           "Unfinished business, or resistance to moving on.",
           "Being stuck, or carrying old baggage into the new place."
         ]
-      }
+      },
+      "imagery": "A ferryman poles a boat carrying a cloaked woman and child towards a distant shore, six swords standing in the boat.",
+      "advice": "Move on towards calmer waters and leave the trouble behind."
     },
     {
       "name": "Seven of Swords",
@@ -1425,7 +1537,9 @@
           "Coming clean, or being caught out.",
           "A conscience pricking, or self-deception exposed."
         ]
-      }
+      },
+      "imagery": "A man tiptoes away from a camp carrying five swords and glancing back, two swords left standing behind him.",
+      "advice": "Be honest with others and yourself, and watch out for deception around you."
     },
     {
       "name": "Eight of Swords",
@@ -1450,7 +1564,9 @@
           "Release: freedom from restriction and new perspectives.",
           "Self-acceptance, or taking back control."
         ]
-      }
+      },
+      "imagery": "A bound and blindfolded woman stands among eight swords stuck in the ground, a castle on a cliff behind her.",
+      "advice": "Question the beliefs that hold you back; you are freer than you think."
     },
     {
       "name": "Nine of Swords",
@@ -1475,7 +1591,9 @@
           "Hope, reaching out for help and easing despair.",
           "Deep-seated anxiety, or secret fears coming to light."
         ]
-      }
+      },
+      "imagery": "A figure sits up in bed with face in hands, nine swords on the dark wall behind; the quilt is decorated with roses and symbols.",
+      "advice": "Share your worries with someone; they shrink in daylight."
     },
     {
       "name": "Ten of Swords",
@@ -1500,7 +1618,9 @@
           "Recovery and regeneration; surviving the worst.",
           "Resisting an inevitable end, or reliving old wounds."
         ]
-      }
+      },
+      "imagery": "A man lies face down with ten swords in his back beneath a black sky, while a yellow dawn breaks over calm water.",
+      "advice": "Accept that this chapter is over; from rock bottom the only way is up."
     },
     {
       "name": "Page of Swords",
@@ -1525,7 +1645,9 @@
           "Gossip, hasty words or all talk and no action.",
           "Deception, or cynicism and defensiveness."
         ]
-      }
+      },
+      "imagery": "A young man stands on a windy hilltop holding a sword upright, looking alert, clouds and birds around him.",
+      "advice": "Stay curious and observant; ask questions and think before you speak."
     },
     {
       "name": "Knight of Swords",
@@ -1550,7 +1672,9 @@
           "Rushing without thought, aggression or burnout.",
           "Restlessness, scattered energy or tactless words."
         ]
-      }
+      },
+      "imagery": "A knight charges at full gallop with sword raised, his horse racing against the wind past wind-bent trees.",
+      "advice": "Act decisively, but slow down enough to think it through."
     },
     {
       "name": "Queen of Swords",
@@ -1575,7 +1699,9 @@
           "Coldness, bitterness or cruelty.",
           "Overly critical, or judgement clouded by emotion."
         ]
-      }
+      },
+      "imagery": "A queen sits in profile on a throne high in the clouds, raising an upright sword and extending her other hand.",
+      "advice": "Be clear and honest; set boundaries and judge with an open mind."
     },
     {
       "name": "King of Swords",
@@ -1600,7 +1726,9 @@
           "Manipulation, tyranny or misuse of power.",
           "Cold, ruthless logic, or dishonest judgement."
         ]
-      }
+      },
+      "imagery": "A king sits facing forward on a throne decorated with butterflies, holding an upright sword tilted slightly, clouds and trees behind.",
+      "advice": "Decide with logic and integrity; be fair and clear in what you say."
     },
     {
       "name": "Ace of Pentacles",
@@ -1625,7 +1753,9 @@
           "A lost opportunity or poor financial planning.",
           "Scarcity mindset, or an offer that falls through."
         ]
-      }
+      },
+      "imagery": "A hand emerges from a cloud holding a golden pentacle over a garden with a hedge archway leading to mountains.",
+      "advice": "Seize the practical opportunity and plant the seed for long-term gain."
     },
     {
       "name": "Two of Pentacles",
@@ -1650,7 +1780,9 @@
           "Overcommitment, disorganisation or dropped balls.",
           "Financial mess, or needing to reprioritise."
         ]
-      }
+      },
+      "imagery": "A young man dances while juggling two pentacles linked by an infinity loop; ships ride high waves behind him.",
+      "advice": "Stay flexible and prioritise; keep the balls in the air without overcommitting."
     },
     {
       "name": "Three of Pentacles",
@@ -1675,7 +1807,9 @@
           "Lack of teamwork, disharmony or poor quality.",
           "Working alone, or lack of commitment to the project."
         ]
-      }
+      },
+      "imagery": "A stonemason works on a cathedral arch while a monk and a nobleman hold the plans and discuss them with him.",
+      "advice": "Work with others and value each person's skill."
     },
     {
       "name": "Four of Pentacles",
@@ -1700,7 +1834,9 @@
           "Greed, materialism or possessiveness.",
           "Letting go of control, or reckless spending."
         ]
-      }
+      },
+      "imagery": "A crowned man sits clutching a pentacle to his chest, one on his crown and one under each foot, a city behind him.",
+      "advice": "Keep things secure, but do not hold so tight that nothing can grow."
     },
     {
       "name": "Five of Pentacles",
@@ -1725,7 +1861,9 @@
           "Recovery from hardship and accepting help.",
           "Spiritual or financial improvement after a difficult time."
         ]
-      }
+      },
+      "imagery": "Two ragged figures, one on crutches, trudge through the snow past a lit church window.",
+      "advice": "Ask for help when times are hard; support is closer than it seems."
     },
     {
       "name": "Six of Pentacles",
@@ -1750,7 +1888,9 @@
           "Strings attached, debt or one-sided giving.",
           "Self-care neglected, or power imbalance in giving."
         ]
-      }
+      },
+      "imagery": "A merchant holds a set of scales and gives coins to two kneeling beggars.",
+      "advice": "Give and receive fairly; share what you can and accept help when needed."
     },
     {
       "name": "Seven of Pentacles",
@@ -1775,7 +1915,9 @@
           "Impatience, or effort with little reward.",
           "Poor investment, or questioning whether to keep going."
         ]
-      }
+      },
+      "imagery": "A farmer leans on his hoe and gazes at seven pentacles growing on a bush.",
+      "advice": "Be patient and assess your progress; keep investing in what is growing."
     },
     {
       "name": "Eight of Pentacles",
@@ -1800,7 +1942,9 @@
           "Perfectionism, or misdirected effort.",
           "Boredom, lack of focus or cutting corners."
         ]
-      }
+      },
+      "imagery": "A craftsman sits at a bench carefully carving pentacles, finished ones hanging on a post beside him.",
+      "advice": "Put in the steady practice; quality comes from attention to detail."
     },
     {
       "name": "Nine of Pentacles",
@@ -1825,7 +1969,9 @@
           "Overspending, or over-investment in work.",
           "Lack of independence, or a superficial show of success."
         ]
-      }
+      },
+      "imagery": "A finely dressed woman stands in a vineyard full of pentacles, a hooded falcon on her gloved hand.",
+      "advice": "Enjoy the independence and comfort you have earned."
     },
     {
       "name": "Ten of Pentacles",
@@ -1850,7 +1996,9 @@
           "Family disputes over money, or financial failure.",
           "Loss of legacy, or short-term thinking."
         ]
-      }
+      },
+      "imagery": "An old man with two dogs sits by an archway as a couple and child stand in a courtyard, ten pentacles arranged across the scene.",
+      "advice": "Think long term: build security for your family and the future."
     },
     {
       "name": "Page of Pentacles",
@@ -1875,7 +2023,9 @@
           "Lack of progress, procrastination or poor planning.",
           "Laziness, or missed lessons."
         ]
-      }
+      },
+      "imagery": "A young man stands in a green field holding up a pentacle and studying it intently.",
+      "advice": "Commit to learning and make a practical plan for your goal."
     },
     {
       "name": "Knight of Pentacles",
@@ -1900,7 +2050,9 @@
           "Stagnation, boredom or feeling stuck in a rut.",
           "Laziness, or perfectionism slowing everything down."
         ]
-      }
+      },
+      "imagery": "A knight sits still on a heavy black horse in a ploughed field, holding a pentacle and looking at it.",
+      "advice": "Keep going steadily; reliability and routine will get you there."
     },
     {
       "name": "Queen of Pentacles",
@@ -1925,7 +2077,9 @@
           "Self-neglect, or work-home imbalance.",
           "Smothering, or financial insecurity and worry."
         ]
-      }
+      },
+      "imagery": "A queen sits on a throne in a flowering garden, holding a pentacle in her lap, a rabbit at her feet.",
+      "advice": "Look after practical needs and people with warm, down-to-earth care."
     },
     {
       "name": "King of Pentacles",
@@ -1950,7 +2104,9 @@
           "Greed, stubbornness or obsession with money.",
           "Poor financial decisions, or using wealth to control."
         ]
-      }
+      },
+      "imagery": "A king in robes embroidered with grapes sits on a throne decorated with bulls, holding a pentacle and sceptre, a castle behind him.",
+      "advice": "Build on your success with discipline and use your resources wisely."
     }
   ]
 }

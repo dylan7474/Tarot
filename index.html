@@ -309,7 +309,7 @@
                 <div>
                     <h1 class="font-serif text-2xl font-bold tracking-widest text-cosmic-100 uppercase">Cosmic Tarot</h1>
                     <p class="text-xs text-cosmic-300 tracking-wider">A Digital Portal into the Arcana & AI Insight</p>
-                    <p id="app-version" class="text-[10px] font-mono text-cosmic-300/70 tracking-wider mt-0.5" title="App version">v1.1.0</p>
+                    <p id="app-version" class="text-[10px] font-mono text-cosmic-300/70 tracking-wider mt-0.5" title="App version">v1.2.0</p>
                 </div>
             </div>
             
@@ -743,7 +743,7 @@
         const READING_SESSION_STORAGE_KEY = 'cosmic_tarot_reading_session_v1';
         const USER_SETTINGS_STORAGE_KEY = 'cosmic_tarot_user_settings_v1';
         const SERVER_STATE_ENDPOINT = '/api/state';
-        const APP_VERSION = '1.1.0'; // Keep in step with APP_VERSION in server.js
+        const APP_VERSION = '1.2.0'; // Keep in step with APP_VERSION in server.js
 
         // Show the page version plus the server's build (commit and time), and flag a mismatch.
         async function showAppVersion() {
@@ -2453,6 +2453,73 @@
             }
         }
 
+        // --- Reading context for the AI: suit themes and patterns across the spread ---
+        const SUIT_CONTEXT = {
+            wands: 'Wands (Fire): energy, ambition, creativity and action',
+            cups: 'Cups (Water): emotions, relationships and intuition',
+            swords: 'Swords (Air): thoughts, communication, conflict and truth',
+            pentacles: 'Pentacles (Earth): money, work, the body and material security'
+        };
+        const RANK_WORDS = ['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Page', 'Knight', 'Queen', 'King'];
+        const PLURAL_RANKS = { Six: 'Sixes' };
+
+        // Card data comes from different sources, so read suit and rank from the name.
+        function describeCardType(card) {
+            const match = /^(\w+) of (Wands|Cups|Swords|Pentacles)$/i.exec(String(card.name || '').trim());
+            if (!match) return { major: true, suit: null, rank: null, court: false };
+            const rank = RANK_WORDS.find(word => word.toLowerCase() === match[1].toLowerCase()) || match[1];
+            return { major: false, suit: match[2].toLowerCase(), rank, court: ['Page', 'Knight', 'Queen', 'King'].includes(rank) };
+        }
+
+        function buildSpreadPatterns(draws) {
+            if (draws.length < 2) return '';
+            const total = draws.length;
+            const types = draws.map(draw => describeCardType(draw.card));
+            const notes = [];
+
+            const majors = types.filter(type => type.major).length;
+            if (majors === 0) notes.push('No Major Arcana: everyday matters that are largely in the seeker\'s own hands.');
+            else if (majors >= Math.ceil(total / 2)) notes.push(`${majors} of ${total} cards are Major Arcana: significant life themes or turning points are at work.`);
+            else notes.push(`${majors} of ${total} cards is Major Arcana: one larger theme sits behind everyday matters.`);
+
+            const suitCounts = {};
+            types.forEach(type => { if (type.suit) suitCounts[type.suit] = (suitCounts[type.suit] || 0) + 1; });
+            Object.entries(suitCounts).filter(([, count]) => count >= 2).forEach(([suit, count]) => {
+                notes.push(`${count} cards are ${SUIT_CONTEXT[suit]}. This area dominates the reading.`);
+            });
+
+            const reversed = draws.filter(draw => draw.isReversed).length;
+            if (reversed === total) notes.push('All cards are reversed: energy is strongly blocked, delayed or turned inward.');
+            else if (reversed >= 2) notes.push(`${reversed} of ${total} cards are reversed: energy is partly blocked, delayed or turned inward.`);
+
+            const courts = draws.filter((draw, index) => types[index].court).map(draw => draw.card.name);
+            if (courts.length) notes.push(`Court cards (${courts.join(', ')}) may stand for people in the seeker's life or a role the seeker is playing.`);
+
+            const rankCounts = {};
+            types.forEach(type => { if (type.rank && !type.court) rankCounts[type.rank] = (rankCounts[type.rank] || 0) + 1; });
+            Object.entries(rankCounts).filter(([, count]) => count >= 2).forEach(([rank, count]) => {
+                const plural = PLURAL_RANKS[rank] || `${rank}s`;
+                notes.push(`${count} ${plural} appear: the theme of that number is reinforced.`);
+            });
+
+            return notes.map(note => `- ${note}`).join('\n');
+        }
+
+        function describeDrawForPrompt(draw, index) {
+            const spreadSlot = SPREADS[currentSpread][index];
+            const card = draw.card;
+            const type = describeCardType(card);
+            const orientation = draw.isReversed ? 'Reversed' : 'Upright';
+            const meanings = (card.meanings && card.meanings[draw.isReversed ? 'shadow' : 'light']) || [];
+            const lines = [`- Position [${spreadSlot.label} (${spreadSlot.desc})]: Card "${card.name}" ${orientation}.`];
+            lines.push(`  Arcana: ${type.major ? 'Major Arcana (a major life theme or lesson)' : `Minor Arcana, ${SUIT_CONTEXT[type.suit] || type.suit}`}.`);
+            if (Array.isArray(card.keywords) && card.keywords.length) lines.push(`  Keywords: ${card.keywords.join(', ')}.`);
+            if (card.imagery) lines.push(`  The picture: ${card.imagery}`);
+            if (meanings.length) lines.push(`  Meaning in this orientation: ${meanings.join(' ')}`);
+            if (card.advice) lines.push(`  ${draw.isReversed ? 'Advice when upright (adapt it to the reversal)' : 'Advice'}: ${card.advice}`);
+            return lines.join('\n');
+        }
+
         async function fetchAICosmicReading() {
             const userQuestion = document.getElementById('oracle-question').value.trim();
             const loader = document.getElementById('ai-loader');
@@ -2469,16 +2536,11 @@
             generateBtn.classList.add('opacity-50', 'pointer-events-none');
 
             // Format Cards drawn info for the prompt with safe array fallbacks
-            const cardsInfo = drawnCards.map((draw, index) => {
-                const spreadSlot = SPREADS[currentSpread][index];
-                const keywords = draw.card.keywords || [];
-                const meanings = (draw.card.meanings && draw.card.meanings[draw.isReversed ? 'shadow' : 'light']) || [];
-                const meaningText = meanings.length ? ` Meaning in this orientation: ${meanings.join(' ')}` : '';
-                return `- Position [${spreadSlot.label} (${spreadSlot.desc})]: Card "${draw.card.name}" ${draw.isReversed ? 'Reversed' : 'Upright'}. Keywords: ${keywords.join(', ')}.${meaningText}`;
-            }).join('\n');
+            const cardsInfo = drawnCards.map(describeDrawForPrompt).join('\n');
+            const spreadPatterns = buildSpreadPatterns(drawnCards);
 
             // Construct System prompt instructions (Direct, concise, and focused on the query)
-            const systemPrompt = "You are an intuitive, direct, and empathetic Tarot Reader. Deliver a brief, highly focused reading (maximum 3 concise paragraphs). Avoid listing generic card definitions or reciting book descriptions. Instead, immediately address the seeker's question, synthesizing what the cards mean specifically in the context of their query. Stay faithful to the meaning given for each card in its orientation (upright or reversed); do not substitute a different meaning.";
+            const systemPrompt = "You are an intuitive, direct, and empathetic Tarot Reader. Deliver a brief, highly focused reading (maximum 3 concise paragraphs). Avoid listing generic card definitions or reciting book descriptions. Instead, immediately address the seeker's question, synthesizing what the cards mean specifically in the context of their query. Stay faithful to the meaning given for each card in its orientation (upright or reversed); do not substitute a different meaning. Use the picture and advice to make the reading vivid and practical, and weave in any patterns across the spread.";
             
             // Construct user prompt with optional custom question
             const finalQuestion = userQuestion || "A general guidance query on cosmic alignment and current life momentum.";
@@ -2486,7 +2548,7 @@
 
 Drawn Cards & Placements:
 ${cardsInfo}
-
+${spreadPatterns ? `\nPatterns across the spread:\n${spreadPatterns}\n` : ''}
 Please provide a brief, tailored reading (maximum 3 short paragraphs). Do not give raw keyword lists or generic copy-pasted definitions. For each card drawn, explain only what it means specifically in direct relation to the seeker's question, and finish with a single sentence summarizing the core advice. Keep it compact, targeted, and powerful.`;
 
             try {

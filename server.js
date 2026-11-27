@@ -6,7 +6,7 @@ const path = require('node:path');
 const PORT = Number(process.env.PORT || 8000);
 
 // Bump APP_VERSION with every release (and APP_VERSION in index.html to match).
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 // deploy.sh writes build-info.json (git commit + build time) into the image.
 const BUILD_INFO = (() => {
   try {
@@ -141,6 +141,8 @@ function applyCuratedMeanings(card) {
     ...card,
     keywords: Array.isArray(curated.keywords) ? curated.keywords : card.keywords,
     meanings: { ...(card.meanings || {}), ...curated.meanings },
+    ...(curated.imagery ? { imagery: curated.imagery } : {}),
+    ...(curated.advice ? { advice: curated.advice } : {}),
   };
 }
 
