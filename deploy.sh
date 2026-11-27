@@ -37,7 +37,7 @@ cp "${SCRIPT_DIR}/server.js" "${BUILD_DIR}/server.js"
 cat > "${BUILD_DIR}/Dockerfile" <<'DOCKER_EOF'
 FROM node:24-alpine
 WORKDIR /app
-COPY index.html server.js ./
+COPY index.html server.js tarot-images.json ./
 RUN mkdir -p /data
 ENV TAROT_DATA_DIR=/data
 EXPOSE 8000

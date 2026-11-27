@@ -1,5 +1,6 @@
 {
-  "description": "Cosmic Tarot Ollama-generated card database",
+  "description": "Cosmic Tarot card database with curated Rider-Waite-Smith meanings",
+  "source": "Curated from traditional Rider-Waite-Smith interpretations (A. E. Waite, The Pictorial Key to the Tarot, 1910, and common modern usage)",
   "cards": [
     {
       "name": "The Fool",
@@ -11,23 +12,19 @@
       "img": "m00.jpg",
       "keywords": [
         "beginnings",
-        "trust",
-        "adventure",
-        "innocence"
+        "innocence",
+        "spontaneity",
+        "free spirit"
       ],
       "meanings": {
         "light": [
-          "A leap of faith into the unknown journey.",
-          "Embrace spontaneity with trusting a new direction."
+          "A fresh start: you stand at the edge of a new journey with an open heart and few expectations.",
+          "Trust the leap; spontaneity and faith in the unknown will carry you further than over-planning."
         ],
         "shadow": [
-          "Reckless action without careful planning or true risk-taking.",
-          "A naive start where innocence leads to potential recklessness."
+          "Recklessness or a careless risk taken without looking where you are stepping.",
+          "Holding back from a new beginning out of fear, or acting foolishly and naively."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:15:59Z"
       }
     },
     {
@@ -39,24 +36,20 @@
       "type": "major",
       "img": "m01.jpg",
       "keywords": [
-        "will",
+        "willpower",
         "skill",
         "manifestation",
-        "focus"
+        "resourcefulness"
       ],
       "meanings": {
         "light": [
-          "The Magician represents the mastery of skills and a clear ability to manifest desired outcomes.",
-          "It signifies powerful communication and the focused application of intellect for practical results."
+          "You have every tool you need; focused will can turn an idea into reality now.",
+          "Skill, confidence and clear communication let you make things happen."
         ],
         "shadow": [
-          "This card indicates potential manipulation or an untapped energy that needs directed into tangible action.",
-          "Suggests skill in strategy, but also a lack of focus leading to missed opportunities."
+          "Manipulation, trickery or talents used for selfish ends.",
+          "Untapped potential, poor planning or scattered energy that never becomes action."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:16:13Z"
       }
     },
     {
@@ -69,23 +62,19 @@
       "img": "m02.jpg",
       "keywords": [
         "intuition",
-        "mystery",
-        "inner knowing",
-        "dreams"
+        "secrets",
+        "the subconscious",
+        "inner wisdom"
       ],
       "meanings": {
         "light": [
-          "The High Priestess signifies a deep intuitive understanding of hidden truths.",
-          "It represents the quiet power derived from inner knowing and mystical insights."
+          "Listen to your intuition; the answer is already within you, beneath the surface.",
+          "Hidden knowledge and quiet stillness: wait, watch and let what is secret reveal itself."
         ],
         "shadow": [
-          "This card suggests veiled secrets or suppressed knowledge needs attention.",
-          "It indicates that intuition is clouded by mystery, requiring careful introspection."
+          "Ignoring your inner voice or being cut off from your intuition.",
+          "Secrets, hidden agendas or surface appearances that mislead."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:16:26Z"
       }
     },
     {
@@ -97,24 +86,20 @@
       "type": "major",
       "img": "m03.jpg",
       "keywords": [
-        "nurturing",
         "abundance",
-        "creativity",
-        "embodiment"
+        "nurturing",
+        "fertility",
+        "nature"
       ],
       "meanings": {
         "light": [
-          "Embodiment is a fertile state of creative potential.",
-          "A manifestation of deep emotional richness and fertility."
+          "Abundance, comfort and growth: a fertile time for creativity, family or new life.",
+          "Nurture yourself and others; beauty, the senses and nature restore you."
         ],
         "shadow": [
-          "Lack of self-nurturing or untapped maternal energy.",
-          "The stagnation of abundant resources due to lack of proper nurturing."
+          "Creative block or neglecting your own needs while caring for others.",
+          "Smothering, dependence or a lack of growth in the home or a project."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:16:38Z"
       }
     },
     {
@@ -126,24 +111,20 @@
       "type": "major",
       "img": "m04.jpg",
       "keywords": [
-        "structure",
         "authority",
-        "stability",
-        "leadership"
+        "structure",
+        "control",
+        "fatherhood"
       ],
       "meanings": {
         "light": [
-          "A strong desire for control over one's life and decisions.",
-          "Represents a powerful figure who establishes order."
+          "Stability through order, rules and firm leadership; take charge of the situation.",
+          "A protective, disciplined authority figure, or the need to become one."
         ],
         "shadow": [
-          "Indicates a lack of structure or rigid rules in the current situation.",
-          "Suggests potential tyranny or inflexibility in leadership."
+          "Domination, rigidity or abuse of power.",
+          "Lack of discipline or structure, or rebellion against authority."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:16:51Z"
       }
     },
     {
@@ -156,23 +137,19 @@
       "img": "m05.jpg",
       "keywords": [
         "tradition",
-        "teaching",
-        "ritual",
-        "belief"
+        "conformity",
+        "institutions",
+        "spiritual guidance"
       ],
       "meanings": {
         "light": [
-          "The Hierophant represents established wisdom and accepted dogma.",
-          "It signifies a commitment to traditional beliefs and established structures."
+          "Established traditions, shared beliefs and institutions offer guidance.",
+          "A teacher or mentor, formal learning, or committing to a recognised path."
         ],
         "shadow": [
-          "This card suggests unconventional or unorthodox teachings are necessary.",
-          "It indicates a challenge to conventional ways of thinking and inherited truths."
+          "Challenging convention and finding your own beliefs.",
+          "Rigid dogma, restriction or rules followed without understanding."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:17:04Z"
       }
     },
     {
@@ -184,25 +161,20 @@
       "type": "major",
       "img": "m06.jpg",
       "keywords": [
-        "choice",
+        "love",
         "union",
-        "values",
-        "harmony"
+        "harmony",
+        "choices"
       ],
       "meanings": {
         "light": [
-          "The Lovers invites choice and clear engagement with the moment.",
-          "It encourages practical trust in union as the path unfolds."
+          "A deep connection, partnership or love built on harmony and mutual respect.",
+          "An important choice that must be made from your true values."
         ],
         "shadow": [
-          "Reversed, The Lovers can point to blocked choice or hesitation around the lesson.",
-          "It asks for patience, reflection, and a grounded way to rebalance union."
+          "Disharmony, imbalance or a relationship out of alignment.",
+          "Misaligned values, temptation or avoiding responsibility for a choice."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:17:38Z",
-        "warning": "using built-in fallback after invalid model response: Model response for The Lovers did not include two usable upright and two usable reversed sentences. Response preview: {\"upright\":[\"The Lovers is a card of choice and deep connection.\"], \"reversed\":[\"Reversed The Lovers suggests challenges in relationships where the core values might be overlooked.\"]}"
       }
     },
     {
@@ -214,24 +186,20 @@
       "type": "major",
       "img": "m07.jpg",
       "keywords": [
-        "direction",
-        "discipline",
+        "determination",
+        "willpower",
         "victory",
-        "momentum"
+        "control"
       ],
       "meanings": {
         "light": [
-          "The Chariot signifies a powerful drive toward clear goals.",
-          "It indicates disciplined control over ambition and success."
+          "Victory through determination: harness opposing forces and drive towards your goal.",
+          "Self-discipline and confidence carry you forward; success through focus."
         ],
         "shadow": [
-          "This card suggests a lack of focus or misdirected energy in the path forward.",
-          "It points to internal conflict regarding direction and necessary discipline."
+          "Lack of direction or control; being pulled in different directions.",
+          "Aggression, obstacles or a loss of willpower stalling progress."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:17:52Z"
       }
     },
     {
@@ -243,24 +211,20 @@
       "type": "major",
       "img": "m08.jpg",
       "keywords": [
+        "inner strength",
         "courage",
-        "patience",
         "compassion",
-        "inner power"
+        "patience"
       ],
       "meanings": {
         "light": [
-          "Strength signifies harnessing internal fortitude for a difficult task.",
-          "It indicates the gentle yet powerful application of self-control."
+          "Quiet courage: gentleness and patience tame what force cannot.",
+          "Inner strength, self-control and compassion carry you through a challenge."
         ],
         "shadow": [
-          "The card suggests that true strength lies in patient endurance rather than brute force.",
-          "A reflection on how one uses their compassion and courage to overcome obstacles."
+          "Self-doubt, low confidence or feeling drained of energy.",
+          "Losing control of raw emotions or impulses."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:18:06Z"
       }
     },
     {
@@ -272,24 +236,20 @@
       "type": "major",
       "img": "m09.jpg",
       "keywords": [
+        "introspection",
         "solitude",
-        "wisdom",
-        "reflection",
-        "guidance"
+        "inner guidance",
+        "wisdom"
       ],
       "meanings": {
         "light": [
-          "A quest for inner truth and deep understanding.",
-          "Seeking clarity through introspection."
+          "Step back from the noise; solitude and reflection bring inner wisdom.",
+          "A search for truth, or a wise guide lighting the path."
         ],
         "shadow": [
-          "A period of necessary withdrawal and self-discovery.",
-          "Guidance offered through quiet contemplation."
+          "Isolation or loneliness that has gone too far.",
+          "Withdrawal from the world, or refusing to look within."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:18:17Z"
       }
     },
     {
@@ -302,23 +262,19 @@
       "img": "m10.jpg",
       "keywords": [
         "cycles",
-        "change",
-        "luck",
-        "timing"
+        "fate",
+        "turning point",
+        "luck"
       ],
       "meanings": {
         "light": [
-          "The wheel signifies a turning point in your life.",
-          "It indicates that favorable changes are coming soon."
+          "The wheel turns: a turning point, good luck and change you cannot fully control.",
+          "Life moves in cycles; fortune favours you now, so go with the flow."
         ],
         "shadow": [
-          "This suggests the current cycle is ending.",
-          "A period of good fortune or significant shifts is imminent."
+          "Bad luck, setbacks or a run of unwelcome change.",
+          "Resisting change, or repeating the same pattern instead of breaking the cycle."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:18:29Z"
       }
     },
     {
@@ -330,24 +286,20 @@
       "type": "major",
       "img": "m11.jpg",
       "keywords": [
+        "justice",
+        "fairness",
         "truth",
-        "balance",
-        "accountability",
-        "fairness"
+        "cause and effect"
       ],
       "meanings": {
         "light": [
-          "The card signifies a need for objective truth and clear discernment.",
-          "It represents the establishment of proper balance through fair legal or ethical action."
+          "A fair outcome: truth comes out and decisions are made with balance.",
+          "Cause and effect: you will be held accountable, and legal matters resolve fairly."
         ],
         "shadow": [
-          "This indicates a temporary imbalance where true justice is lacking.",
-          "It suggests an area requiring accountability to restore equilibrium in life."
+          "Unfairness, dishonesty or a lack of accountability.",
+          "Avoiding the consequences of your actions, or an unjust decision."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:18:42Z"
       }
     },
     {
@@ -360,23 +312,19 @@
       "img": "m12.jpg",
       "keywords": [
         "surrender",
-        "perspective",
         "pause",
-        "release"
+        "new perspective",
+        "letting go"
       ],
       "meanings": {
         "light": [
-          "A period of necessary suspension in life's course.",
-          "Embrace the stillness required for true insight."
+          "A pause: stop pushing and let go, and you will see the situation in a new light.",
+          "A willing sacrifice or waiting period that brings insight."
         ],
         "shadow": [
-          "A forced sacrifice leading to a deeper understanding.",
-          "The realization that comes through complete surrender."
+          "Stalling, indecision or delays that achieve nothing.",
+          "Resisting a needed pause, or making pointless sacrifices."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:18:54Z"
       }
     },
     {
@@ -388,24 +336,20 @@
       "type": "major",
       "img": "m13.jpg",
       "keywords": [
-        "ending",
+        "endings",
+        "transformation",
         "transition",
-        "renewal",
-        "transformation"
+        "change"
       ],
       "meanings": {
         "light": [
-          "signifies a powerful transition into a new phase.",
-          "represents the end of an old cycle leading to growth."
+          "An ending that clears the way for something new; rarely a literal death.",
+          "Transformation: let the old chapter close so the next can begin."
         ],
         "shadow": [
-          "indicates a necessary shedding of the past.",
-          "suggests complete transformation and profound change."
+          "Resisting change and clinging to what has already ended.",
+          "Stagnation, fear of endings or a transition that drags on."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:19:06Z"
       }
     },
     {
@@ -417,24 +361,20 @@
       "type": "major",
       "img": "m14.jpg",
       "keywords": [
-        "integration",
+        "balance",
         "moderation",
-        "healing",
-        "alchemy"
+        "patience",
+        "purpose"
       ],
       "meanings": {
         "light": [
-          "Temperance represents the balance between opposing forces.",
-          "It signifies a harmonious blending of different energies for growth."
+          "Balance and moderation: blend opposites patiently to find the middle way.",
+          "Calm healing and steady progress; things fall into place with time."
         ],
         "shadow": [
-          "This card suggests imbalance or inconsistency in temperament.",
-          "Integration is necessary for true healing and transformative alchemy."
+          "Imbalance, excess or overindulgence.",
+          "Impatience, conflict or a lack of long-term vision."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:19:18Z"
       }
     },
     {
@@ -446,24 +386,20 @@
       "type": "major",
       "img": "m15.jpg",
       "keywords": [
-        "attachment",
-        "shadow",
-        "desire",
-        "restriction"
+        "bondage",
+        "addiction",
+        "materialism",
+        "temptation"
       ],
       "meanings": {
         "light": [
-          "The Devil represents a powerful temptation or intoxicating allure.",
-          "It signifies the seductive nature of material desires and worldly attachments."
+          "Feeling chained to a habit, addiction, unhealthy relationship or material obsession.",
+          "Temptation and shadow desires; the chains are looser than they seem."
         ],
         "shadow": [
-          "This card highlights hidden shadows or suppressed desires that dictate reality.",
-          "It points to bondage caused by excessive attachment or restrictive desires."
+          "Release: breaking free from an addiction or restriction.",
+          "Facing your shadow and reclaiming your power and independence."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:19:30Z"
       }
     },
     {
@@ -475,24 +411,20 @@
       "type": "major",
       "img": "m16.jpg",
       "keywords": [
-        "upheaval",
+        "sudden upheaval",
+        "chaos",
         "revelation",
-        "liberation",
-        "truth"
+        "awakening"
       ],
       "meanings": {
         "light": [
-          "The Tower signifies a sudden breakthrough of clarity.",
-          "It represents the dramatic unveiling of hidden truths."
+          "Sudden upheaval: something built on false foundations comes crashing down.",
+          "A shocking revelation that clears the way for the truth."
         ],
         "shadow": [
-          "This card indicates necessary upheaval for growth.",
-          "It points toward a painful but liberating realization."
+          "Avoiding a needed disaster or delaying the inevitable.",
+          "Fear of change, or a crisis that is internal rather than external."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:19:41Z"
       }
     },
     {
@@ -505,23 +437,19 @@
       "img": "m17.jpg",
       "keywords": [
         "hope",
+        "faith",
         "renewal",
-        "inspiration",
-        "faith"
+        "serenity"
       ],
       "meanings": {
         "light": [
-          "The Star represents a period of deep spiritual insight and clarity.",
-          "It signifies a necessary belief in the future's potential."
+          "Hope and healing after hardship; the future is bright.",
+          "Renewal, inspiration and calm faith in yourself and the universe."
         ],
         "shadow": [
-          "This card indicates a lack of true hope or profound faith in one's vision.",
-          "A challenge to trust intuition; doubt regarding inspiration."
+          "Despair, lost faith or discouragement.",
+          "Feeling disconnected or uninspired; hope needs rekindling."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:19:54Z"
       }
     },
     {
@@ -533,25 +461,20 @@
       "type": "major",
       "img": "m18.jpg",
       "keywords": [
-        "uncertainty",
-        "dreams",
         "illusion",
-        "instinct"
+        "fear",
+        "anxiety",
+        "the subconscious"
       ],
       "meanings": {
         "light": [
-          "The Moon invites uncertainty and clear engagement with the moment.",
-          "It encourages practical trust in dreams as the path unfolds."
+          "Things are not as they seem; trust your intuition through confusion and illusion.",
+          "Fears, dreams and the subconscious rise to the surface."
         ],
         "shadow": [
-          "Reversed, The Moon can point to blocked uncertainty or hesitation around the lesson.",
-          "It asks for patience, reflection, and a grounded way to rebalance dreams."
+          "Confusion lifting and the truth emerging.",
+          "Releasing fear and anxiety, or facing a deception that is now exposed."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:20:31Z",
-        "warning": "using built-in fallback after invalid model response: Model response for The Moon did not include two usable upright and two usable reversed sentences. Response preview: {\"upright\":[\"The Moon is a card of the subconscious and hidden truths.\"],\"reversed\":[\"The Moon represents deep psychological insight and veiled realities.\"] }"
       }
     },
     {
@@ -564,23 +487,19 @@
       "img": "m19.jpg",
       "keywords": [
         "joy",
-        "clarity",
-        "vitality",
-        "success"
+        "success",
+        "positivity",
+        "vitality"
       ],
       "meanings": {
         "light": [
-          "Joy is a dominant force in the reading.",
-          "Clarity of vision brings true insight."
+          "Joy, warmth and success; one of the most positive cards in the deck.",
+          "Confidence, vitality and clarity; things are going well."
         ],
         "shadow": [
-          "Vitality shows up through clear energy.",
-          "Success comes from joyful self-assurance."
+          "Temporary sadness or a dimmed outlook; the sun is behind a cloud.",
+          "Delayed success, or overconfidence and unrealistic optimism."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:20:45Z"
       }
     },
     {
@@ -592,24 +511,20 @@
       "type": "major",
       "img": "m20.jpg",
       "keywords": [
-        "awakening",
-        "calling",
-        "reckoning",
-        "rebirth"
+        "judgement",
+        "rebirth",
+        "inner calling",
+        "absolution"
       ],
       "meanings": {
         "light": [
-          "A spiritual awakening signifies a profound realization of one's true self.",
-          "It is the moment where deep truths are accepted and integrated into consciousness."
+          "An awakening: a call to rise, reflect honestly and begin again.",
+          "Reckoning and absolution; make an important decision from what you have learned."
         ],
         "shadow": [
-          "The inner voice calls for a necessary change in perspective or direction.",
-          "This reading points to an urgent reckoning, leading to personal rebirth."
+          "Self-doubt and harsh self-judgement.",
+          "Ignoring the call, or refusing to learn from the past."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:21:09Z"
       }
     },
     {
@@ -622,23 +537,19 @@
       "img": "m21.jpg",
       "keywords": [
         "completion",
-        "integration",
-        "achievement",
-        "wholeness"
+        "accomplishment",
+        "wholeness",
+        "travel"
       ],
       "meanings": {
         "light": [
-          "A signifies a complete cycle or successful conclusion.",
-          "It represents the culmination of effort leading to total success."
+          "Completion and fulfilment: a cycle ends successfully and you feel whole.",
+          "Achievement, recognition and possibly travel; the world is open to you."
         ],
         "shadow": [
-          "Indicates a need for holistic integration or acceptance of finality.",
-          "Suggests that true completion requires accepting endings and integrating lessons learned."
+          "Incompletion, loose ends or lack of closure.",
+          "Delays, or taking shortcuts to reach the finish."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:21:27Z"
       }
     },
     {
@@ -650,24 +561,20 @@
       "type": "minor",
       "img": "wace.jpg",
       "keywords": [
-        "seed",
-        "potential",
-        "fire",
-        "creativity"
+        "inspiration",
+        "new venture",
+        "creative spark",
+        "potential"
       ],
       "meanings": {
         "light": [
-          "The Ace of Wands signifies a fresh burst of creative energy and the potential for new beginnings.",
-          "It represents a powerful spark of inspiration or a strong drive to initiate action with passion."
+          "A creative spark or new venture: act on the inspiration while it burns bright.",
+          "Enthusiasm, passion and the energy to begin something."
         ],
         "shadow": [
-          "This card suggests a blockage in creativity or a lack of initial momentum, indicating stalled artistic endeavors.",
-          "The reversed Ace of Wands points toward untapped potential that is currently overlooked; it signifies a seed waiting for proper activation."
+          "Delays, lack of motivation or a false start.",
+          "An idea that fizzles out before it gets going."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:21:48Z"
       }
     },
     {
@@ -679,24 +586,20 @@
       "type": "minor",
       "img": "w02.jpg",
       "keywords": [
-        "choice",
-        "balance",
-        "fire",
-        "creativity"
+        "planning",
+        "future vision",
+        "decisions",
+        "discovery"
       ],
       "meanings": {
         "light": [
-          "A decision point awaits clarity.",
-          "Focus on the immediate goal."
+          "Planning ahead: you hold the world in your hands and weigh where to go next.",
+          "A decision to leave the comfort zone and expand your horizons."
         ],
         "shadow": [
-          "Hesitation in a crucial moment.",
-          "Balance through strategic action."
+          "Fear of the unknown or playing it too safe.",
+          "Poor planning, or lack of vision holding you back."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:22:01Z"
       }
     },
     {
@@ -708,24 +611,20 @@
       "type": "minor",
       "img": "w03.jpg",
       "keywords": [
-        "growth",
-        "collaboration",
-        "fire",
-        "creativity"
+        "expansion",
+        "foresight",
+        "progress",
+        "opportunity abroad"
       ],
       "meanings": {
         "light": [
-          "A guiding vision for new projects.",
-          "Confidence in strategic execution."
+          "Your plans are underway; ships come in and opportunities widen.",
+          "Expansion, foresight and progress, possibly involving travel or overseas."
         ],
         "shadow": [
-          "Hesitation regarding a major goal.",
-          "Creative blockage or scattered energy."
+          "Obstacles, delays or plans that fall short.",
+          "Lack of foresight, or frustration at slow results."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:22:18Z"
       }
     },
     {
@@ -737,25 +636,20 @@
       "type": "minor",
       "img": "w04.jpg",
       "keywords": [
-        "foundation",
-        "stability",
-        "fire",
-        "creativity"
+        "celebration",
+        "homecoming",
+        "harmony",
+        "milestones"
       ],
       "meanings": {
         "light": [
-          "Four of Wands invites foundation and clear engagement with the moment.",
-          "It encourages practical trust in stability as the path unfolds."
+          "Celebration and joy: a homecoming, wedding or happy milestone.",
+          "Harmony, stability and a sense of community or belonging."
         ],
         "shadow": [
-          "Reversed, Four of Wands can point to blocked foundation or hesitation around the lesson.",
-          "It asks for patience, reflection, and a grounded way to rebalance stability."
+          "Tension at home or a lack of support.",
+          "A cancelled celebration, or feeling unwelcome or in transition."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:23:19Z",
-        "warning": "using built-in fallback after invalid model response: Model response for Four of Wands did not include two usable upright and two usable reversed sentences. Response preview: {\"upright\":[\"The Four of Wands signifies a solid foundation and the beginning of creative endeavors.\"],\"reversed\":[\"Reversed, it suggests instability in the initial phase, indicating that foundational work might be lacking or requiring re-e"
       }
     },
     {
@@ -767,24 +661,20 @@
       "type": "minor",
       "img": "w05.jpg",
       "keywords": [
-        "challenge",
-        "disruption",
-        "fire",
-        "creativity"
+        "conflict",
+        "competition",
+        "disagreement",
+        "tension"
       ],
       "meanings": {
         "light": [
-          "The five of wands signifies a test of energy and willpower; it indicates facing a situation that requires assertiveness and overcoming initial resistance.",
-          "This card suggests a need for creative action or a burst of original thought to solve a problem."
+          "Conflict and competition: clashing egos and many opinions at once.",
+          "Rivalry or friction that, handled well, can sharpen your skills."
         ],
         "shadow": [
-          "It points to an internal conflict where the will is challenged by external forces, indicating difficulty in asserting oneself.",
-          "The reversed meaning signals a disruption in creativity; it shows that established ideas face challenges and may require innovative solutions."
+          "Avoiding conflict, or the struggle coming to an end.",
+          "Inner conflict, or tension simmering below the surface."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:23:44Z"
       }
     },
     {
@@ -796,24 +686,20 @@
       "type": "minor",
       "img": "w06.jpg",
       "keywords": [
-        "harmony",
-        "exchange",
-        "fire",
-        "creativity"
+        "victory",
+        "public recognition",
+        "success",
+        "confidence"
       ],
       "meanings": {
         "light": [
-          "Achieve recognition for talent and skill.",
-          "Celebrate success through collaborative effort."
+          "Victory and public recognition; your efforts are acknowledged.",
+          "Self-confidence and progress; you ride high after a win."
         ],
         "shadow": [
-          "Harmony is challenged by ego; seek balanced relationships.",
-          "Creativity stifled in a competitive environment."
+          "Lack of recognition, a fall from grace or a private success.",
+          "Egotism, or self-doubt despite achievement."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:23:59Z"
       }
     },
     {
@@ -825,24 +711,20 @@
       "type": "minor",
       "img": "w07.jpg",
       "keywords": [
-        "assessment",
+        "defence",
         "perseverance",
-        "fire",
-        "creativity"
+        "standing your ground",
+        "challenge"
       ],
       "meanings": {
         "light": [
-          "Assessment is key to understanding the situation,",
-          "Perseverance ensures success through consistent effort."
+          "Stand your ground: defend your position against challengers.",
+          "Perseverance and conviction under pressure."
         ],
         "shadow": [
-          "Creativity shines when facing challenges,",
-          "Fire represents passion and vital energy in action."
+          "Feeling overwhelmed or giving up the fight.",
+          "Exhaustion, or being too defensive."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:24:47Z"
       }
     },
     {
@@ -854,24 +736,20 @@
       "type": "minor",
       "img": "w08.jpg",
       "keywords": [
+        "speed",
+        "swift action",
         "movement",
-        "mastery",
-        "fire",
-        "creativity"
+        "news"
       ],
       "meanings": {
         "light": [
-          "The energy suggests a significant step forward in your life's direction.",
-          "A clear indication of the necessary action required to progress."
+          "Things move fast: swift action, quick progress or news arriving.",
+          "Momentum and travel; events come together rapidly."
         ],
         "shadow": [
-          "Indicates potential stagnation or unexpected shifts in plans.",
-          "Suggests temporary delay; focus on internal mastery and creative breakthroughs."
+          "Delays, frustration or waiting.",
+          "Rushing too fast, or energy scattered in all directions."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:25:04Z"
       }
     },
     {
@@ -883,24 +761,20 @@
       "type": "minor",
       "img": "w09.jpg",
       "keywords": [
-        "culmination",
         "resilience",
-        "fire",
-        "creativity"
+        "persistence",
+        "last stand",
+        "boundaries"
       ],
       "meanings": {
         "light": [
-          "A point where effort culminates in victory.",
-          "Demonstrates steadfast resolve after a period of testing."
+          "Battle-weary but still standing; hold on, you are nearly there.",
+          "Resilience, courage and guarding what you have built."
         ],
         "shadow": [
-          "Lack of conviction or resistance to necessary action.",
-          "The realization that true strength requires creative ingenuity."
+          "Paranoia, defensiveness or exhaustion.",
+          "Being on the verge of giving up, or refusing help."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:25:17Z"
       }
     },
     {
@@ -912,24 +786,20 @@
       "type": "minor",
       "img": "w10.jpg",
       "keywords": [
-        "completion",
         "burden",
-        "fire",
-        "creativity"
+        "responsibility",
+        "overwork",
+        "stress"
       ],
       "meanings": {
         "light": [
-          "completion is the goal of this card",
-          "the task requires focused effort to achieve a desired outcome."
+          "Carrying too much: heavy burdens, extra responsibility and overwork.",
+          "Success that has become a weight; the end is near but the load is great."
         ],
         "shadow": [
-          "burden feels heavy and overwhelming",
-          "creativity can be stifled by excessive responsibility."
+          "Putting down a burden, delegating or saying no.",
+          "Collapse under pressure, or refusing to let go of responsibilities."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:25:44Z"
       }
     },
     {
@@ -941,24 +811,20 @@
       "type": "minor",
       "img": "wpage.jpg",
       "keywords": [
-        "study",
-        "message",
-        "fire",
-        "creativity"
+        "enthusiasm",
+        "exploration",
+        "discovery",
+        "free spirit"
       ],
       "meanings": {
         "light": [
-          "Wands represent passion and energy.",
-          "A strong drive for creative projects."
+          "Enthusiastic news or a new idea; curiosity and a free-spirited start.",
+          "Exploration and discovery; a messenger of exciting possibilities."
         ],
         "shadow": [
-          "The energy is scattered and restless.",
-          "Creativity suffers or the project stalls."
+          "Lack of direction, or ideas without follow-through.",
+          "Impatience, hasty decisions or bad news."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:25:55Z"
       }
     },
     {
@@ -970,24 +836,20 @@
       "type": "minor",
       "img": "wknight.jpg",
       "keywords": [
-        "pursuit",
-        "action",
-        "fire",
-        "creativity"
+        "energy",
+        "passion",
+        "adventure",
+        "impulsiveness"
       ],
       "meanings": {
         "light": [
-          "The Knight of Wands signifies a passionate pursuit of goals with energetic drive.",
-          "It represents the creative spark ignited by ambition and adventurous spirit."
+          "Bold, passionate action: adventure, travel and fearless pursuit.",
+          "Charm and energy charging towards a goal."
         ],
         "shadow": [
-          "This card suggests impatience in pursuing desired outcomes or a lack of focus on initial ventures.",
-          "It indicates an action-oriented approach that needs refinement, emphasizing creativity over impulsive action."
+          "Recklessness, haste or a scattered temper.",
+          "Frustration, delays, or starting things without finishing them."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:26:10Z"
       }
     },
     {
@@ -999,24 +861,20 @@
       "type": "minor",
       "img": "wqueen.jpg",
       "keywords": [
-        "maturity",
-        "care",
-        "fire",
-        "creativity"
+        "confidence",
+        "courage",
+        "determination",
+        "warmth"
       ],
       "meanings": {
         "light": [
-          "A confident leader with passion for projects.",
-          "Embraces creative energy and artistic vision."
+          "Confident, warm and vibrant; a determined woman who inspires others.",
+          "Courage, independence and joy in being yourself."
         ],
         "shadow": [
-          "Lack of confidence in leadership roles.",
-          "Creative burnout or a need for nurturing self-expression."
+          "Self-doubt, jealousy or insecurity.",
+          "Selfishness, demanding behaviour or a quick temper."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:26:24Z"
       }
     },
     {
@@ -1028,24 +886,20 @@
       "type": "minor",
       "img": "wking.jpg",
       "keywords": [
-        "mastery",
+        "vision",
         "leadership",
-        "fire",
-        "creativity"
+        "entrepreneur",
+        "boldness"
       ],
       "meanings": {
         "light": [
-          "A powerful leader takes initiative with creative energy.",
-          "The individual embodies a confident master of their domain."
+          "A natural leader with vision; bold, honourable and inspiring.",
+          "Entrepreneurial energy: take the lead and make it happen."
         ],
         "shadow": [
-          "Leadership is unstable or overly aggressive in execution.",
-          "Creative power loses direction; potential for scattered ambitions."
+          "Impulsiveness, arrogance or high expectations of others.",
+          "Ruthless or overbearing leadership."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:26:37Z"
       }
     },
     {
@@ -1057,24 +911,20 @@
       "type": "minor",
       "img": "cace.jpg",
       "keywords": [
-        "seed",
-        "potential",
-        "water",
-        "emotion"
+        "new love",
+        "compassion",
+        "emotional beginnings",
+        "creativity"
       ],
       "meanings": {
         "light": [
-          "A new emotional beginning is heralded.",
-          "The card signifies a deep emotional fulfillment or spiritual awakening."
+          "An overflowing cup: new love, deep feeling and emotional fulfilment.",
+          "Compassion, intuition and creativity are flowing."
         ],
         "shadow": [
-          "Emotional stagnation or unexpressed feeling.",
-          "Represents the inner reservoir of love and pure, nurturing energy."
+          "Emotional loss, blocked feelings or emptiness.",
+          "Love that is held back, or giving without receiving."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:26:53Z"
       }
     },
     {
@@ -1086,24 +936,20 @@
       "type": "minor",
       "img": "c02.jpg",
       "keywords": [
-        "choice",
-        "balance",
-        "water",
-        "emotion"
+        "partnership",
+        "mutual attraction",
+        "unity",
+        "connection"
       ],
       "meanings": {
         "light": [
-          "A harmonious union signifies a deep emotional connection and mutual understanding.",
-          "Represents the ideal of partnership and shared joy in relationships."
+          "A loving partnership or mutual attraction between equals.",
+          "Unity, connection and a meeting of hearts or minds."
         ],
         "shadow": [
-          "Indicates imbalance or potential conflict within an established relationship structure.",
-          "Suggests a misalignment in desires, leading to emotional disconnect or decision paralysis."
+          "Breakup, imbalance or disharmony in a relationship.",
+          "Mistrust, or a broken communication between two people."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:27:10Z"
       }
     },
     {
@@ -1115,24 +961,20 @@
       "type": "minor",
       "img": "c03.jpg",
       "keywords": [
-        "growth",
-        "collaboration",
-        "water",
-        "emotion"
+        "friendship",
+        "celebration",
+        "community",
+        "joy"
       ],
       "meanings": {
         "light": [
-          "A harmonious union signifies joyful partnership.",
-          "The card suggests a deep emotional connection between two people."
+          "Celebration with friends: reunions, parties and shared joy.",
+          "Community, collaboration and support from your circle."
         ],
         "shadow": [
-          "Challenges in the relationship indicate emotional detachment or conflict.",
-          "This reveals difficulties in collaboration where shared feelings are strained."
+          "Overindulgence, gossip or excess.",
+          "Isolation, or a third party coming between people."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:27:24Z"
       }
     },
     {
@@ -1144,24 +986,20 @@
       "type": "minor",
       "img": "c04.jpg",
       "keywords": [
-        "foundation",
-        "stability",
-        "water",
-        "emotion"
+        "apathy",
+        "contemplation",
+        "discontent",
+        "missed opportunity"
       ],
       "meanings": {
         "light": [
-          "Acknowledge the present emotional state; recognize that opportunities for growth are available but require introspection.",
-          "The card suggests a focus on inner feelings, indicating a period where emotional clarity is paramount."
+          "Apathy and discontent: so absorbed in what you lack that you miss an offer before you.",
+          "Turning inward to re-evaluate what you truly want."
         ],
         "shadow": [
-          "Indicates emotional stagnation or discontent; feeling stagnant and lacking necessary emotional energy.",
-          "Suggests an unwillingness to address current feelings, pointing toward overlooked opportunities for emotional fulfillment."
+          "Waking up to new possibilities and accepting the offer.",
+          "Withdrawal ending, or sudden clarity after a slump."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:27:40Z"
       }
     },
     {
@@ -1173,24 +1011,20 @@
       "type": "minor",
       "img": "c05.jpg",
       "keywords": [
-        "challenge",
-        "disruption",
-        "water",
-        "emotion"
+        "loss",
+        "grief",
+        "regret",
+        "disappointment"
       ],
       "meanings": {
         "light": [
-          "challenge is a test of resilience",
-          "water represents emotional flow"
+          "Loss and regret: grieving the cups that spilled.",
+          "Disappointment so heavy that you overlook what still remains."
         ],
         "shadow": [
-          "disruption brings necessary change",
-          "emotion requires careful attention"
+          "Acceptance and moving on after loss.",
+          "Finding peace, forgiveness and the cups still standing."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:28:03Z"
       }
     },
     {
@@ -1202,24 +1036,20 @@
       "type": "minor",
       "img": "c06.jpg",
       "keywords": [
-        "harmony",
-        "exchange",
-        "water",
-        "emotion"
+        "nostalgia",
+        "childhood memories",
+        "innocence",
+        "kindness"
       ],
       "meanings": {
         "light": [
-          "A period of nostalgic warmth and sweet recollection.",
-          "The harmonious sharing of deep emotional connections and shared joy."
+          "Nostalgia and happy memories; a reunion with someone from the past.",
+          "Innocence, simple kindness and childlike joy."
         ],
         "shadow": [
-          "Emotional stagnation or a lack of true heartfelt connection.",
-          "An exchange that feels superficial, lacking genuine empathy or sincere affection."
+          "Living in the past or idealising it.",
+          "Leaving home, or moving forward and letting old memories go."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:28:18Z"
       }
     },
     {
@@ -1231,24 +1061,20 @@
       "type": "minor",
       "img": "c07.jpg",
       "keywords": [
-        "assessment",
-        "perseverance",
-        "water",
-        "emotion"
+        "choices",
+        "illusion",
+        "fantasy",
+        "wishful thinking"
       ],
       "meanings": {
         "light": [
-          "A period of creative potential where ideas are abundant.",
-          "An invitation to explore diverse possibilities and visions."
+          "Many choices, but not all are what they seem.",
+          "Fantasy and daydreams; beware wishful thinking."
         ],
         "shadow": [
-          "Indicates a lack of focus or scattered energy in the vision.",
-          "Suggests an emotional challenge requiring clear perception for clarity."
+          "Clarity: seeing through illusions and making a firm choice.",
+          "Focus returns, or overwhelm from too many options."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:28:32Z"
       }
     },
     {
@@ -1260,24 +1086,20 @@
       "type": "minor",
       "img": "c08.jpg",
       "keywords": [
-        "movement",
-        "mastery",
-        "water",
-        "emotion"
+        "walking away",
+        "disillusionment",
+        "leaving behind",
+        "search for meaning"
       ],
       "meanings": {
         "light": [
-          "A significant emotional departure or necessary letting go from past attachments.",
-          "The realization that some relationships are destined to end for growth."
+          "Walking away from something that no longer fulfils you, even if it looks fine.",
+          "Disillusionment and a deeper search for meaning."
         ],
         "shadow": [
-          "Emotional stagnation; feeling stuck in unresolved feelings or lingering sorrow.",
-          "A failure to move on, resulting in a sense of being weighed down by emotional baggage."
+          "Fear of moving on, or staying out of obligation.",
+          "Aimless drifting, or trying one more time before leaving."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:28:51Z"
       }
     },
     {
@@ -1289,25 +1111,20 @@
       "type": "minor",
       "img": "c09.jpg",
       "keywords": [
-        "culmination",
-        "resilience",
-        "water",
-        "emotion"
+        "contentment",
+        "satisfaction",
+        "wishes fulfilled",
+        "gratitude"
       ],
       "meanings": {
         "light": [
-          "Nine of Cups invites culmination and clear engagement with the moment.",
-          "It encourages practical trust in resilience as the path unfolds."
+          "The wish card: contentment, satisfaction and getting what you hoped for.",
+          "Pleasure, comfort and emotional well-being."
         ],
         "shadow": [
-          "Reversed, Nine of Cups can point to blocked culmination or hesitation around the lesson.",
-          "It asks for patience, reflection, and a grounded way to rebalance resilience."
+          "Smugness, overindulgence or materialism.",
+          "Inner unhappiness despite outward success, or a wish that is delayed."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:29:31Z",
-        "warning": "using built-in fallback after invalid model response: Model response for Nine of Cups did not include two usable upright and two usable reversed sentences. Response preview: {\"upright\":[\"The Nine of Cups signifies a joyful realization where deep emotional fulfillment is achieved.\"],\"reversed\":[\"Reversed, the card suggests that true emotional contentment may be overshadowed by challenges to inner peace.\"] }"
       }
     },
     {
@@ -1319,24 +1136,20 @@
       "type": "minor",
       "img": "c10.jpg",
       "keywords": [
-        "completion",
-        "burden",
-        "water",
-        "emotion"
+        "happy family",
+        "harmony",
+        "emotional fulfilment",
+        "alignment"
       ],
       "meanings": {
         "light": [
-          "A harmonious union signifies a deep emotional fulfillment achieved through shared joy.",
-          "The card suggests a perfect relationship where true happiness is found in loving partnership."
+          "Lasting happiness, harmony and a loving family or home.",
+          "Emotional fulfilment and a dream of happiness come true."
         ],
         "shadow": [
-          "This placement indicates an emotional imbalance or a feeling of being overwhelmed by the depth of affection.",
-          "It points to potential stagnation, suggesting that a desired union might be hindered by unexpected burdens."
+          "Family conflict, broken harmony or misaligned values.",
+          "Disconnection at home, or an idealised picture that does not match reality."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:29:47Z"
       }
     },
     {
@@ -1348,24 +1161,20 @@
       "type": "minor",
       "img": "cpage.jpg",
       "keywords": [
-        "study",
-        "message",
-        "water",
-        "emotion"
+        "creative opportunity",
+        "intuitive message",
+        "curiosity",
+        "sensitivity"
       ],
       "meanings": {
         "light": [
-          "A sudden emotional realization offering clarity on feelings.",
-          "A beautiful opportunity for emotional connection or expression."
+          "A sweet message, creative idea or surprise that touches the heart.",
+          "Curiosity, sensitivity and openness to your intuition."
         ],
         "shadow": [
-          "Emotional confusion stemming from a lack of clear direction.",
-          "An intense wave of feeling that requires genuine emotional processing."
+          "Emotional immaturity or creative block.",
+          "Unrealistic dreams, or moodiness and insecurity."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:29:59Z"
       }
     },
     {
@@ -1377,24 +1186,20 @@
       "type": "minor",
       "img": "cknight.jpg",
       "keywords": [
-        "pursuit",
-        "action",
-        "water",
-        "emotion"
+        "romance",
+        "charm",
+        "imagination",
+        "following the heart"
       ],
       "meanings": {
         "light": [
-          "A charming personality enters your life with a romantic gesture.",
-          "The Knight of Cups represents a gentle emotional offering or artistic expression."
+          "A romantic offer or invitation; a charming idealist following the heart.",
+          "Imagination and creativity in motion."
         ],
         "shadow": [
-          "Lack of genuine interest; the opportunity is missed.",
-          "Emotional stagnation, suggesting a feeling of unfulfilled desire or superficiality."
+          "Moodiness, unrealistic expectations or jealousy.",
+          "Empty promises, or being swept away by fantasy."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:30:16Z"
       }
     },
     {
@@ -1406,25 +1211,20 @@
       "type": "minor",
       "img": "cqueen.jpg",
       "keywords": [
-        "maturity",
-        "care",
-        "water",
-        "emotion"
+        "compassion",
+        "emotional security",
+        "intuition",
+        "care"
       ],
       "meanings": {
         "light": [
-          "Queen of Cups invites maturity and clear engagement with the moment.",
-          "It encourages practical trust in care as the path unfolds."
+          "Compassionate, intuitive and emotionally secure; a calm, caring presence.",
+          "Nurture others while staying in touch with your own feelings."
         ],
         "shadow": [
-          "Reversed, Queen of Cups can point to blocked maturity or hesitation around the lesson.",
-          "It asks for patience, reflection, and a grounded way to rebalance care."
+          "Emotional insecurity, codependency or martyrdom.",
+          "Feelings overwhelming judgement, or neglecting self-care."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:30:52Z",
-        "warning": "using built-in fallback after invalid model response: Model response for Queen of Cups did not include two usable upright and two usable reversed sentences. Response preview: {\"upright\":[\"The Queen of Cups embodies emotional depth and intuitive insight.\"],\"reversed\":[\"Her reversed energy suggests a need for emotional clarity and thoughtful reflection.\"]}"
       }
     },
     {
@@ -1436,24 +1236,20 @@
       "type": "minor",
       "img": "cking.jpg",
       "keywords": [
-        "mastery",
-        "leadership",
-        "water",
-        "emotion"
+        "emotional balance",
+        "diplomacy",
+        "compassion",
+        "calm"
       ],
       "meanings": {
         "light": [
-          "A master of emotional intuition and deep feeling.",
-          "Represents the perfect blend of intellect and heart."
+          "Emotional balance and calm control; a wise, diplomatic, generous figure.",
+          "Compassion combined with clear judgement."
         ],
         "shadow": [
-          "Challenges in controlling emotions or a lack of true emotional depth.",
-          "Suggests an imbalance between passion and control."
+          "Emotional manipulation, coldness or moodiness.",
+          "Feelings suppressed or kept volatile below the surface."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:31:05Z"
       }
     },
     {
@@ -1465,24 +1261,20 @@
       "type": "minor",
       "img": "sace.jpg",
       "keywords": [
-        "seed",
-        "potential",
-        "air",
-        "thought"
+        "breakthrough",
+        "clarity",
+        "truth",
+        "new idea"
       ],
       "meanings": {
         "light": [
-          "A sharp breakthrough in intellect.",
-          "Clear decisive action that cuts through confusion."
+          "A breakthrough: clear thinking cuts through confusion and the truth is revealed.",
+          "A sharp new idea, decisive words or mental victory."
         ],
         "shadow": [
-          "Sharp mental clarity is lost.",
-          "Sudden realization or intellectual victory."
+          "Confusion, misinformation or clouded judgement.",
+          "Harsh words, or ideas that lack clarity."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:31:16Z"
       }
     },
     {
@@ -1494,24 +1286,20 @@
       "type": "minor",
       "img": "s02.jpg",
       "keywords": [
-        "choice",
-        "balance",
-        "air",
-        "thought"
+        "indecision",
+        "stalemate",
+        "difficult choice",
+        "avoidance"
       ],
       "meanings": {
         "light": [
-          "A moment of necessary stillness where clarity is achieved.",
-          "The realization that a decision brings true peace."
+          "A stalemate: blindfolded, you are avoiding a difficult decision.",
+          "Holding conflicting options in tense balance."
         ],
         "shadow": [
-          "Conflict or stagnation resulting from avoiding difficult truths.",
-          "Decision paralysis, where the lack of choice leads to emotional imbalance."
+          "Information overload or a decision forced on you.",
+          "Confusion ending, or the truth finally coming out."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:31:32Z"
       }
     },
     {
@@ -1523,24 +1311,20 @@
       "type": "minor",
       "img": "s03.jpg",
       "keywords": [
-        "growth",
-        "collaboration",
-        "air",
-        "thought"
+        "heartbreak",
+        "grief",
+        "sorrow",
+        "painful truth"
       ],
       "meanings": {
         "light": [
-          "A sharp realization cuts through illusion.",
-          "Embrace clear emotional breakthroughs."
+          "Heartbreak, grief and emotional pain; a painful truth pierces the heart.",
+          "Sorrow, rejection or separation that must be felt to heal."
         ],
         "shadow": [
-          "Painful separation reveals truth.",
-          "Triumph over painful disillusionment."
+          "Recovery: releasing pain and beginning to forgive.",
+          "Optimism returning, or holding on to old hurts."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:31:45Z"
       }
     },
     {
@@ -1552,24 +1336,20 @@
       "type": "minor",
       "img": "s04.jpg",
       "keywords": [
-        "foundation",
-        "stability",
-        "air",
-        "thought"
+        "rest",
+        "recovery",
+        "contemplation",
+        "restoration"
       ],
       "meanings": {
         "light": [
-          "A period of necessary reflection where clarity is achieved.",
-          "Introspection leads to a clearer understanding of one's path."
+          "Rest and recovery after strain; a retreat to recharge mind and body.",
+          "Quiet contemplation before the next challenge."
         ],
         "shadow": [
-          "The mental exhaustion or stagnation resulting from overthinking.",
-          "A temporary retreat for strategic reassessment before moving forward."
+          "Restlessness, burnout or refusing to rest.",
+          "Re-awakening and returning to activity after a break."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:31:59Z"
       }
     },
     {
@@ -1581,24 +1361,20 @@
       "type": "minor",
       "img": "s05.jpg",
       "keywords": [
-        "challenge",
-        "disruption",
-        "air",
-        "thought"
+        "conflict",
+        "defeat",
+        "winning at all costs",
+        "betrayal"
       ],
       "meanings": {
         "light": [
-          "A sharp conflict where victory is elusive.",
-          "The realization that some gains cost more than the losses."
+          "A hollow victory: winning at all costs leaves tension and resentment behind.",
+          "Conflict, defeat or unfair tactics."
         ],
         "shadow": [
-          "Strategic defeat leading to necessary change.",
-          "An intellectual battle yielding clarity through decisive action."
+          "Reconciliation and making amends.",
+          "Past resentment lingering, or walking away from a fight."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:32:10Z"
       }
     },
     {
@@ -1610,24 +1386,20 @@
       "type": "minor",
       "img": "s06.jpg",
       "keywords": [
-        "harmony",
-        "exchange",
-        "air",
-        "thought"
+        "transition",
+        "moving on",
+        "leaving behind",
+        "calmer waters"
       ],
       "meanings": {
         "light": [
-          "Transitioning from conflict to peace.",
-          "A necessary shift in perspective."
+          "Moving on from difficulty towards calmer waters.",
+          "A transition, journey or leaving something painful behind."
         ],
         "shadow": [
-          "Emotional detachment during change.",
-          "Exchanging burdens for clarity."
+          "Unfinished business, or resistance to moving on.",
+          "Being stuck, or carrying old baggage into the new place."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:32:20Z"
       }
     },
     {
@@ -1639,24 +1411,20 @@
       "type": "minor",
       "img": "s07.jpg",
       "keywords": [
-        "assessment",
-        "perseverance",
-        "air",
-        "thought"
+        "deception",
+        "strategy",
+        "getting away with it",
+        "stealth"
       ],
       "meanings": {
         "light": [
-          "A decisive action is required immediately.",
-          "The sword signifies a strategic victory."
+          "Deception, theft or getting away with something; watch who you trust.",
+          "Acting strategically and alone, perhaps sneakily."
         ],
         "shadow": [
-          "Anxiety over a perceived loss of opportunity.",
-          "Swiftness in decision making but with potential pitfalls."
+          "Coming clean, or being caught out.",
+          "A conscience pricking, or self-deception exposed."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:32:32Z"
       }
     },
     {
@@ -1668,25 +1436,20 @@
       "type": "minor",
       "img": "s08.jpg",
       "keywords": [
-        "movement",
-        "mastery",
-        "air",
-        "thought"
+        "restriction",
+        "feeling trapped",
+        "self-imposed limits",
+        "victim mentality"
       ],
       "meanings": {
         "light": [
-          "Eight of Swords invites movement and clear engagement with the moment.",
-          "It encourages practical trust in mastery as the path unfolds."
+          "Feeling trapped and powerless, though the limits are largely self-imposed.",
+          "Negative thinking keeping you stuck; the way out is there."
         ],
         "shadow": [
-          "Reversed, Eight of Swords can point to blocked movement or hesitation around the lesson.",
-          "It asks for patience, reflection, and a grounded way to rebalance mastery."
+          "Release: freedom from restriction and new perspectives.",
+          "Self-acceptance, or taking back control."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:33:14Z",
-        "warning": "using built-in fallback after invalid model response: Model response for Eight of Swords did not include two usable upright and two usable reversed sentences. Response preview: {\"upright\":[\"The Eight of Swords signifies a feeling of being trapped by limiting thoughts and perceptions.\"],\"reversed\":[\"Reversed, the card suggests that true freedom is found through overcoming mental limitations.\"] }"
       }
     },
     {
@@ -1698,24 +1461,20 @@
       "type": "minor",
       "img": "s09.jpg",
       "keywords": [
-        "culmination",
-        "resilience",
-        "air",
-        "thought"
+        "anxiety",
+        "worry",
+        "fear",
+        "sleepless nights"
       ],
       "meanings": {
         "light": [
-          "A sudden realization brings clarity.",
-          "Inner peace emerges from intense struggle."
+          "Anxiety and worry: sleepless nights and fears that grow in the dark.",
+          "Mental anguish, often worse in the mind than in reality."
         ],
         "shadow": [
-          "Exhaustion after mental battles.",
-          "The mind struggles with overwhelming thoughts."
+          "Hope, reaching out for help and easing despair.",
+          "Deep-seated anxiety, or secret fears coming to light."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:33:25Z"
       }
     },
     {
@@ -1727,24 +1486,20 @@
       "type": "minor",
       "img": "s10.jpg",
       "keywords": [
-        "completion",
-        "burden",
-        "air",
-        "thought"
+        "painful ending",
+        "rock bottom",
+        "betrayal",
+        "finality"
       ],
       "meanings": {
         "light": [
-          "A definitive end signifies a necessary conclusion for a finished phase.",
-          "The sword represents the severance of painful ties or difficult circumstances."
+          "A painful ending or rock bottom; it cannot get worse, so dawn is coming.",
+          "Betrayal, defeat or a complete collapse."
         ],
         "shadow": [
-          "Represents an avoided ending, suggesting a lingering burden remains unresolved.",
-          "Indicates a finality that is unwelcome, signifying completion with emotional weight."
+          "Recovery and regeneration; surviving the worst.",
+          "Resisting an inevitable end, or reliving old wounds."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:33:40Z"
       }
     },
     {
@@ -1756,24 +1511,20 @@
       "type": "minor",
       "img": "spage.jpg",
       "keywords": [
-        "study",
-        "message",
-        "air",
-        "thought"
+        "curiosity",
+        "new ideas",
+        "communication",
+        "vigilance"
       ],
       "meanings": {
         "light": [
-          "study the principles of communication and clear thinking",
-          "message clarity is achieved through precise articulation"
+          "Curious, mentally sharp and eager to learn; new ideas and honest talk.",
+          "Vigilance: watch, listen and gather information."
         ],
         "shadow": [
-          "thought often becomes a confusing stream of ideas",
-          "air reveals hidden truths in unexpected ways"
+          "Gossip, hasty words or all talk and no action.",
+          "Deception, or cynicism and defensiveness."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:34:03Z"
       }
     },
     {
@@ -1785,24 +1536,20 @@
       "type": "minor",
       "img": "sknight.jpg",
       "keywords": [
-        "pursuit",
+        "ambition",
         "action",
-        "air",
-        "thought"
+        "drive",
+        "haste"
       ],
       "meanings": {
         "light": [
-          "A focused drive toward a goal; decisive execution in the pursuit.",
-          "Sharp intellectual clarity achieved through swift action."
+          "Charging ahead with ambition, fast thinking and drive.",
+          "Assertive, direct action to reach a goal."
         ],
         "shadow": [
-          "Action stalled by doubt or confusion; thinking becomes scattered and analytical.",
-          "The mind races too fast; clear thoughts lead to frantic effort."
+          "Rushing without thought, aggression or burnout.",
+          "Restlessness, scattered energy or tactless words."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:34:16Z"
       }
     },
     {
@@ -1814,24 +1561,20 @@
       "type": "minor",
       "img": "squeen.jpg",
       "keywords": [
-        "maturity",
-        "care",
-        "air",
-        "thought"
+        "independence",
+        "clear judgement",
+        "honesty",
+        "perception"
       ],
       "meanings": {
         "light": [
-          "A sharp intellect provides clarity and decisive action.",
-          "Embraces objective truth with a keen analytical mind."
+          "Clear-minded, honest and independent; sees through illusion.",
+          "Direct communication and fair judgement, tempered by experience."
         ],
         "shadow": [
-          "Emotional detachment leads to cold judgment or intellectual aloofness.",
-          "The Queen uses clear thinking to cut through confusion."
+          "Coldness, bitterness or cruelty.",
+          "Overly critical, or judgement clouded by emotion."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:34:32Z"
       }
     },
     {
@@ -1843,24 +1586,20 @@
       "type": "minor",
       "img": "sking.jpg",
       "keywords": [
-        "mastery",
-        "leadership",
-        "air",
-        "thought"
+        "intellectual authority",
+        "truth",
+        "clear thinking",
+        "ethics"
       ],
       "meanings": {
         "light": [
-          "A commanding intellect prevails through sharp decision-making.",
-          "Authority is established; intellectual clarity drives strategic action."
+          "Intellectual authority: clear thinking, truth and fair decisions.",
+          "Ethics, logic and objective leadership."
         ],
         "shadow": [
-          "The mind becomes clouded by conflicting thoughts or cold logic.",
-          "Leadership struggles with clear communication and the execution of decisive plans."
+          "Manipulation, tyranny or misuse of power.",
+          "Cold, ruthless logic, or dishonest judgement."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:34:47Z"
       }
     },
     {
@@ -1872,24 +1611,20 @@
       "type": "minor",
       "img": "pace.jpg",
       "keywords": [
-        "seed",
-        "potential",
-        "earth",
-        "resources"
+        "new financial opportunity",
+        "prosperity",
+        "manifestation",
+        "abundance"
       ],
       "meanings": {
         "light": [
-          "A new opportunity for tangible growth is present.",
-          "It signifies a valuable resource or chance that needs capitalizing on."
+          "A new opportunity for money, work or health; a seed of prosperity.",
+          "Tangible beginnings: an offer or investment with real potential."
         ],
         "shadow": [
-          "The potential remains dormant or requires careful assessment.",
-          "Resources are limited; the seed lacks immediate benefit."
+          "A lost opportunity or poor financial planning.",
+          "Scarcity mindset, or an offer that falls through."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:35:01Z"
       }
     },
     {
@@ -1901,24 +1636,20 @@
       "type": "minor",
       "img": "p02.jpg",
       "keywords": [
-        "choice",
-        "balance",
-        "earth",
-        "resources"
+        "juggling priorities",
+        "adaptability",
+        "time management",
+        "balance"
       ],
       "meanings": {
         "light": [
-          "The card suggests a need for careful decision-making regarding shared assets.",
-          "It signifies achieving equilibrium through thoughtful action; finding the right measure."
+          "Juggling priorities: balancing money, time and duties with flexibility.",
+          "Adaptability to keep up with ups and downs."
         ],
         "shadow": [
-          "This indicates a struggle with balancing priorities or juggling dual responsibilities effectively.",
-          "It points to an imbalance in resources, suggesting a lack of clear structure or necessary decisions."
+          "Overcommitment, disorganisation or dropped balls.",
+          "Financial mess, or needing to reprioritise."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:35:17Z"
       }
     },
     {
@@ -1930,24 +1661,20 @@
       "type": "minor",
       "img": "p03.jpg",
       "keywords": [
-        "growth",
+        "teamwork",
+        "craftsmanship",
         "collaboration",
-        "earth",
-        "resources"
+        "learning"
       ],
       "meanings": {
         "light": [
-          "A signifies a solid foundation for teamwork and shared projects.",
-          "It suggests successful collaboration through skilled effort and mutual appreciation."
+          "Teamwork and skilled craftsmanship; your work is recognised.",
+          "Collaboration, planning and learning from others."
         ],
         "shadow": [
-          "The outcome points toward potential stagnation or conflict in the project's execution.",
-          "Challenges indicate that group efforts may falter due to resource scarcity or miscommunication."
+          "Lack of teamwork, disharmony or poor quality.",
+          "Working alone, or lack of commitment to the project."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:35:30Z"
       }
     },
     {
@@ -1959,25 +1686,20 @@
       "type": "minor",
       "img": "p04.jpg",
       "keywords": [
-        "foundation",
-        "stability",
-        "earth",
-        "resources"
+        "security",
+        "saving",
+        "control",
+        "possessiveness"
       ],
       "meanings": {
         "light": [
-          "Four of Pentacles invites foundation and clear engagement with the moment.",
-          "It encourages practical trust in stability as the path unfolds."
+          "Holding on tight: security, saving money and conservative control.",
+          "Protecting what you have built."
         ],
         "shadow": [
-          "Reversed, Four of Pentacles can point to blocked foundation or hesitation around the lesson.",
-          "It asks for patience, reflection, and a grounded way to rebalance stability."
+          "Greed, materialism or possessiveness.",
+          "Letting go of control, or reckless spending."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:36:02Z",
-        "warning": "using built-in fallback after invalid model response: Model response for Four of Pentacles did not include two usable upright and two usable reversed sentences. Response preview: {\"upright\":[\"The Four of Pentacles represents a solid foundation and the need to secure existing assets.\"],\"reversed\":[\"This card suggests that true security is achieved through careful stewardship and resource management.\"]}"
       }
     },
     {
@@ -1989,24 +1711,20 @@
       "type": "minor",
       "img": "p05.jpg",
       "keywords": [
-        "challenge",
-        "disruption",
-        "earth",
-        "resources"
+        "hardship",
+        "poverty",
+        "isolation",
+        "worry"
       ],
       "meanings": {
         "light": [
-          "A period of difficulty where a sense of isolation is felt.",
-          "The lesson here is that true security comes from inner strength despite external challenges."
+          "Hardship, financial loss or feeling left out in the cold.",
+          "Help is nearby, but worry blinds you to it."
         ],
         "shadow": [
-          "An indication of feeling financially insecure or lacking essential resources.",
-          "This suggests a necessary upheaval to re-establish stability and practical foundations."
+          "Recovery from hardship and accepting help.",
+          "Spiritual or financial improvement after a difficult time."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:36:16Z"
       }
     },
     {
@@ -2018,25 +1736,20 @@
       "type": "minor",
       "img": "p06.jpg",
       "keywords": [
-        "harmony",
-        "exchange",
-        "earth",
-        "resources"
+        "generosity",
+        "charity",
+        "giving and receiving",
+        "sharing"
       ],
       "meanings": {
         "light": [
-          "Six of Pentacles invites harmony and clear engagement with the moment.",
-          "It encourages practical trust in exchange as the path unfolds."
+          "Generosity: giving and receiving, sharing wealth or help.",
+          "Fairness, charity and a balanced flow of resources."
         ],
         "shadow": [
-          "Reversed, Six of Pentacles can point to blocked harmony or hesitation around the lesson.",
-          "It asks for patience, reflection, and a grounded way to rebalance exchange."
+          "Strings attached, debt or one-sided giving.",
+          "Self-care neglected, or power imbalance in giving."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:36:48Z",
-        "warning": "using built-in fallback after invalid model response: Model response for Six of Pentacles did not include two usable upright and two usable reversed sentences. Response preview: {\"upright\":[\"Charity offers spiritual insight into selfless generosity and divine grace.\"],\"reversed\":[\"The offering reveals that true abundance lies in equitable sharing, not just material gain.\"]}"
       }
     },
     {
@@ -2048,24 +1761,20 @@
       "type": "minor",
       "img": "p07.jpg",
       "keywords": [
-        "assessment",
-        "perseverance",
-        "earth",
-        "resources"
+        "patience",
+        "long-term view",
+        "investment",
+        "perseverance"
       ],
       "meanings": {
         "light": [
-          "A time for evaluation where you assess your progress.",
-          "The opportunity to reassess current efforts and gains."
+          "Patience and long-term investment; pause to assess the growth so far.",
+          "Perseverance: the harvest is coming but not yet."
         ],
         "shadow": [
-          "Stagnation in resource management or a pause in the pursuit of goals.",
-          "Difficulty assessing worthiness; a feeling that resources are insufficient."
+          "Impatience, or effort with little reward.",
+          "Poor investment, or questioning whether to keep going."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:37:01Z"
       }
     },
     {
@@ -2077,25 +1786,20 @@
       "type": "minor",
       "img": "p08.jpg",
       "keywords": [
-        "movement",
-        "mastery",
-        "earth",
-        "resources"
+        "diligence",
+        "apprenticeship",
+        "skill",
+        "craft"
       ],
       "meanings": {
         "light": [
-          "Eight of Pentacles invites movement and clear engagement with the moment.",
-          "It encourages practical trust in mastery as the path unfolds."
+          "Hard work and dedication: honing a skill or craft step by step.",
+          "Apprenticeship, focus and attention to detail."
         ],
         "shadow": [
-          "Reversed, Eight of Pentacles can point to blocked movement or hesitation around the lesson.",
-          "It asks for patience, reflection, and a grounded way to rebalance mastery."
+          "Perfectionism, or misdirected effort.",
+          "Boredom, lack of focus or cutting corners."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:37:41Z",
-        "warning": "using built-in fallback after invalid model response: Model response for Eight of Pentacles did not include two usable upright and two usable reversed sentences. Response preview: {\"upright\":[\"The Eight of Pentacles signifies a focus on craftsmanship and the dedication required to achieve true mastery in any skill.\",\"Reversed, this card suggests that effort may be lacking; it indicates an imbalance where one needs mo"
       }
     },
     {
@@ -2107,24 +1811,20 @@
       "type": "minor",
       "img": "p09.jpg",
       "keywords": [
-        "culmination",
-        "resilience",
-        "earth",
-        "resources"
+        "independence",
+        "luxury",
+        "self-sufficiency",
+        "reward"
       ],
       "meanings": {
         "light": [
-          "A realization of personal strength and independence.",
-          "The achievement of a desired goal through self-reliance."
+          "Self-sufficiency and the rewards of discipline; enjoy the fruits of your labour.",
+          "Financial independence, comfort and refinement."
         ],
         "shadow": [
-          "An indication that the achieved status might be fragile or requires careful management.",
-          "The need to cultivate deep roots by leveraging existing resources."
+          "Overspending, or over-investment in work.",
+          "Lack of independence, or a superficial show of success."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:37:53Z"
       }
     },
     {
@@ -2136,24 +1836,20 @@
       "type": "minor",
       "img": "p10.jpg",
       "keywords": [
-        "completion",
-        "burden",
-        "earth",
-        "resources"
+        "wealth",
+        "legacy",
+        "family",
+        "long-term success"
       ],
       "meanings": {
         "light": [
-          "completion signifies a successful culmination of efforts and a stable foundation for the future",
-          "resources indicate abundance through established structure and reliable assets."
+          "Lasting wealth and family security; a legacy built over generations.",
+          "Long-term success, inheritance and a stable home."
         ],
         "shadow": [
-          "burden suggests an overwhelming responsibility that needs careful management to avoid crushing one's spirit",
-          "earth points toward grounded stability where practical resources are secured."
+          "Family disputes over money, or financial failure.",
+          "Loss of legacy, or short-term thinking."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:38:16Z"
       }
     },
     {
@@ -2165,24 +1861,20 @@
       "type": "minor",
       "img": "ppage.jpg",
       "keywords": [
-        "study",
-        "message",
-        "earth",
-        "resources"
+        "ambition",
+        "diligence",
+        "new study",
+        "opportunity"
       ],
       "meanings": {
         "light": [
-          "Pentacles represent tangible assets and material success.",
-          "This card signifies stability, financial security, and grounded achievement."
+          "A studious, practical start: new learning, a job offer or a plan taking root.",
+          "Diligence and ambition with a long-term goal in mind."
         ],
         "shadow": [
-          "The energy suggests a lack of practical application or blocked potential.",
-          "It indicates the need to re-evaluate current resource allocation or investment strategies."
+          "Lack of progress, procrastination or poor planning.",
+          "Laziness, or missed lessons."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:38:30Z"
       }
     },
     {
@@ -2194,24 +1886,20 @@
       "type": "minor",
       "img": "pknight.jpg",
       "keywords": [
-        "pursuit",
-        "action",
-        "earth",
-        "resources"
+        "hard work",
+        "reliability",
+        "routine",
+        "steady progress"
       ],
       "meanings": {
         "light": [
-          "The Knight embodies focused effort and steady application in a pursuit.",
-          "This card signifies grounded ambition where the individual applies disciplined energy towards tangible goals."
+          "Slow, steady and reliable: hard work and routine bring results.",
+          "Responsibility, patience and methodical progress."
         ],
         "shadow": [
-          "Reversed suggests slow or stagnant progress due to over-analysis or inertia.",
-          "It indicates a lack of action, meaning potential is undermined by hesitation or excessive introspection."
+          "Stagnation, boredom or feeling stuck in a rut.",
+          "Laziness, or perfectionism slowing everything down."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:38:45Z"
       }
     },
     {
@@ -2223,24 +1911,20 @@
       "type": "minor",
       "img": "pqueen.jpg",
       "keywords": [
-        "maturity",
-        "care",
-        "earth",
-        "resources"
+        "practicality",
+        "nurturing",
+        "security",
+        "down to earth"
       ],
       "meanings": {
         "light": [
-          "The card signifies a mature, grounded approach to financial matters.",
-          "It represents the ability to manage resources effectively in a practical setting."
+          "Practical, nurturing and generous; creates a warm, secure home.",
+          "Financial security balanced with care for others."
         ],
         "shadow": [
-          "This suggests a lack of confidence or stability regarding one's material assets.",
-          "Indicates a need for careful management and a shift towards more practical care."
+          "Self-neglect, or work-home imbalance.",
+          "Smothering, or financial insecurity and worry."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:38:58Z"
       }
     },
     {
@@ -2252,31 +1936,21 @@
       "type": "minor",
       "img": "pking.jpg",
       "keywords": [
-        "mastery",
-        "leadership",
-        "earth",
-        "resources"
+        "wealth",
+        "abundance",
+        "security",
+        "discipline"
       ],
       "meanings": {
         "light": [
-          "The King embodies a grounded authority and masterful control over tangible assets.",
-          "It signifies successful execution of plans and the establishment of solid financial security."
+          "Wealth, business success and security; a disciplined, generous provider.",
+          "Leadership grounded in practical results."
         ],
         "shadow": [
-          "This card suggests potential stagnation or a lack of true authority in resource management.",
-          "Interpretation points toward an imbalance where leadership struggles with material resources."
+          "Greed, stubbornness or obsession with money.",
+          "Poor financial decisions, or using wealth to control."
         ]
-      },
-      "ollamaGenerated": {
-        "model": "tripolskypetr/gemma4-uncensored-aggressive:latest",
-        "generatedAt": "2026-07-24T21:39:11Z"
       }
     }
-  ],
-  "generatedBy": "create_data.sh",
-  "generatedAt": "2026-07-24T21:39:11Z",
-  "ollama": {
-    "url": "http://localhost:11434",
-    "model": "tripolskypetr/gemma4-uncensored-aggressive:latest"
-  }
+  ]
 }

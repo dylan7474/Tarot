@@ -60,6 +60,10 @@ Use the included deployment script to build a minimal Node.js image and run Cosm
 Then visit `http://localhost:3018` unless you selected a custom port. Docker deployments keep server-side settings, deck order, and mirrored tarot assets in the `cosmic-tarot-data` Docker volume.
 
 
+### Card meanings
+
+The repository's `tarot-images.json` holds curated keywords plus upright (light) and reversed (shadow) meanings for all 78 cards, based on the traditional Rider-Waite-Smith interpretations. `server.js` applies these on top of its mirrored or generated asset cache (matched by `name_short`), so they always win. Set `TAROT_MEANINGS_FILE` to use a different curated file. Run `python3 validate_tarot_data.py tarot-images.json` after editing it.
+
 ### Generate local Ollama card meanings
 
 Use the companion generator to ask a local Ollama model for fresh upright and reversed meanings for all 78 tarot cards. The script uses Bash plus the Python 3 standard library, includes the full Rider-Waite-Smith card list, preserves existing card image metadata when a source database is available, and writes a `tarot-images.json` file that the app can serve directly.

@@ -1,6 +1,6 @@
 const http = require('node:http');
 const https = require('node:https');
-const { promises: fs } = require('node:fs');
+const { promises: fs, readFileSync } = require('node:fs');
 const path = require('node:path');
 
 const PORT = Number(process.env.PORT || 8000);
@@ -11,6 +11,7 @@ const ASSET_CACHE_DIR = process.env.TAROT_ASSET_CACHE_DIR || path.join(DATA_DIR,
 const ASSET_CARDS_DIR = path.join(ASSET_CACHE_DIR, 'cards');
 const TAROT_JSON_FILE = path.join(ASSET_CACHE_DIR, 'tarot-images.json');
 const GITHUB_ASSET_BASE_URL = 'https://raw.githubusercontent.com/metabismuth/tarot-json/master';
+const CURATED_MEANINGS_FILE = process.env.TAROT_MEANINGS_FILE || path.join(ROOT, 'tarot-images.json');
 const ASSET_REFRESH_REQUESTED = process.argv.includes('--refresh-assets');
 
 const contentTypes = {
@@ -87,7 +88,34 @@ function normalizeMeaningList(value) {
   return [];
 }
 
-function enrichCardMeanings(card) {
+// Curated keywords and meanings (the repository's tarot-images.json) take priority over
+// whatever the mirrored or generated asset cache holds, matched by name_short.
+function loadCuratedMeanings() {
+  try {
+    const curated = JSON.parse(readFileSync(CURATED_MEANINGS_FILE, 'utf8'));
+    return new Map((curated.cards || [])
+      .filter(card => card && card.name_short && card.meanings)
+      .map(card => [card.name_short, card]));
+  } catch (error) {
+    console.warn(`Curated tarot meanings not loaded from ${CURATED_MEANINGS_FILE}: ${error.message}`);
+    return new Map();
+  }
+}
+
+const curatedMeanings = loadCuratedMeanings();
+
+function applyCuratedMeanings(card) {
+  const curated = card && curatedMeanings.get(card.name_short);
+  if (!curated) return card;
+  return {
+    ...card,
+    keywords: Array.isArray(curated.keywords) ? curated.keywords : card.keywords,
+    meanings: { ...(card.meanings || {}), ...curated.meanings },
+  };
+}
+
+function enrichCardMeanings(rawCard) {
+  const card = applyCuratedMeanings(rawCard);
   const generated = generatedCardMeanings(card);
   const meanings = card && typeof card.meanings === 'object' && card.meanings ? card.meanings : {};
   const light = normalizeMeaningList(meanings.light);
