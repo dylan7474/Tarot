@@ -1305,7 +1305,8 @@
 
                     const data = await localResponse.json();
                     loadDeckFromTarotData(data);
-                    imageBaseUrl = './cards/';
+                    // The repository holds card data only; artwork comes from the public image set.
+                    imageBaseUrl = 'https://raw.githubusercontent.com/metabismuth/tarot-json/master/cards/';
 
                     statusText.innerText = "Active Connection: Local Repo Assets loaded successfully.";
                     if (assetSourceFooter) assetSourceFooter.innerText = "Local repository assets active. Tarot data is loaded from this app.";

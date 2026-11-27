@@ -33,6 +33,7 @@ trap cleanup EXIT
 
 cp "${SCRIPT_DIR}/index.html" "${BUILD_DIR}/index.html"
 cp "${SCRIPT_DIR}/server.js" "${BUILD_DIR}/server.js"
+cp "${SCRIPT_DIR}/tarot-images.json" "${BUILD_DIR}/tarot-images.json"
 
 cat > "${BUILD_DIR}/Dockerfile" <<'DOCKER_EOF'
 FROM node:24-alpine

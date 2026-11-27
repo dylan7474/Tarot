@@ -266,7 +266,7 @@ def build_canonical_deck():
                 'value_int': index,
                 'suit': suit_name,
                 'type': 'minor',
-                'img': f'{suit_name[0]}{rank_code}.jpg',
+                'img': f'{suit_name[0]}{index:02d}.jpg',
                 'keywords': CARD_KEYWORDS.get(f'{rank_name} of {title_suit(suit_name)}', []),
                 'meanings': {'light': [], 'shadow': []},
             })

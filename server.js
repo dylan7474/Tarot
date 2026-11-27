@@ -338,7 +338,7 @@ async function readState() {
 async function writeState(state) {
   await fs.mkdir(DATA_DIR, { recursive: true });
   const nextState = { ...defaultState, ...state, updatedAt: new Date().toISOString() };
-  await fs.writeFile(STATE_FILE, `${JSON.stringify(nextState, null, 2)}\n`, 'utf8');
+  await writeFileAtomic(STATE_FILE, `${JSON.stringify(nextState, null, 2)}\n`);
   return nextState;
 }
 
