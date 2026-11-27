@@ -103,13 +103,18 @@ function normalizeMeaningList(value) {
 }
 
 // Curated keywords and meanings (the repository's tarot-images.json) take priority over
-// whatever the mirrored or generated asset cache holds, matched by name_short.
+// whatever the mirrored or generated asset cache holds. Cards are matched by name, because
+// the mirrored GitHub data and the generated data use different ids and image names.
+function curatedKey(name) {
+  return String(name || '').trim().toLowerCase();
+}
+
 function loadCuratedMeanings() {
   try {
     const curated = JSON.parse(readFileSync(CURATED_MEANINGS_FILE, 'utf8'));
     return new Map((curated.cards || [])
-      .filter(card => card && card.name_short && card.meanings)
-      .map(card => [card.name_short, card]));
+      .filter(card => card && card.name && card.meanings)
+      .map(card => [curatedKey(card.name), card]));
   } catch (error) {
     console.warn(`Curated tarot meanings not loaded from ${CURATED_MEANINGS_FILE}: ${error.message}`);
     return new Map();
@@ -119,7 +124,7 @@ function loadCuratedMeanings() {
 const curatedMeanings = loadCuratedMeanings();
 
 function applyCuratedMeanings(card) {
-  const curated = card && curatedMeanings.get(card.name_short);
+  const curated = card && curatedMeanings.get(curatedKey(card.name));
   if (!curated) return card;
   return {
     ...card,
@@ -240,6 +245,86 @@ async function ensureTarotAssets() {
   return assetCachePromise;
 }
 
+// The Gemini key stays on the server: browsers only learn whether one is saved.
+function publicState(state) {
+  const { geminiApiKey, ...rest } = state;
+  return { ...rest, geminiKeySet: Boolean(geminiApiKey) };
+}
+
+// Small JSON client for the AI relay (http for Ollama, https for Gemini).
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
+const AI_TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS || 5 * 60 * 1000);
+
+function requestJson(url, { method = 'GET', body, timeoutMs = 30 * 1000 } = {}) {
+  return new Promise((resolve, reject) => {
+    const target = new URL(url);
+    const client = target.protocol === 'https:' ? https : target.protocol === 'http:' ? http : null;
+    if (!client) {
+      reject(new Error(`Unsupported address: ${url}`));
+      return;
+    }
+    const payload = body === undefined ? undefined : JSON.stringify(body);
+    const request = client.request(target, {
+      method,
+      timeout: timeoutMs,
+      headers: payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {},
+    }, response => {
+      const chunks = [];
+      response.on('data', chunk => chunks.push(chunk));
+      response.on('error', reject);
+      response.on('end', () => {
+        const text = Buffer.concat(chunks).toString('utf8');
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (error) { data = null; }
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          const detail = data && (data.error?.message || data.error) ? `: ${data.error?.message || data.error}` : '';
+          reject(new Error(`${target.host} answered ${response.statusCode}${detail}`));
+          return;
+        }
+        resolve(data);
+      });
+    });
+    request.on('timeout', () => request.destroy(new Error(`${target.host} did not answer in time`)));
+    request.on('error', reject);
+    if (payload) request.write(payload);
+    request.end();
+  });
+}
+
+function describeError(error) {
+  if (error && error.message) return error.message;
+  const code = error && (error.code || error.errors?.[0]?.code);
+  return code === 'ECONNREFUSED' ? 'connection refused (is Ollama running at that address?)' : String(code || error);
+}
+
+function cleanOllamaAddress(address) {
+  const value = String(address || '').trim().replace(/\/+$/, '');
+  if (!/^https?:\/\/[^/]+$/i.test(value)) throw new Error('Ollama address must look like http://host:11434');
+  return value;
+}
+
+async function generateAiReading({ system, prompt }) {
+  const state = await readState();
+  if (state.aiProvider === 'ollama') {
+    if (!state.ollamaModel) throw new Error('No Ollama model selected. Choose one in AI Setup.');
+    const result = await requestJson(`${cleanOllamaAddress(state.ollamaAddress)}/api/generate`, {
+      method: 'POST',
+      body: { model: state.ollamaModel, system, prompt, stream: false },
+      timeoutMs: AI_TIMEOUT_MS,
+    });
+    return result && result.response;
+  }
+
+  if (!state.geminiApiKey) throw new Error('No Gemini API key saved. Add one in AI Setup.');
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+  const result = await requestJson(url, {
+    method: 'POST',
+    body: { contents: [{ parts: [{ text: prompt }] }], systemInstruction: { parts: [{ text: system }] } },
+    timeoutMs: AI_TIMEOUT_MS,
+  });
+  return result?.candidates?.[0]?.content?.parts?.[0]?.text;
+}
+
 async function readState() {
   try {
     const content = await fs.readFile(STATE_FILE, 'utf8');
@@ -320,18 +405,70 @@ const server = http.createServer(async (request, response) => {
   try {
     if (url.pathname === '/api/state') {
       if (request.method === 'GET') {
-        sendJson(response, 200, await readState());
+        sendJson(response, 200, publicState(await readState()));
         return;
       }
 
       if (request.method === 'PUT') {
         const body = await readRequestBody(request);
-        const state = body ? JSON.parse(body) : {};
-        sendJson(response, 200, await writeState(state));
+        const { geminiApiKey, geminiKeySet, ...incoming } = body ? JSON.parse(body) : {};
+        const current = await readState();
+        // The key is only changed through /api/gemini-key, never by a settings sync.
+        sendJson(response, 200, publicState(await writeState({ ...incoming, geminiApiKey: current.geminiApiKey })));
         return;
       }
 
       sendError(response, 405, 'Method not allowed');
+      return;
+    }
+
+    if (url.pathname === '/api/gemini-key') {
+      if (request.method !== 'PUT') {
+        sendError(response, 405, 'Method not allowed');
+        return;
+      }
+      const body = await readRequestBody(request);
+      const { key } = body ? JSON.parse(body) : {};
+      const current = await readState();
+      const saved = await writeState({ ...current, geminiApiKey: typeof key === 'string' ? key.trim() : '' });
+      sendJson(response, 200, publicState(saved));
+      return;
+    }
+
+    if (url.pathname === '/api/ollama/models') {
+      if (request.method !== 'GET') {
+        sendError(response, 405, 'Method not allowed');
+        return;
+      }
+      try {
+        const address = cleanOllamaAddress(url.searchParams.get('address') || (await readState()).ollamaAddress);
+        const data = await requestJson(`${address}/api/tags`, { timeoutMs: 10 * 1000 });
+        sendJson(response, 200, { models: (data && data.models) || [] });
+      } catch (error) {
+        sendJson(response, 502, { error: describeError(error) });
+      }
+      return;
+    }
+
+    if (url.pathname === '/api/ai/generate') {
+      if (request.method !== 'POST') {
+        sendError(response, 405, 'Method not allowed');
+        return;
+      }
+      const body = await readRequestBody(request);
+      const { system, prompt } = body ? JSON.parse(body) : {};
+      if (typeof prompt !== 'string' || !prompt.trim()) {
+        sendJson(response, 400, { error: 'A prompt is required' });
+        return;
+      }
+      try {
+        const text = await generateAiReading({ system: String(system || ''), prompt });
+        if (!text) throw new Error('The AI provider returned no text');
+        sendJson(response, 200, { text });
+      } catch (error) {
+        console.error(`AI reading failed: ${describeError(error)}`);
+        sendJson(response, 502, { error: describeError(error) });
+      }
       return;
     }
 

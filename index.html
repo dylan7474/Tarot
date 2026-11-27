@@ -600,6 +600,10 @@
                     <input type="password" id="api-key-input" placeholder="Paste your Gemini API Key here (AIzaSy...)" class="flex-grow bg-cosmic-950 border border-cosmic-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cosmic-500 placeholder-cosmic-300/40">
                     <button onclick="saveApiKey()" class="bg-cosmic-500 hover:bg-cosmic-600 text-white text-xs px-4 py-2 rounded-lg transition-all font-semibold">Save Key</button>
                 </div>
+                <div id="gemini-server-key-row" class="hidden flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                    <span id="gemini-server-key-status">Your key is kept on the server and never sent to browsers.</span>
+                    <button id="gemini-remove-key-btn" onclick="removeApiKey()" class="hidden text-rose-300 hover:text-white underline">Remove saved key</button>
+                </div>
             </div>
 
             <!-- Ollama Subpanel -->
@@ -623,7 +627,11 @@
                         <option value="">-- Click 'Fetch Models' above --</option>
                     </select>
                 </div>
-                <div class="bg-indigo-950/20 border border-indigo-500/10 rounded-lg p-3 text-[11px] text-slate-400 space-y-1">
+                <div id="ollama-server-hint" class="hidden bg-indigo-950/20 border border-indigo-500/10 rounded-lg p-3 text-[11px] text-slate-400 space-y-1">
+                    <span class="font-bold text-cosmic-300 block">ℹ️ Connected through the Tarot server:</span>
+                    The server talks to Ollama for you, so no CORS setup is needed. Enter the address as the server sees it. In the Docker container, <code class="text-rose-300">localhost</code> is the container itself: use <code class="text-rose-300">http://host.docker.internal:11434</code> for Ollama on the same machine, or the machine's LAN address.
+                </div>
+                <div id="ollama-cors-hint" class="bg-indigo-950/20 border border-indigo-500/10 rounded-lg p-3 text-[11px] text-slate-400 space-y-1">
                     <span class="font-bold text-cosmic-300 block">⚠️ CORS Warning:</span>
                     Browser restrictions block connections to local Ollama servers unless CORS is allowed. Start your server with:
                     <code class="block bg-cosmic-950/70 p-1.5 rounded text-rose-400 mt-1 font-mono break-all text-center">OLLAMA_ORIGINS="*" ollama serve</code>
@@ -736,6 +744,7 @@
         const SERVER_STATE_ENDPOINT = '/api/state';
         let serverStorageAvailable = false;
         let serverStorageStatus = 'local';
+        let geminiKeySetOnServer = false; // In server mode the key lives only on the server
 
         let aiProvider = 'gemini';
         let ollamaAddress = 'http://localhost:11434';
@@ -760,8 +769,8 @@
 
         function hydrateLocalStorageFromServer(state) {
             if (!state || typeof state !== 'object') return;
+            geminiKeySetOnServer = Boolean(state.geminiKeySet);
             const storageMap = {
-                geminiApiKey: 'gemini_api_key',
                 aiProvider: 'ai_provider',
                 ollamaAddress: 'ollama_address',
                 ollamaModel: 'ollama_model',
@@ -788,7 +797,6 @@
             };
 
             return {
-                geminiApiKey: localStorage.getItem('gemini_api_key') || '',
                 aiProvider: localStorage.getItem('ai_provider') || aiProvider,
                 ollamaAddress: localStorage.getItem('ollama_address') || ollamaAddress,
                 ollamaModel: localStorage.getItem('ollama_model') || ollamaModel,
@@ -874,7 +882,11 @@
         window.addEventListener('DOMContentLoaded', async () => {
             await fetchServerState();
             const storedKey = localStorage.getItem('gemini_api_key');
-            if (storedKey) {
+            if (serverStorageAvailable) {
+                if (storedKey && !geminiKeySetOnServer) await sendGeminiKeyToServer(storedKey);
+                localStorage.removeItem('gemini_api_key');
+                applyServerModeSetupHints();
+            } else if (storedKey) {
                 document.getElementById('api-key-input').value = storedKey;
             }
 
@@ -913,12 +925,17 @@
             const headerBadge = document.getElementById('header-badge');
             
             if (aiProvider === 'gemini') {
-                const storedKey = localStorage.getItem('gemini_api_key');
-                if (storedKey) {
+                const hasKey = serverStorageAvailable ? geminiKeySetOnServer : Boolean(localStorage.getItem('gemini_api_key'));
+                if (hasKey) {
                     badge.innerText = "Gemini: API Key Loaded";
                     badge.className = "text-[10px] text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full";
                     headerBadge.innerText = "Gemini (Key)";
                     headerBadge.className = "text-[9px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300";
+                } else if (serverStorageAvailable) {
+                    badge.innerText = "Gemini: Key Required";
+                    badge.className = "text-[10px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full";
+                    headerBadge.innerText = "Gemini (No key)";
+                    headerBadge.className = "text-[9px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300";
                 } else {
                     badge.innerText = "Gemini: Preview Mode Active";
                     badge.className = "text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full";
@@ -989,8 +1006,55 @@
         }
 
         // Save local API key securely
-        function saveApiKey() {
+        async function sendGeminiKeyToServer(key) {
+            try {
+                const response = await fetch('/api/gemini-key', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ key })
+                });
+                if (!response.ok) throw new Error(`Key save failed: ${response.status}`);
+                geminiKeySetOnServer = Boolean((await response.json()).geminiKeySet);
+                return true;
+            } catch (error) {
+                console.warn('Could not save the Gemini key on the server.', error);
+                return false;
+            }
+        }
+
+        function applyServerModeSetupHints() {
+            const keyInput = document.getElementById('api-key-input');
+            keyInput.value = '';
+            keyInput.placeholder = geminiKeySetOnServer ? 'A key is saved on the server (paste a new one to replace it)' : 'Paste your Gemini API Key here (AIzaSy...)';
+            document.getElementById('gemini-server-key-row').classList.remove('hidden');
+            document.getElementById('gemini-server-key-status').innerText = geminiKeySetOnServer
+                ? 'Key saved on the server. It is never sent to browsers.'
+                : 'No key saved yet. It will be kept on the server, never in browsers.';
+            document.getElementById('gemini-remove-key-btn').classList.toggle('hidden', !geminiKeySetOnServer);
+            document.getElementById('ollama-server-hint').classList.remove('hidden');
+            document.getElementById('ollama-cors-hint').classList.add('hidden');
+        }
+
+        async function removeApiKey() {
+            if (!serverStorageAvailable) return;
+            await sendGeminiKeyToServer('');
+            applyServerModeSetupHints();
+            updateApiStatusBadge();
+        }
+
+        async function saveApiKey() {
             const val = document.getElementById('api-key-input').value.trim();
+            if (serverStorageAvailable) {
+                // Blank means "keep the saved key"; use Remove saved key to clear it.
+                if (val && !(await sendGeminiKeyToServer(val))) {
+                    alert('The key could not be saved on the server. Please try again.');
+                    return;
+                }
+                applyServerModeSetupHints();
+                updateApiStatusBadge();
+                toggleSettings();
+                return;
+            }
             if (val) {
                 localStorage.setItem('gemini_api_key', val);
             } else {
@@ -1016,13 +1080,17 @@
             select.innerHTML = '<option value="">Fetching models...</option>';
 
             try {
-                const response = await fetch(`${cleanAddress}/api/tags`, {
+                const modelsUrl = serverStorageAvailable
+                    ? `/api/ollama/models?address=${encodeURIComponent(cleanAddress)}`
+                    : `${cleanAddress}/api/tags`;
+                const response = await fetch(modelsUrl, {
                     method: 'GET',
                     headers: { 'Accept': 'application/json' }
                 });
 
                 if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
+                    const detail = await response.json().catch(() => ({}));
+                    throw new Error(detail.error || `HTTP error! status: ${response.status}`);
                 }
 
                 const data = await response.json();
@@ -1043,7 +1111,9 @@
             } catch (err) {
                 console.error("Ollama connection error:", err);
                 select.innerHTML = '<option value="">Failed to connect</option>';
-                alert("Could not connect to the Ollama server. Verify your server is active and CORS is configured (using OLLAMA_ORIGINS='*').");
+                alert(serverStorageAvailable
+                    ? `The Tarot server could not reach Ollama at ${cleanAddress}: ${err.message}`
+                    : "Could not connect to the Ollama server. Verify your server is active and CORS is configured (using OLLAMA_ORIGINS='*').");
             } finally {
                 spinner.classList.add('hidden');
             }
@@ -1214,8 +1284,17 @@
                 statusDot.className = "inline-block w-2.5 h-2.5 rounded-full bg-emerald-500";
                 console.log("Success: Loaded cached server assets.");
             }
-            // Attempt 2: Fetch local repository files when opened directly or served statically.
+            // Served by the Node server: never fall back to GitHub; wait for the server's own copy.
             catch (serverError) {
+                if (serverStorageAvailable) {
+                    console.warn("Server asset cache not ready yet; retrying shortly.", serverError);
+                    statusText.innerText = "The server is still preparing the card deck (it needs internet once). Retrying...";
+                    if (assetSourceFooter) assetSourceFooter.innerText = "Waiting for the server's local copy of the card data and artwork.";
+                    statusDot.className = "inline-block w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse";
+                    setTimeout(fetchTarotAssets, 10000);
+                    return;
+                }
+            // Attempt 2: Fetch local repository files when opened directly or served statically.
                 console.warn("Server asset cache unavailable. Trying local repository assets...", serverError);
                 statusText.innerText = "Server cache unavailable. Seeking local repository assets...";
                 statusDot.className = "inline-block w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse";
@@ -2369,11 +2448,13 @@
             const cardsInfo = drawnCards.map((draw, index) => {
                 const spreadSlot = SPREADS[currentSpread][index];
                 const keywords = draw.card.keywords || [];
-                return `- Position [${spreadSlot.label} (${spreadSlot.desc})]: Card "${draw.card.name}" ${draw.isReversed ? 'Reversed' : 'Upright'}. Keywords: ${keywords.join(', ')}`;
+                const meanings = (draw.card.meanings && draw.card.meanings[draw.isReversed ? 'shadow' : 'light']) || [];
+                const meaningText = meanings.length ? ` Meaning in this orientation: ${meanings.join(' ')}` : '';
+                return `- Position [${spreadSlot.label} (${spreadSlot.desc})]: Card "${draw.card.name}" ${draw.isReversed ? 'Reversed' : 'Upright'}. Keywords: ${keywords.join(', ')}.${meaningText}`;
             }).join('\n');
 
             // Construct System prompt instructions (Direct, concise, and focused on the query)
-            const systemPrompt = "You are an intuitive, direct, and empathetic Tarot Reader. Deliver a brief, highly focused reading (maximum 3 concise paragraphs). Avoid listing generic card definitions or reciting book descriptions. Instead, immediately address the seeker's question, synthesizing what the cards mean specifically in the context of their query.";
+            const systemPrompt = "You are an intuitive, direct, and empathetic Tarot Reader. Deliver a brief, highly focused reading (maximum 3 concise paragraphs). Avoid listing generic card definitions or reciting book descriptions. Instead, immediately address the seeker's question, synthesizing what the cards mean specifically in the context of their query. Stay faithful to the meaning given for each card in its orientation (upright or reversed); do not substitute a different meaning.";
             
             // Construct user prompt with optional custom question
             const finalQuestion = userQuestion || "A general guidance query on cosmic alignment and current life momentum.";
@@ -2387,7 +2468,21 @@ Please provide a brief, tailored reading (maximum 3 short paragraphs). Do not gi
             try {
                 let text = "";
 
-                if (aiProvider === 'gemini') {
+                if (serverStorageAvailable) {
+                    // The server holds the Gemini key and talks to Ollama, so nothing secret reaches the browser.
+                    const response = await fetch('/api/ai/generate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({ system: systemPrompt, prompt: userPrompt })
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        const relayError = new Error(result.error || `AI request failed: ${response.status}`);
+                        relayError.fromServer = true;
+                        throw relayError;
+                    }
+                    text = result.text;
+                } else if (aiProvider === 'gemini') {
                     // Prepare API Credentials & Body (Detects saved local storage first, then falls back to empty for preview auto-routing)
                     const apiKey = localStorage.getItem('gemini_api_key') || ""; 
                     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
@@ -2446,7 +2541,9 @@ Please provide a brief, tailored reading (maximum 3 short paragraphs). Do not gi
             } catch (err) {
                 console.error("AI Generation Error:", err);
                 const errorText = document.querySelector('#ai-error p');
-                if (aiProvider === 'ollama') {
+                if (err.fromServer) {
+                    errorText.innerText = `The reading could not be generated: ${err.message}`;
+                } else if (aiProvider === 'ollama') {
                     errorText.innerText = "Could not connect to your Ollama server. Check that your host is active and OLLAMA_ORIGINS='*' is set.";
                 } else {
                     errorText.innerText = "The cosmic currents were interrupted. Please ensure your setup is online.";

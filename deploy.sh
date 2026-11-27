@@ -55,6 +55,7 @@ docker run -d \
   --name "${CONTAINER_NAME}" \
   -p "${PORT_ARG}:8000" \
   -v "${CONTAINER_NAME}-data:/data" \
+  --add-host=host.docker.internal:host-gateway \
   --restart unless-stopped \
   "${IMAGE_NAME}" >/dev/null
 

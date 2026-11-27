@@ -62,7 +62,7 @@ Then visit `http://localhost:3018` unless you selected a custom port. Docker dep
 
 ### Card meanings
 
-The repository's `tarot-images.json` holds curated keywords plus upright (light) and reversed (shadow) meanings for all 78 cards, based on the traditional Rider-Waite-Smith interpretations. `server.js` applies these on top of its mirrored or generated asset cache (matched by `name_short`), so they always win. Set `TAROT_MEANINGS_FILE` to use a different curated file. Run `python3 validate_tarot_data.py tarot-images.json` after editing it.
+The repository's `tarot-images.json` holds curated keywords plus upright (light) and reversed (shadow) meanings for all 78 cards, based on the traditional Rider-Waite-Smith interpretations. `server.js` applies these on top of its mirrored or generated asset cache (matched by card name), so they always win. Set `TAROT_MEANINGS_FILE` to use a different curated file. Run `python3 validate_tarot_data.py tarot-images.json` after editing it.
 
 ### Generate local Ollama card meanings
 
@@ -90,6 +90,8 @@ Open **AI Setup** in the app header to configure one of the supported providers:
 
 - **Gemini**: paste and save a Gemini API key.
 - **Ollama**: enter your local Ollama address, fetch available models, select one, and save.
+
+When the app is served by `server.js` (including Docker), AI requests go through the server: the Gemini key is stored only on the server and never sent to browsers, and the server talks to Ollama itself, so no `OLLAMA_ORIGINS` setup is needed. Enter the Ollama address as the server sees it; inside the container use `http://host.docker.internal:11434` for Ollama on the same machine (the deploy script maps that name to the host), or the machine's LAN address. Each card's curated upright or reversed meaning is included in the AI prompt so readings stay faithful to it. Set `GEMINI_MODEL` or `AI_TIMEOUT_MS` to change the Gemini model or the AI time limit.
 
 Without AI configuration, the app still supports card drawing, card flipping, built-in interpretations, and deck exploration.
 
