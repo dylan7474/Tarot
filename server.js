@@ -38,19 +38,33 @@ const defaultState = {
   updatedAt: null,
 };
 
+const FETCH_TIMEOUT_MS = 30 * 1000;
+
 function fetchUrl(url) {
   return new Promise((resolve, reject) => {
-    https.get(url, response => {
+    const request = https.get(url, { timeout: FETCH_TIMEOUT_MS }, response => {
       if (response.statusCode < 200 || response.statusCode >= 300) {
         response.resume();
         reject(new Error(`Request for ${url} failed with status ${response.statusCode}`));
         return;
       }
 
+      const expectedLength = Number(response.headers['content-length']);
       const chunks = [];
       response.on('data', chunk => chunks.push(chunk));
-      response.on('end', () => resolve(Buffer.concat(chunks)));
-    }).on('error', reject);
+      response.on('error', reject);
+      response.on('aborted', () => reject(new Error(`Download of ${url} was interrupted`)));
+      response.on('end', () => {
+        const body = Buffer.concat(chunks);
+        if (expectedLength && body.length !== expectedLength) {
+          reject(new Error(`Download of ${url} was incomplete (${body.length} of ${expectedLength} bytes)`));
+          return;
+        }
+        resolve(body);
+      });
+    });
+    request.on('timeout', () => request.destroy(new Error(`Request for ${url} timed out`)));
+    request.on('error', reject);
   });
 }
 
@@ -151,8 +165,16 @@ async function pathExists(filePath) {
 async function downloadAsset(relativePath, destinationPath) {
   const safeRelativePath = relativePath.split('/').map(encodeURIComponent).join('/');
   const payload = await fetchUrl(`${GITHUB_ASSET_BASE_URL}/${safeRelativePath}`);
+  await writeFileAtomic(destinationPath, payload);
+}
+
+// Write to a temporary file and rename it into place, so an interrupted download
+// never leaves a truncated file that later looks like a complete cached asset.
+async function writeFileAtomic(destinationPath, payload) {
   await fs.mkdir(path.dirname(destinationPath), { recursive: true });
-  await fs.writeFile(destinationPath, payload);
+  const temporaryPath = `${destinationPath}.${process.pid}.tmp`;
+  await fs.writeFile(temporaryPath, payload);
+  await fs.rename(temporaryPath, destinationPath);
 }
 
 function getCardImageNames(tarotJson) {
@@ -180,20 +202,26 @@ async function cachedAssetsAreComplete() {
   return missingImageChecks.every(check => check.exists);
 }
 
-async function refreshTarotAssets() {
+// Download the card database and any card images not already cached.
+// With forceAll (--refresh-assets) every image is downloaded again.
+async function refreshTarotAssets({ forceAll = false } = {}) {
   console.log(`Refreshing tarot assets from ${GITHUB_ASSET_BASE_URL}`);
   const tarotJsonPayload = await fetchUrl(`${GITHUB_ASSET_BASE_URL}/tarot-images.json`);
   const tarotJson = enrichTarotJson(JSON.parse(tarotJsonPayload.toString('utf8')));
   const imageNames = getCardImageNames(tarotJson);
 
   await fs.mkdir(ASSET_CARDS_DIR, { recursive: true });
-  await fs.writeFile(TAROT_JSON_FILE, `${JSON.stringify(tarotJson, null, 2)}\n`, 'utf8');
+  await writeFileAtomic(TAROT_JSON_FILE, `${JSON.stringify(tarotJson, null, 2)}\n`);
 
+  let downloaded = 0;
   for (const imageName of imageNames) {
-    await downloadAsset(`cards/${imageName}`, path.join(ASSET_CARDS_DIR, imageName));
+    const imagePath = path.join(ASSET_CARDS_DIR, imageName);
+    if (!forceAll && await pathExists(imagePath)) continue;
+    await downloadAsset(`cards/${imageName}`, imagePath);
+    downloaded += 1;
   }
 
-  console.log(`Cached ${imageNames.length} tarot card images in ${ASSET_CACHE_DIR}`);
+  console.log(`Downloaded ${downloaded} of ${imageNames.length} tarot card images into ${ASSET_CACHE_DIR}`);
 }
 
 let assetCachePromise;
@@ -330,16 +358,29 @@ const server = http.createServer(async (request, response) => {
   }
 });
 
+// Fill the asset cache as soon as the server starts so it can run offline from then on.
+// If the network is not up yet (e.g. the container started first), keep retrying in
+// the background with a growing delay, capped at ASSET_RETRY_MAX_MS.
+const ASSET_RETRY_START_MS = 15 * 1000;
+const ASSET_RETRY_MAX_MS = 10 * 60 * 1000;
+
+function prepareAssetsAtStartup(delayMs = ASSET_RETRY_START_MS) {
+  ensureTarotAssets()
+    .then(() => console.log(`Tarot assets ready offline in ${ASSET_CACHE_DIR}`))
+    .catch(error => {
+      console.error(`Tarot assets not ready yet (${error.message}); retrying in ${Math.round(delayMs / 1000)} s.`);
+      setTimeout(() => prepareAssetsAtStartup(Math.min(delayMs * 2, ASSET_RETRY_MAX_MS)), delayMs).unref();
+    });
+}
+
 async function start() {
   if (ASSET_REFRESH_REQUESTED) {
-    await refreshTarotAssets();
+    await refreshTarotAssets({ forceAll: true });
     console.log('Manual tarot asset refresh completed.');
     return;
   }
 
-  ensureTarotAssets().catch(error => {
-    console.error('Tarot asset cache could not be prepared at startup. The server will retry on the next /assets request.', error);
-  });
+  prepareAssetsAtStartup();
 
   server.listen(PORT, () => {
     console.log(`Cosmic Tarot server listening at http://localhost:${PORT}`);
