@@ -385,7 +385,11 @@ async function serveStatic(request, response, pathname, root = ROOT) {
       'Content-Type': contentTypes[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
     };
     if (root === ASSET_CACHE_DIR) {
-      headers['Cache-Control'] = 'public, max-age=604800, immutable';
+      // Card artwork never changes, but the card database does (curated meanings),
+      // so browsers must check for a newer copy of the JSON on every load.
+      headers['Cache-Control'] = path.extname(filePath).toLowerCase() === '.json'
+        ? 'no-cache'
+        : 'public, max-age=604800, immutable';
     }
     response.writeHead(200, headers);
     response.end(request.method === 'HEAD' ? undefined : file);
