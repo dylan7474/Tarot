@@ -4,6 +4,17 @@ const { promises: fs, readFileSync } = require('node:fs');
 const path = require('node:path');
 
 const PORT = Number(process.env.PORT || 8000);
+
+// Bump APP_VERSION with every release (and APP_VERSION in index.html to match).
+const APP_VERSION = '1.1.0';
+// deploy.sh writes build-info.json (git commit + build time) into the image.
+const BUILD_INFO = (() => {
+  try {
+    return JSON.parse(readFileSync(path.join(__dirname, 'build-info.json'), 'utf8'));
+  } catch (error) {
+    return { commit: 'dev', builtAt: null };
+  }
+})();
 const ROOT = __dirname;
 const DATA_DIR = process.env.TAROT_DATA_DIR || path.join(ROOT, 'data');
 const STATE_FILE = path.join(DATA_DIR, 'server-state.json');
@@ -407,6 +418,11 @@ const server = http.createServer(async (request, response) => {
   const url = new URL(request.url, `http://${request.headers.host}`);
 
   try {
+    if (url.pathname === '/api/version') {
+      sendJson(response, 200, { version: APP_VERSION, ...BUILD_INFO });
+      return;
+    }
+
     if (url.pathname === '/api/state') {
       if (request.method === 'GET') {
         sendJson(response, 200, publicState(await readState()));
@@ -524,7 +540,7 @@ async function start() {
   prepareAssetsAtStartup();
 
   server.listen(PORT, () => {
-    console.log(`Cosmic Tarot server listening at http://localhost:${PORT}`);
+    console.log(`Cosmic Tarot v${APP_VERSION} (${BUILD_INFO.commit}) listening at http://localhost:${PORT}`);
     console.log(`Persistent state file: ${STATE_FILE}`);
     console.log(`Tarot asset cache directory: ${ASSET_CACHE_DIR}`);
   });

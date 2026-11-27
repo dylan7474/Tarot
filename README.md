@@ -57,7 +57,7 @@ Use the included deployment script to build a minimal Node.js image and run Cosm
 ./deploy.sh 8080
 ```
 
-Then visit `http://localhost:3018` unless you selected a custom port. Docker deployments keep server-side settings, deck order, and mirrored tarot assets in the `cosmic-tarot-data` Docker volume.
+Then visit `http://localhost:3018` unless you selected a custom port. The header shows the app version, the git commit the image was built from (with `-modified` if the checkout had uncommitted changes) and the build time, so you can confirm which build is running; `GET /api/version` returns the same. Docker deployments keep server-side settings, deck order, and mirrored tarot assets in the `cosmic-tarot-data` Docker volume.
 
 
 ### Card meanings

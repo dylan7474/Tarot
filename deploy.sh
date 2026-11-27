@@ -35,10 +35,17 @@ cp "${SCRIPT_DIR}/index.html" "${BUILD_DIR}/index.html"
 cp "${SCRIPT_DIR}/server.js" "${BUILD_DIR}/server.js"
 cp "${SCRIPT_DIR}/tarot-images.json" "${BUILD_DIR}/tarot-images.json"
 
+# Record which commit this image is built from; the app shows it in the header.
+COMMIT="$(git -C "${SCRIPT_DIR}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+if [ -n "$(git -C "${SCRIPT_DIR}" status --porcelain --untracked-files=no 2>/dev/null)" ]; then
+  COMMIT="${COMMIT}-modified"
+fi
+printf '{"commit":"%s","builtAt":"%s"}\n' "${COMMIT}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "${BUILD_DIR}/build-info.json"
+
 cat > "${BUILD_DIR}/Dockerfile" <<'DOCKER_EOF'
 FROM node:24-alpine
 WORKDIR /app
-COPY index.html server.js tarot-images.json ./
+COPY index.html server.js tarot-images.json build-info.json ./
 RUN mkdir -p /data
 ENV TAROT_DATA_DIR=/data
 EXPOSE 8000

@@ -309,6 +309,7 @@
                 <div>
                     <h1 class="font-serif text-2xl font-bold tracking-widest text-cosmic-100 uppercase">Cosmic Tarot</h1>
                     <p class="text-xs text-cosmic-300 tracking-wider">A Digital Portal into the Arcana & AI Insight</p>
+                    <p id="app-version" class="text-[10px] font-mono text-cosmic-300/70 tracking-wider mt-0.5" title="App version">v1.1.0</p>
                 </div>
             </div>
             
@@ -742,6 +743,27 @@
         const READING_SESSION_STORAGE_KEY = 'cosmic_tarot_reading_session_v1';
         const USER_SETTINGS_STORAGE_KEY = 'cosmic_tarot_user_settings_v1';
         const SERVER_STATE_ENDPOINT = '/api/state';
+        const APP_VERSION = '1.1.0'; // Keep in step with APP_VERSION in server.js
+
+        // Show the page version plus the server's build (commit and time), and flag a mismatch.
+        async function showAppVersion() {
+            const label = document.getElementById('app-version');
+            if (!label) return;
+            label.innerText = `v${APP_VERSION}`;
+            try {
+                const response = await fetch('/api/version', { cache: 'no-store' });
+                if (!response.ok) return;
+                const info = await response.json();
+                const built = info.builtAt ? new Date(info.builtAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
+                label.innerText = [`v${APP_VERSION}`, info.commit, built && `built ${built}`].filter(Boolean).join(' · ');
+                if (info.version !== APP_VERSION) {
+                    label.innerText += ` · ⚠ server is v${info.version}: reload the page`;
+                    label.className = 'text-[10px] font-mono text-amber-300 tracking-wider mt-0.5';
+                }
+            } catch (error) {
+                // Opened without the server: the page version alone is shown.
+            }
+        }
         let serverStorageAvailable = false;
         let serverStorageStatus = 'local';
         let geminiKeySetOnServer = false; // In server mode the key lives only on the server
@@ -880,6 +902,7 @@
 
         // Load stored API key if present on page load
         window.addEventListener('DOMContentLoaded', async () => {
+            showAppVersion();
             await fetchServerState();
             const storedKey = localStorage.getItem('gemini_api_key');
             if (serverStorageAvailable) {

@@ -13,6 +13,10 @@ Cosmic Tarot is a static, single-page web application. The primary app code live
 - Do not add package managers, bundlers, or frameworks unless the task explicitly requires them.
 - If you add tooling, document the new commands in `README.md`.
 
+## Versioning
+
+- Bump `APP_VERSION` in both `index.html` and `server.js` for each release. The header shows it with the commit and build time that `deploy.sh` records, and warns if page and server disagree.
+
 ## Code style
 
 - Use readable vanilla JavaScript and descriptive function names.
