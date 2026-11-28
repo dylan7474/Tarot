@@ -85,6 +85,11 @@
             opacity: 0.22;
         }
 
+        /* API key boxes are masked here instead of using type="password", which makes
+           browsers offer saved logins in the other text boxes on the page. */
+        input[data-secret] { -webkit-text-security: disc; }
+        input[data-secret]::placeholder { -webkit-text-security: none; }
+
         .glass-panel {
             background: linear-gradient(145deg, rgba(21, 13, 58, 0.78), rgba(6, 2, 15, 0.82));
             border: 1px solid var(--glass-border);
@@ -350,7 +355,7 @@
                 <div class="pt-2 pb-1">
                     <label for="oracle-question" class="block text-[10px] font-mono tracking-widest text-cosmic-300 uppercase mb-2">Engrave Your Question Here</label>
                     <div class="relative max-w-lg mx-auto">
-                        <input type="text" id="oracle-question" oninput="saveUserSettings()" placeholder="E.g., What career moves should I initiate over the next six months?" class="w-full bg-cosmic-950/70 border border-cosmic-700/80 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cosmic-300 focus:ring-1 focus:ring-cosmic-300 placeholder-cosmic-300/60 text-center transition-all duration-300">
+                        <input type="text" id="oracle-question" autocomplete="off" oninput="saveUserSettings()" placeholder="E.g., What career moves should I initiate over the next six months?" class="w-full bg-cosmic-950/70 border border-cosmic-700/80 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cosmic-300 focus:ring-1 focus:ring-cosmic-300 placeholder-cosmic-300/60 text-center transition-all duration-300">
                         <div class="absolute inset-0 rounded-xl pointer-events-none border border-cosmic-500/10 shadow-[0_0_15px_rgba(92,51,166,0.1)]"></div>
                     </div>
                 </div>
@@ -544,7 +549,7 @@
                     <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-cosmic-300">
                         🔍
                     </span>
-                    <input type="text" id="search-input" placeholder="Search cards, keywords..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cosmic-900 border border-cosmic-700 focus:outline-none focus:border-cosmic-500 focus:ring-1 focus:ring-cosmic-500 text-sm transition" oninput="filterDeck()">
+                    <input type="text" id="search-input" autocomplete="off" placeholder="Search cards, keywords..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cosmic-900 border border-cosmic-700 focus:outline-none focus:border-cosmic-500 focus:ring-1 focus:ring-cosmic-500 text-sm transition" oninput="filterDeck()">
                 </div>
             </div>
 
@@ -600,7 +605,7 @@
                     <a href="https://aistudio.google.com/" target="_blank" class="text-cosmic-300 underline hover:text-white">Google AI Studio</a>.
                 </p>
                 <div class="flex gap-2">
-                    <input type="password" id="api-key-input" placeholder="Paste your Gemini API Key here (AIzaSy...)" class="flex-grow bg-cosmic-950 border border-cosmic-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cosmic-500 placeholder-cosmic-300/40">
+                    <input type="text" id="api-key-input" data-secret autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gemini API key" placeholder="Paste your Gemini API Key here (AIzaSy...)" class="flex-grow bg-cosmic-950 border border-cosmic-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cosmic-500 placeholder-cosmic-300/40">
                     <button onclick="saveApiKey()" class="bg-cosmic-500 hover:bg-cosmic-600 text-white text-xs px-4 py-2 rounded-lg transition-all font-semibold">Save Key</button>
                 </div>
                 <div id="gemini-server-key-row" class="hidden flex items-center justify-between gap-2 text-[11px] text-slate-400">
@@ -619,7 +624,7 @@
                 <p id="openrouter-needs-server" class="text-xs text-amber-300">OpenRouter works only when the app is run by the Tarot server, which keeps your key private.</p>
                 <div id="openrouter-controls" class="hidden space-y-3">
                     <div class="flex gap-2">
-                        <input type="password" id="openrouter-key-input" autocomplete="off" aria-label="OpenRouter API key" class="flex-grow bg-cosmic-950 border border-cosmic-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cosmic-500 placeholder-cosmic-300/40">
+                        <input type="text" id="openrouter-key-input" data-secret autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="OpenRouter API key" class="flex-grow bg-cosmic-950 border border-cosmic-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cosmic-500 placeholder-cosmic-300/40">
                         <button onclick="saveOpenRouterKey()" class="bg-cosmic-500 hover:bg-cosmic-600 text-white text-xs px-4 py-2 rounded-lg transition-all font-semibold">Save Key</button>
                     </div>
                     <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
@@ -640,7 +645,7 @@
                 <div class="space-y-2">
                     <label class="block text-[10px] font-mono tracking-wider text-cosmic-300 uppercase">Server Host URL</label>
                     <div class="flex gap-2">
-                        <input type="text" id="ollama-address-input" placeholder="http://localhost:11434" class="flex-grow bg-cosmic-950 border border-cosmic-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cosmic-500">
+                        <input type="text" id="ollama-address-input" autocomplete="off" placeholder="http://localhost:11434" class="flex-grow bg-cosmic-950 border border-cosmic-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cosmic-500">
                         <button onclick="fetchOllamaModels()" class="bg-cosmic-800 hover:bg-cosmic-700 border border-cosmic-700 text-white text-xs px-4 py-2 rounded-lg transition-all flex items-center gap-1.5 font-sans font-semibold">
                             <span id="fetch-spinner" class="hidden w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                             Fetch Models
@@ -768,7 +773,7 @@
         const READING_SESSION_STORAGE_KEY = 'cosmic_tarot_reading_session_v1';
         const USER_SETTINGS_STORAGE_KEY = 'cosmic_tarot_user_settings_v1';
         const SERVER_STATE_ENDPOINT = '/api/state';
-        const APP_VERSION = '1.3.1'; // Keep in step with APP_VERSION in server.js
+        const APP_VERSION = '1.3.2'; // Keep in step with APP_VERSION in server.js
 
         // Show the page version plus the server's build (commit and time), and flag a mismatch.
         async function showAppVersion() {
@@ -935,6 +940,10 @@
         // Load stored API key if present on page load
         window.addEventListener('DOMContentLoaded', async () => {
             showAppVersion();
+            // A browser that cannot mask a text box must not show the keys in the clear.
+            if (!window.CSS || !CSS.supports('-webkit-text-security', 'disc')) {
+                document.querySelectorAll('input[data-secret]').forEach(input => { input.type = 'password'; });
+            }
             await fetchServerState();
             const storedKey = localStorage.getItem('gemini_api_key');
             if (serverStorageAvailable) {
