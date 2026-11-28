@@ -26,7 +26,7 @@
                             800: '#150d3a',
                             700: '#231557',
                             500: '#5c33a6',
-                            300: '#9d4edf',
+                            300: '#bd93ee',
                             100: '#e2d4f7'
                         },
                         aurora: {
@@ -337,20 +337,20 @@
     </div>
 
     <!-- Main Workspace Container -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8">
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-5">
         
         <!-- ================= READINGS MODE CONTAINER ================= -->
-        <section id="section-readings" class="space-y-8">
-            <div class="relative text-center max-w-3xl mx-auto space-y-4 py-4">
+        <section id="section-readings" class="space-y-4">
+            <div class="relative text-center max-w-3xl mx-auto space-y-3">
                 <div class="hero-orb absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/4 opacity-40 blur-sm pointer-events-none" aria-hidden="true"></div>
-                <h2 class="relative font-serif text-4xl md:text-5xl text-cosmic-100 tracking-wide">Consult the Oracle</h2>
+                <h2 class="relative font-serif text-3xl md:text-4xl text-cosmic-100 tracking-wide">Consult the Oracle</h2>
                 <p class="text-sm text-cosmic-300">Formulate your question, select your alignment method, and shuffle the arcana to uncover hidden timelines.</p>
                 
                 <!-- Astral Question Input Field -->
                 <div class="pt-2 pb-1">
                     <label for="oracle-question" class="block text-[10px] font-mono tracking-widest text-cosmic-300 uppercase mb-2">Engrave Your Question Here</label>
                     <div class="relative max-w-lg mx-auto">
-                        <input type="text" id="oracle-question" oninput="saveUserSettings()" placeholder="E.g., What career moves should I initiate over the next six months?" class="w-full bg-cosmic-950/70 border border-cosmic-700/80 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cosmic-300 focus:ring-1 focus:ring-cosmic-300 placeholder-cosmic-300/40 text-center transition-all duration-300">
+                        <input type="text" id="oracle-question" oninput="saveUserSettings()" placeholder="E.g., What career moves should I initiate over the next six months?" class="w-full bg-cosmic-950/70 border border-cosmic-700/80 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cosmic-300 focus:ring-1 focus:ring-cosmic-300 placeholder-cosmic-300/60 text-center transition-all duration-300">
                         <div class="absolute inset-0 rounded-xl pointer-events-none border border-cosmic-500/10 shadow-[0_0_15px_rgba(92,51,166,0.1)]"></div>
                     </div>
                 </div>
@@ -373,10 +373,23 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Control Station: draw and reset share one spot, always near the top -->
+                <div class="relative flex flex-col items-center gap-3 z-10">
+                    <div class="flex justify-center">
+                        <button id="deal-button" class="lux-button bg-gradient-to-r from-cosmic-500 via-purple-500 to-purple-400 hover:scale-105 active:scale-95 text-white font-serif font-semibold tracking-wider text-base px-8 py-3 rounded-xl border border-white/20 transition-all duration-300 cursor-pointer" onclick="dealSpread()">
+                            SHUFFLE &amp; DRAW
+                        </button>
+                        <button id="reset-button" class="hidden bg-cosmic-900 hover:bg-cosmic-800 border border-aurora-gold/60 text-cosmic-100 font-serif font-semibold tracking-wider text-base px-8 py-3 rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer" onclick="resetReading()">
+                            ↺ RESET &amp; NEW READING
+                        </button>
+                    </div>
+                    <p id="board-instruction" class="text-xs text-cosmic-300 font-mono tracking-widest uppercase min-h-[2rem]" role="status">Click to draw your destiny</p>
+                </div>
             </div>
 
             <!-- Reading Board Frame -->
-            <div class="glass-panel rounded-[2rem] p-6 md:p-10 backdrop-blur-xl min-h-[500px] flex flex-col justify-between items-center relative overflow-hidden">
+            <div class="glass-panel rounded-[2rem] p-4 md:p-6 backdrop-blur-xl min-h-[380px] flex flex-col justify-between items-center relative overflow-clip">
                 
                 <!-- Active Spread Layout Grid -->
                 <div id="spread-layout" class="flex flex-wrap justify-center items-center gap-8 md:gap-12 py-6 w-full min-h-[250px]">
@@ -385,12 +398,11 @@
 
                 <!-- ================= PHYSICAL DECK ALTAR TABLE (MANUAL MODE ONLY) ================= -->
                 <div id="altar-table" class="hidden w-full max-w-6xl manual-altar-stage border border-cosmic-700/40 rounded-[2rem] p-5 md:p-8 mb-8 text-center space-y-6 relative z-10 overflow-hidden">
-                    <div class="absolute inset-x-8 top-24 h-px bg-gradient-to-r from-transparent via-aurora-gold/30 to-transparent pointer-events-none"></div>
                     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-cosmic-700/30 pb-5 relative z-10">
                         <div class="text-left space-y-1">
                             <span class="text-[10px] font-mono tracking-[0.35em] text-aurora-gold uppercase">The Altar</span>
                             <h3 class="font-serif text-2xl md:text-3xl text-cosmic-100">Physical Deck Simulator</h3>
-                            <p class="text-xs text-cosmic-300 max-w-2xl">A larger, cleaner working table for every hand operation: choose a packet, cut the deck, invert a pile, then rejoin or riffle merge.</p>
+                            <p class="text-xs text-cosmic-300 max-w-2xl">Shuffle by hand: move a packet, cut the deck, turn a pile upside down, then rejoin or riffle the piles together.</p>
                         </div>
                         <span id="altar-status" class="self-start lg:self-center text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/20 whitespace-nowrap">Deck Reset: 78 Cards Stacked</span>
                     </div>
@@ -435,7 +447,7 @@
                     </div>
 
                     <!-- Tactical Altar Controls -->
-                    <div id="altar-controls" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-cosmic-950/45 p-4 rounded-2xl border border-cosmic-800/60 relative z-10">
+                    <div id="altar-controls" class="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3 bg-cosmic-950/45 p-4 rounded-2xl border border-cosmic-800/60 relative z-10">
                         <button id="btn-overhand" class="manual-action-button px-4 py-3 rounded-xl text-xs font-mono font-bold text-cosmic-100 transition" onclick="triggerOverhandShuffle()">👋 Overhand Packet</button>
                         <button id="btn-cut-deck" class="manual-action-button px-4 py-3 rounded-xl text-xs font-mono font-bold text-cosmic-100 transition" onclick="triggerCutDeck()">✂️ Cut Deck</button>
                         <button id="btn-rejoin-cut" class="hidden px-4 py-3 rounded-xl text-xs font-mono font-bold bg-yellow-500/10 border border-yellow-500/30 hover:bg-yellow-500/20 text-yellow-300 transition" onclick="triggerRejoinCut()">🔗 Complete Cut</button>
@@ -453,7 +465,7 @@
                 <div id="ribbon-spread-section" class="hidden w-full max-w-6xl bg-cosmic-900/35 border border-cosmic-800/60 rounded-[2rem] p-5 md:p-8 mb-8 text-center space-y-4 shadow-2xl shadow-black/20">
                     <div class="space-y-1">
                         <span id="ribbon-spread-title" class="text-xs font-mono tracking-[0.3em] text-aurora-gold uppercase">The Ribbon Spread: Choose Your Cards</span>
-                        <p class="text-xs text-cosmic-300">The same card field powers packet selection, cut points, and final dealing so every action feels consistent.</p>
+                        <p class="text-xs text-cosmic-300">Pick from the face-down cards when you shuffle, cut or deal.</p>
                     </div>
                     <div id="ribbon-spread-scroll" class="relative w-full h-[22rem] sm:h-[28rem] overflow-hidden flex justify-center mt-4 rounded-3xl bg-cosmic-950/30 border border-cosmic-800/50">
                         <!-- Dynamic face-down fanned cards loaded here in a gorgeous crescent arch -->
@@ -461,19 +473,6 @@
                     <p id="ribbon-spread-instruction" class="text-[10px] text-cosmic-300 font-mono tracking-widest uppercase">Click any card from the ribbon spread above to deal it to the next empty slot.</p>
                 </div>
 
-                <!-- Control Station -->
-                <div class="flex flex-col items-center gap-4 z-10">
-                    <div class="flex flex-col sm:flex-row gap-4">
-                        <button id="deal-button" class="lux-button bg-gradient-to-r from-cosmic-500 via-purple-500 to-aurora-gold hover:scale-105 active:scale-95 text-white font-serif font-semibold tracking-wider text-lg px-8 py-4 rounded-2xl transition-all duration-300 cursor-pointer" onclick="dealSpread()">
-                            SHUFFLE & DRAW SPHERE
-                        </button>
-                        <button id="reset-button" class="hidden bg-cosmic-900 hover:bg-cosmic-800 border border-cosmic-700 text-cosmic-100 font-serif font-semibold tracking-wider text-lg px-8 py-4 rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer" onclick="resetReading()">
-                            RESET & NEW READING
-                        </button>
-                    </div>
-                    <p id="board-instruction" class="text-xs text-cosmic-300 font-mono tracking-widest uppercase">Click to draw your destiny</p>
-                </div>
-                
                 <!-- Mystical background circle -->
                 <div class="absolute -bottom-48 w-96 h-96 bg-cosmic-500/5 rounded-full blur-3xl pointer-events-none"></div>
             </div>
@@ -769,7 +768,7 @@
         const READING_SESSION_STORAGE_KEY = 'cosmic_tarot_reading_session_v1';
         const USER_SETTINGS_STORAGE_KEY = 'cosmic_tarot_user_settings_v1';
         const SERVER_STATE_ENDPOINT = '/api/state';
-        const APP_VERSION = '1.3.0'; // Keep in step with APP_VERSION in server.js
+        const APP_VERSION = '1.3.1'; // Keep in step with APP_VERSION in server.js
 
         // Show the page version plus the server's build (commit and time), and flag a mismatch.
         async function showAppVersion() {
@@ -2467,6 +2466,7 @@
             const { scroll = true } = options;
             const consoleSection = document.getElementById('reading-console');
             const container = document.getElementById('interpretation-cards-container');
+            document.getElementById('board-instruction').innerText = 'All cards revealed. Your reading is below.';
             container.innerHTML = ''; // Reset
 
             drawnCards.forEach((draw, index) => {
@@ -2486,7 +2486,7 @@
                         <div>
                             <span class="text-xs font-mono uppercase tracking-widest text-cosmic-300">Slot ${index+1}: ${spreadSlot.label}</span>
                             <h4 class="font-serif text-xl text-cosmic-100 flex items-center gap-2">
-                                ${card.name} <span class="text-xs ${draw.isReversed ? 'text-rose-400' : 'text-emerald-400'} font-mono">(${meaningTitle})</span>
+                                ${card.name} <span class="text-xs ${draw.isReversed ? 'text-rose-400' : 'text-emerald-400'} font-mono">· ${meaningTitle}</span>
                             </h4>
                         </div>
                         <button class="text-xs bg-cosmic-800 hover:bg-cosmic-700 text-cosmic-100 border border-cosmic-700/60 px-3 py-1.5 rounded-lg transition" onclick="openDetailsDirectly('${card.name.replace(/'/g, "\\'")}')">

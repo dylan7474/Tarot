@@ -101,9 +101,9 @@ Without AI configuration, the app still supports card drawing, card flipping, bu
 - **Spread Reading / Deck Explorer**: switch between reading mode and card encyclopedia mode.
 - **Question field**: enter the question or theme for a reading.
 - **Single Card / Three Cards**: choose the spread layout.
-- **Shuffle & Draw Sphere**: deal cards into the selected spread.
+- **Shuffle & Draw** (at the top): deal cards into the selected spread.
 - **Card slots**: click each card to flip and reveal it.
-- **Reset & New Reading**: clear the current spread and start again.
+- **Reset & New Reading** (replaces the draw button after dealing): clear the current spread and start again.
 - **Seek AI Interpretation**: request an AI-generated synthesis after cards are revealed.
 - **Search and suit filters**: narrow the deck explorer by card name, keyword, arcana, or suit.
 - **AI Setup**: configure Gemini, Ollama, or OpenRouter provider settings.
