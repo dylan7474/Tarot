@@ -7,7 +7,7 @@ Cosmic Tarot is a single-page, browser-based tarot reading application. It combi
 - **Spread Reading mode** for one-card daily insight or three-card past/present/future readings.
 - **Deck Explorer mode** for browsing and searching tarot card meanings by arcana or suit.
 - **Card details modal** with keywords plus light and shadow interpretations.
-- **Optional AI readings** that synthesize your question and drawn cards using Gemini or Ollama.
+- **Optional AI readings** that synthesize your question and drawn cards using Gemini, Ollama, or a free OpenRouter model.
 - **No build step required**: the app runs directly from `index.html` and loads UI/audio libraries from public CDNs.
 
 ## Getting Started
@@ -90,8 +90,9 @@ Open **AI Setup** in the app header to configure one of the supported providers:
 
 - **Gemini**: paste and save a Gemini API key.
 - **Ollama**: enter your local Ollama address, fetch available models, select one, and save.
+- **OpenRouter**: paste and save an [OpenRouter API key](https://openrouter.ai/keys), then pick a free model (default `nvidia/nemotron-3.5-super-vl:free`). This needs `server.js` or Docker. The server only uses models whose ID ends in `:free`. Free models have request limits and can be busy or withdrawn, and some providers may keep or train on what you send, including your question; check your OpenRouter privacy settings. The key and its limits are shared by everyone who can open your copy of the app.
 
-When the app is served by `server.js` (including Docker), AI requests go through the server: the Gemini key is stored only on the server and never sent to browsers, and the server talks to Ollama itself, so no `OLLAMA_ORIGINS` setup is needed. Enter the Ollama address as the server sees it; inside the container use `http://host.docker.internal:11434` for Ollama on the same machine (the deploy script maps that name to the host), or the machine's LAN address. Each card's curated upright or reversed meaning is included in the AI prompt so readings stay faithful to it. Set `GEMINI_MODEL` or `AI_TIMEOUT_MS` to change the Gemini model or the AI time limit.
+When the app is served by `server.js` (including Docker), AI requests go through the server: the Gemini and OpenRouter keys are stored only on the server and never sent to browsers, and the server talks to Ollama itself, so no `OLLAMA_ORIGINS` setup is needed. Enter the Ollama address as the server sees it; inside the container use `http://host.docker.internal:11434` for Ollama on the same machine (the deploy script maps that name to the host), or the machine's LAN address. Each card's curated upright or reversed meaning is included in the AI prompt so readings stay faithful to it. Set `GEMINI_MODEL` or `AI_TIMEOUT_MS` to change the Gemini model or the AI time limit.
 
 Without AI configuration, the app still supports card drawing, card flipping, built-in interpretations, and deck exploration.
 
@@ -105,7 +106,7 @@ Without AI configuration, the app still supports card drawing, card flipping, bu
 - **Reset & New Reading**: clear the current spread and start again.
 - **Seek AI Interpretation**: request an AI-generated synthesis after cards are revealed.
 - **Search and suit filters**: narrow the deck explorer by card name, keyword, arcana, or suit.
-- **AI Setup**: configure Gemini or Ollama provider settings.
+- **AI Setup**: configure Gemini, Ollama, or OpenRouter provider settings.
 
 ## Roadmap
 

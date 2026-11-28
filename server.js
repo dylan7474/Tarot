@@ -6,7 +6,7 @@ const path = require('node:path');
 const PORT = Number(process.env.PORT || 8000);
 
 // Bump APP_VERSION with every release (and APP_VERSION in index.html to match).
-const APP_VERSION = '1.2.3';
+const APP_VERSION = '1.3.0';
 // deploy.sh writes build-info.json (git commit + build time) into the image.
 const BUILD_INFO = (() => {
   try {
@@ -43,6 +43,8 @@ const defaultState = {
   ollamaAddress: 'http://localhost:11434',
   ollamaModel: '',
   ollamaModelsList: [],
+  openrouterApiKey: '',
+  openrouterModel: 'nvidia/nemotron-3.5-super-vl:free',
   userSettings: {},
   physicalDeck: null,
   readingSession: null,
@@ -261,17 +263,18 @@ async function ensureTarotAssets() {
   return assetCachePromise;
 }
 
-// The Gemini key stays on the server: browsers only learn whether one is saved.
+// API keys stay on the server: browsers only learn whether one is saved.
 function publicState(state) {
-  const { geminiApiKey, ...rest } = state;
-  return { ...rest, geminiKeySet: Boolean(geminiApiKey) };
+  const { geminiApiKey, openrouterApiKey, ...rest } = state;
+  return { ...rest, geminiKeySet: Boolean(geminiApiKey), openrouterKeySet: Boolean(openrouterApiKey) };
 }
 
-// Small JSON client for the AI relay (http for Ollama, https for Gemini).
+// Small JSON client for the AI relay (http for Ollama, https for Gemini and OpenRouter).
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
 const AI_TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS || 5 * 60 * 1000);
+const OPENROUTER_BASE_URL = (process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/+$/, '');
 
-function requestJson(url, { method = 'GET', body, timeoutMs = 30 * 1000 } = {}) {
+function requestJson(url, { method = 'GET', body, headers = {}, timeoutMs = 30 * 1000 } = {}) {
   return new Promise((resolve, reject) => {
     const target = new URL(url);
     const client = target.protocol === 'https:' ? https : target.protocol === 'http:' ? http : null;
@@ -283,7 +286,7 @@ function requestJson(url, { method = 'GET', body, timeoutMs = 30 * 1000 } = {}) 
     const request = client.request(target, {
       method,
       timeout: timeoutMs,
-      headers: payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {},
+      headers: payload ? { ...headers, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : headers,
     }, response => {
       const chunks = [];
       response.on('data', chunk => chunks.push(chunk));
@@ -294,7 +297,10 @@ function requestJson(url, { method = 'GET', body, timeoutMs = 30 * 1000 } = {}) 
         try { data = text ? JSON.parse(text) : null; } catch (error) { data = null; }
         if (response.statusCode < 200 || response.statusCode >= 300) {
           const detail = data && (data.error?.message || data.error) ? `: ${data.error?.message || data.error}` : '';
-          reject(new Error(`${target.host} answered ${response.statusCode}${detail}`));
+          const failure = new Error(`${target.host} answered ${response.statusCode}${detail}`);
+          failure.statusCode = response.statusCode;
+          failure.raw = String(data?.error?.metadata?.raw || '').slice(0, 300);
+          reject(failure);
           return;
         }
         resolve(data);
@@ -319,6 +325,58 @@ function cleanOllamaAddress(address) {
   return value;
 }
 
+// Only free models are allowed, so a changed setting can never run up a bill.
+async function generateOpenRouterReading(state, { system, prompt }) {
+  if (!state.openrouterApiKey) throw new Error('No OpenRouter API key saved. Add one in AI Setup.');
+  const model = String(state.openrouterModel || defaultState.openrouterModel);
+  if (!model.endsWith(':free')) throw new Error(`${model} is not a free model. Choose a free one in AI Setup.`);
+
+  const send = async messages => {
+    const result = await requestJson(`${OPENROUTER_BASE_URL}/chat/completions`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${state.openrouterApiKey}` },
+      body: { model, messages },
+      timeoutMs: AI_TIMEOUT_MS,
+    });
+    // OpenRouter can report a provider failure inside a successful reply.
+    if (result?.error) {
+      const failure = new Error(result.error.message || 'OpenRouter reported an error');
+      failure.statusCode = Number(result.error.code) || undefined;
+      failure.raw = String(result.error.metadata?.raw || '').slice(0, 300);
+      throw failure;
+    }
+    return result?.choices?.[0]?.message?.content;
+  };
+
+  try {
+    try {
+      return await send([{ role: 'system', content: system }, { role: 'user', content: prompt }]);
+    } catch (error) {
+      // Some providers refuse a separate system message; send the instructions with the question instead.
+      if (error.statusCode !== 400 || !/(system|developer).{0,20}(instruction|message|role|prompt)/i.test(`${error.message} ${error.raw}`)) throw error;
+      return await send([{ role: 'user', content: `${system}\n\n${prompt}` }]);
+    }
+  } catch (error) {
+    let message = error.raw ? `${describeError(error)} (${error.raw})` : describeError(error);
+    if (error.statusCode === 429) {
+      message += '. The free model is busy or the free request limit is used up. Wait and try again, or choose another free model in AI Setup.';
+    } else if (error.statusCode === 404) {
+      message += '. This model may no longer be available, or your OpenRouter privacy settings may exclude it. Check those settings or choose another free model in AI Setup.';
+    }
+    throw new Error(message);
+  }
+}
+
+async function listFreeOpenRouterModels() {
+  const data = await requestJson(`${OPENROUTER_BASE_URL}/models`, { timeoutMs: 15 * 1000 });
+  const today = new Date().toISOString().slice(0, 10);
+  return (data?.data || [])
+    .filter(model => String(model.id).endsWith(':free'))
+    .filter(model => !model.expiration_date || String(model.expiration_date).slice(0, 10) >= today)
+    .map(model => ({ id: model.id, name: model.name || model.id }))
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
 async function generateAiReading({ system, prompt }) {
   const state = await readState();
   if (state.aiProvider === 'ollama') {
@@ -338,6 +396,8 @@ async function generateAiReading({ system, prompt }) {
       throw error;
     }
   }
+
+  if (state.aiProvider === 'openrouter') return generateOpenRouterReading(state, { system, prompt });
 
   if (!state.geminiApiKey) throw new Error('No Gemini API key saved. Add one in AI Setup.');
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
@@ -481,11 +541,11 @@ const server = http.createServer(async (request, response) => {
 
       if (request.method === 'PUT') {
         const body = await readRequestBody(request);
-        const { geminiApiKey, geminiKeySet, ...incoming } = body ? JSON.parse(body) : {};
-        // The key is only changed through /api/gemini-key, never by a settings sync.
+        const { geminiApiKey, geminiKeySet, openrouterApiKey, openrouterKeySet, ...incoming } = body ? JSON.parse(body) : {};
+        // Keys are only changed through their own routes, never by a settings sync.
         const saved = await withStateLock(async () => {
           const current = await readState();
-          return writeState({ ...incoming, geminiApiKey: current.geminiApiKey });
+          return writeState({ ...incoming, geminiApiKey: current.geminiApiKey, openrouterApiKey: current.openrouterApiKey });
         });
         sendJson(response, 200, publicState(saved));
         return;
@@ -495,18 +555,32 @@ const server = http.createServer(async (request, response) => {
       return;
     }
 
-    if (url.pathname === '/api/gemini-key') {
+    if (url.pathname === '/api/gemini-key' || url.pathname === '/api/openrouter-key') {
       if (request.method !== 'PUT') {
         sendError(response, 405, 'Method not allowed');
         return;
       }
       const body = await readRequestBody(request);
       const { key } = body ? JSON.parse(body) : {};
+      const keyField = url.pathname === '/api/gemini-key' ? 'geminiApiKey' : 'openrouterApiKey';
       const saved = await withStateLock(async () => {
         const current = await readState();
-        return writeState({ ...current, geminiApiKey: typeof key === 'string' ? key.trim() : '' });
+        return writeState({ ...current, [keyField]: typeof key === 'string' ? key.trim() : '' });
       });
       sendJson(response, 200, publicState(saved));
+      return;
+    }
+
+    if (url.pathname === '/api/openrouter/models') {
+      if (request.method !== 'GET') {
+        sendError(response, 405, 'Method not allowed');
+        return;
+      }
+      try {
+        sendJson(response, 200, { models: await listFreeOpenRouterModels() });
+      } catch (error) {
+        sendJson(response, 424, { error: describeError(error) });
+      }
       return;
     }
 

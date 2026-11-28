@@ -589,6 +589,9 @@
                 <button id="tab-ollama" class="flex-1 py-1.5 rounded-md text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200" onclick="switchProvider('ollama')">
                     Ollama (Local)
                 </button>
+                <button id="tab-openrouter" class="flex-1 py-1.5 rounded-md text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200" onclick="switchProvider('openrouter')">
+                    OpenRouter
+                </button>
             </div>
             
             <!-- Gemini Subpanel -->
@@ -604,6 +607,29 @@
                 <div id="gemini-server-key-row" class="hidden flex items-center justify-between gap-2 text-[11px] text-slate-400">
                     <span id="gemini-server-key-status">Your key is kept on the server and never sent to browsers.</span>
                     <button id="gemini-remove-key-btn" onclick="removeApiKey()" class="hidden text-rose-300 hover:text-white underline">Remove saved key</button>
+                </div>
+            </div>
+
+            <!-- OpenRouter Subpanel -->
+            <div id="config-openrouter" class="hidden space-y-3">
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Use a free hosted model. Create a key at
+                    <a href="https://openrouter.ai/keys" target="_blank" rel="noopener" class="text-cosmic-300 underline hover:text-white">OpenRouter</a>.
+                    Free models have daily limits, and some providers may keep or train on what you send, including your question.
+                </p>
+                <p id="openrouter-needs-server" class="text-xs text-amber-300">OpenRouter works only when the app is run by the Tarot server, which keeps your key private.</p>
+                <div id="openrouter-controls" class="hidden space-y-3">
+                    <div class="flex gap-2">
+                        <input type="password" id="openrouter-key-input" autocomplete="off" aria-label="OpenRouter API key" class="flex-grow bg-cosmic-950 border border-cosmic-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cosmic-500 placeholder-cosmic-300/40">
+                        <button onclick="saveOpenRouterKey()" class="bg-cosmic-500 hover:bg-cosmic-600 text-white text-xs px-4 py-2 rounded-lg transition-all font-semibold">Save Key</button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                        <span id="openrouter-key-status"></span>
+                        <button id="openrouter-remove-key-btn" onclick="removeOpenRouterKey()" class="hidden text-rose-300 hover:text-white underline">Remove saved key</button>
+                    </div>
+                    <label for="openrouter-model-select" class="block text-[11px] text-slate-400">Free model (saved when you choose it)</label>
+                    <select id="openrouter-model-select" onchange="saveOpenRouterModel()" class="w-full bg-cosmic-950 border border-cosmic-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cosmic-500"></select>
+                    <p id="openrouter-model-status" class="text-[11px] text-slate-400" role="status"></p>
                 </div>
             </div>
 
@@ -743,7 +769,7 @@
         const READING_SESSION_STORAGE_KEY = 'cosmic_tarot_reading_session_v1';
         const USER_SETTINGS_STORAGE_KEY = 'cosmic_tarot_user_settings_v1';
         const SERVER_STATE_ENDPOINT = '/api/state';
-        const APP_VERSION = '1.2.3'; // Keep in step with APP_VERSION in server.js
+        const APP_VERSION = '1.3.0'; // Keep in step with APP_VERSION in server.js
 
         // Show the page version plus the server's build (commit and time), and flag a mismatch.
         async function showAppVersion() {
@@ -771,6 +797,10 @@
         let aiProvider = 'gemini';
         let ollamaAddress = 'http://localhost:11434';
         let ollamaModel = '';
+        const DEFAULT_OPENROUTER_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
+        let openrouterModel = DEFAULT_OPENROUTER_MODEL;
+        let openrouterKeySetOnServer = false; // OpenRouter is server mode only
+        let openrouterModelsLoaded = false;
 
         async function fetchServerState() {
             try {
@@ -792,11 +822,13 @@
         function hydrateLocalStorageFromServer(state) {
             if (!state || typeof state !== 'object') return;
             geminiKeySetOnServer = Boolean(state.geminiKeySet);
+            openrouterKeySetOnServer = Boolean(state.openrouterKeySet);
             const storageMap = {
                 aiProvider: 'ai_provider',
                 ollamaAddress: 'ollama_address',
                 ollamaModel: 'ollama_model',
                 ollamaModelsList: 'ollama_models_list',
+                openrouterModel: 'openrouter_model',
                 userSettings: USER_SETTINGS_STORAGE_KEY,
                 physicalDeck: PHYSICAL_DECK_STORAGE_KEY,
                 readingSession: READING_SESSION_STORAGE_KEY
@@ -823,6 +855,7 @@
                 ollamaAddress: localStorage.getItem('ollama_address') || ollamaAddress,
                 ollamaModel: localStorage.getItem('ollama_model') || ollamaModel,
                 ollamaModelsList: parseStoredJson('ollama_models_list', []),
+                openrouterModel: localStorage.getItem('openrouter_model') || openrouterModel,
                 userSettings: parseStoredJson(USER_SETTINGS_STORAGE_KEY, {}),
                 physicalDeck: parseStoredJson(PHYSICAL_DECK_STORAGE_KEY, null),
                 readingSession: parseStoredJson(READING_SESSION_STORAGE_KEY, null),
@@ -936,6 +969,9 @@
                 populateModelDropdown(JSON.parse(storedOllamaModels), ollamaModel);
             }
 
+            openrouterModel = localStorage.getItem('openrouter_model') || DEFAULT_OPENROUTER_MODEL;
+            populateOpenRouterModels([]);
+
             restoreUserSettings();
             switchProvider(aiProvider, false);
             updateApiStatusBadge();
@@ -965,6 +1001,13 @@
                     headerBadge.innerText = "Gemini (Auto)";
                     headerBadge.className = "text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300";
                 }
+            } else if (aiProvider === 'openrouter') {
+                const ready = serverStorageAvailable && openrouterKeySetOnServer;
+                const problem = serverStorageAvailable ? 'Key Required' : 'Server Required';
+                badge.innerText = ready ? `OpenRouter: Active (${openrouterModel})` : `OpenRouter: ${problem}`;
+                badge.className = `text-[10px] ${ready ? 'text-sky-400 bg-sky-500/10' : 'text-amber-400 bg-amber-500/10'} px-2 py-0.5 rounded-full`;
+                headerBadge.innerText = ready ? 'OpenRouter (Free)' : (serverStorageAvailable ? 'OpenRouter (No key)' : 'OpenRouter (Off)');
+                headerBadge.className = `text-[9px] px-2 py-0.5 rounded-full ${ready ? 'bg-sky-500/20 text-sky-300' : 'bg-amber-500/20 text-amber-300'}`;
             } else {
                 const model = localStorage.getItem('ollama_model');
                 if (model) {
@@ -986,22 +1029,14 @@
 
         function switchProvider(provider, save = true) {
             aiProvider = provider;
-            const tabGemini = document.getElementById('tab-gemini');
-            const tabOllama = document.getElementById('tab-ollama');
-            const configGemini = document.getElementById('config-gemini');
-            const configOllama = document.getElementById('config-ollama');
-
-            if (provider === 'gemini') {
-                tabGemini.className = "flex-1 py-1.5 rounded-md text-xs font-semibold text-white bg-cosmic-500 transition-all duration-200";
-                tabOllama.className = "flex-1 py-1.5 rounded-md text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200";
-                configGemini.classList.remove('hidden');
-                configOllama.classList.add('hidden');
-            } else {
-                tabOllama.className = "flex-1 py-1.5 rounded-md text-xs font-semibold text-white bg-cosmic-500 transition-all duration-200";
-                tabGemini.className = "flex-1 py-1.5 rounded-md text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200";
-                configOllama.classList.remove('hidden');
-                configGemini.classList.add('hidden');
-            }
+            ['gemini', 'ollama', 'openrouter'].forEach(name => {
+                const active = name === provider;
+                const tab = document.getElementById(`tab-${name}`);
+                tab.className = `flex-1 py-1.5 rounded-md text-xs font-semibold ${active ? 'text-white bg-cosmic-500' : 'text-cosmic-300 hover:text-white'} transition-all duration-200`;
+                tab.setAttribute('aria-pressed', String(active));
+                document.getElementById(`config-${name}`).classList.toggle('hidden', !active);
+            });
+            if (provider === 'openrouter') fetchOpenRouterModels();
 
             if (save) {
                 localStorage.setItem('ai_provider', provider);
@@ -1056,6 +1091,89 @@
             document.getElementById('gemini-remove-key-btn').classList.toggle('hidden', !geminiKeySetOnServer);
             document.getElementById('ollama-server-hint').classList.remove('hidden');
             document.getElementById('ollama-cors-hint').classList.add('hidden');
+            applyOpenRouterKeyHints();
+        }
+
+        function applyOpenRouterKeyHints() {
+            document.getElementById('openrouter-needs-server').classList.add('hidden');
+            document.getElementById('openrouter-controls').classList.remove('hidden');
+            const keyInput = document.getElementById('openrouter-key-input');
+            keyInput.value = '';
+            keyInput.placeholder = openrouterKeySetOnServer ? 'A key is saved on the server (paste a new one to replace it)' : 'Paste your OpenRouter API key here (sk-or-...)';
+            document.getElementById('openrouter-key-status').innerText = openrouterKeySetOnServer
+                ? 'Key saved on the server. It is never sent to browsers.'
+                : 'No key saved yet. It will be kept on the server, never in browsers.';
+            document.getElementById('openrouter-remove-key-btn').classList.toggle('hidden', !openrouterKeySetOnServer);
+        }
+
+        async function sendOpenRouterKeyToServer(key) {
+            try {
+                const response = await fetch('/api/openrouter-key', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ key })
+                });
+                if (!response.ok) throw new Error(`Key save failed: ${response.status}`);
+                openrouterKeySetOnServer = Boolean((await response.json()).openrouterKeySet);
+                applyOpenRouterKeyHints();
+                updateApiStatusBadge();
+                return true;
+            } catch (error) {
+                console.warn('Could not save the OpenRouter key on the server.', error);
+                alert('The key could not be saved on the server. Please try again.');
+                return false;
+            }
+        }
+
+        async function saveOpenRouterKey() {
+            const value = document.getElementById('openrouter-key-input').value.trim();
+            // Blank means "keep the saved key"; use Remove saved key to clear it.
+            if (value) await sendOpenRouterKeyToServer(value);
+        }
+
+        async function removeOpenRouterKey() {
+            await sendOpenRouterKeyToServer('');
+        }
+
+        // The saved model always stays in the list, even before the list loads or if it is withdrawn.
+        function populateOpenRouterModels(models) {
+            const select = document.getElementById('openrouter-model-select');
+            const choices = models.map(model => ({ id: model.id, label: `${model.name} (${model.id})` }));
+            if (!choices.some(choice => choice.id === openrouterModel)) {
+                const note = models.length ? ' (not in the current free list)' : '';
+                choices.unshift({ id: openrouterModel, label: `${openrouterModel}${note}` });
+            }
+            select.innerHTML = '';
+            choices.forEach(choice => {
+                const option = document.createElement('option');
+                option.value = choice.id;
+                option.innerText = choice.label;
+                option.selected = choice.id === openrouterModel;
+                select.appendChild(option);
+            });
+        }
+
+        async function fetchOpenRouterModels() {
+            if (!serverStorageAvailable || openrouterModelsLoaded) return;
+            const status = document.getElementById('openrouter-model-status');
+            status.innerText = 'Fetching the current free models...';
+            try {
+                const response = await fetch('/api/openrouter/models', { headers: { 'Accept': 'application/json' } });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.error || `HTTP error ${response.status}`);
+                populateOpenRouterModels(data.models || []);
+                openrouterModelsLoaded = true;
+                status.innerText = `${(data.models || []).length} free models available.`;
+            } catch (error) {
+                status.innerText = `Could not fetch the model list: ${error.message}. Select the OpenRouter tab again to retry.`;
+            }
+        }
+
+        function saveOpenRouterModel() {
+            openrouterModel = document.getElementById('openrouter-model-select').value;
+            localStorage.setItem('openrouter_model', openrouterModel);
+            persistStateToServer();
+            updateApiStatusBadge();
         }
 
         async function removeApiKey() {
@@ -2402,6 +2520,9 @@
             // Trim outer whitespaces
             html = html.trim();
 
+            // AI text is untrusted: show any HTML in it as plain text.
+            html = html.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
             // Headings
             html = html.replace(/^### (.*?)$/gmi, '<h5 class="text-base font-serif text-cosmic-100 font-semibold mt-4 mb-2">$1</h5>');
             html = html.replace(/^## (.*?)$/gmi, '<h4 class="text-lg font-serif text-cosmic-300 font-bold mt-5 mb-3">$1</h4>');
@@ -2414,7 +2535,7 @@
             html = html.replace(/\*(.*?)\*/g, '<em class="italic text-slate-300">$1</em>');
 
             // Blockquotes
-            html = html.replace(/^\> (.*?)$/gmi, '<blockquote class="border-l-2 border-cosmic-500 pl-4 py-1 my-3 text-xs italic text-cosmic-300 bg-cosmic-900/40 rounded">$1</blockquote>');
+            html = html.replace(/^&gt; (.*?)$/gmi, '<blockquote class="border-l-2 border-cosmic-500 pl-4 py-1 my-3 text-xs italic text-cosmic-300 bg-cosmic-900/40 rounded">$1</blockquote>');
 
             // Lists
             html = html.replace(/^\- (.*?)$/gmi, '<li class="list-disc list-inside ml-4 text-slate-200">$1</li>');
@@ -2563,7 +2684,7 @@ Finish with a line starting "Advice:" giving one sentence of practical advice ab
                 let text = "";
 
                 if (serverStorageAvailable) {
-                    // The server holds the Gemini key and talks to Ollama, so nothing secret reaches the browser.
+                    // The server holds the API keys and talks to the AI provider, so nothing secret reaches the browser.
                     const response = await fetch('/api/ai/generate', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -2576,6 +2697,10 @@ Finish with a line starting "Advice:" giving one sentence of practical advice ab
                         throw relayError;
                     }
                     text = result.text;
+                } else if (aiProvider === 'openrouter') {
+                    const relayError = new Error('OpenRouter needs the Tarot server. Run the app with node server.js or the deploy script, or choose another provider in AI Setup.');
+                    relayError.fromServer = true;
+                    throw relayError;
                 } else if (aiProvider === 'gemini') {
                     // Prepare API Credentials & Body (Detects saved local storage first, then falls back to empty for preview auto-routing)
                     const apiKey = localStorage.getItem('gemini_api_key') || ""; 
