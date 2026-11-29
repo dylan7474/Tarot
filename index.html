@@ -487,15 +487,10 @@
                         <span id="ribbon-spread-title" class="text-xs font-mono tracking-[0.3em] text-aurora-gold uppercase">The Ribbon Spread: Choose Your Cards</span>
                         <p class="text-xs text-cosmic-300">Pick from the face-down cards when you shuffle, cut or deal.</p>
                     </div>
-                    <div id="ribbon-spread-scroll" role="slider" tabindex="0" aria-label="Face-down cards. Arrow keys choose a card, Enter confirms." aria-valuemin="1" class="relative w-full h-[17.5rem] sm:h-[21rem] overflow-hidden touch-pan-y mt-4 rounded-3xl bg-cosmic-950/30 border border-cosmic-800/50 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-aurora-gold">
+                    <div id="ribbon-spread-scroll" role="slider" tabindex="0" aria-label="Face-down cards. Arrow keys choose a card, Enter takes it." aria-valuemin="1" class="relative w-full h-[17.5rem] sm:h-[21rem] overflow-hidden touch-pan-y mt-4 rounded-3xl bg-cosmic-950/30 border border-cosmic-800/50 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-aurora-gold">
                         <!-- Dynamic face-down fanned cards loaded here in a gorgeous crescent arch -->
                     </div>
-                    <div class="flex flex-wrap items-center justify-center gap-2">
-                        <button id="ribbon-prev" type="button" class="manual-action-button !min-w-0 px-4 py-2 rounded-xl text-cosmic-100 disabled:opacity-40" aria-label="Previous card" onclick="stepRibbonSelection(-1)">◀</button>
-                        <span id="ribbon-selection" class="min-w-[10rem] text-sm text-cosmic-100 tabular-nums" role="status"></span>
-                        <button id="ribbon-next" type="button" class="manual-action-button !min-w-0 px-4 py-2 rounded-xl text-cosmic-100 disabled:opacity-40" aria-label="Next card" onclick="stepRibbonSelection(1)">▶</button>
-                        <button id="ribbon-confirm" type="button" class="basis-full sm:basis-auto mx-auto sm:mx-0 bg-cosmic-500 hover:bg-purple-600 border border-aurora-gold text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition disabled:opacity-40" onclick="confirmRibbonSelection()">Take this card</button>
-                    </div>
+                    <p id="ribbon-selection" class="min-h-[1.5rem] text-sm text-cosmic-100 tabular-nums" role="status"></p>
                     <p id="ribbon-spread-instruction" class="text-xs text-cosmic-300 px-2">Slide along the fan to choose a card.</p>
                 </div>
 
@@ -748,7 +743,7 @@
         const READING_SESSION_STORAGE_KEY = 'cosmic_tarot_reading_session_v1';
         const USER_SETTINGS_STORAGE_KEY = 'cosmic_tarot_user_settings_v1';
         const SERVER_STATE_ENDPOINT = '/api/state';
-        const APP_VERSION = '1.5.0'; // Keep in step with APP_VERSION in server.js
+        const APP_VERSION = '1.5.1'; // Keep in step with APP_VERSION in server.js
 
         // Show the page version plus the server's build (commit and time), and flag a mismatch.
         async function showAppVersion() {
@@ -781,7 +776,7 @@
         let openrouterKeySetOnServer = false; // OpenRouter is server mode only
         let openrouterModelsLoaded = false;
         let ribbonSelection = null; // Index of the raised card in the fan
-        let ribbonSelectionLocked = false; // Set by a click, touch or arrow, so hovering no longer moves it
+        let ribbonTakenAt = 0; // Stops a double-click from taking two cards
 
         // One screen at a time: 'ask', 'draw' or 'report'.
         let currentScreen = 'ask';
@@ -1755,18 +1750,17 @@
             const ribbonInstruction = document.getElementById('ribbon-spread-instruction');
             if (manualActionMode === 'overhand') {
                 ribbonTitle.innerText = "The Ribbon Spread: Choose an Overhand Packet";
-                ribbonInstruction.innerText = "Slide along the fan to the last card of the packet you want to lift, then press Move this packet. It drops behind the rest of the deck.";
+                ribbonInstruction.innerText = "Click the last card of the packet you want to lift (or slide to it and let go). It drops behind the rest of the deck.";
             } else if (manualActionMode === 'cut') {
                 ribbonTitle.innerText = "The Ribbon Spread: Choose the Cut Point";
-                ribbonInstruction.innerText = "Slide along the fan to where your left-hand pile should end, then press Cut here. The rest become the right-hand pile.";
+                ribbonInstruction.innerText = "Click where your left-hand pile should end (or slide there and let go). The rest become the right-hand pile.";
             } else {
                 ribbonTitle.innerText = "The Ribbon Spread: Choose Your Cards";
-                ribbonInstruction.innerText = "Slide your finger or mouse along the fan. Click or lift your finger to hold a card, adjust with ◀ ▶, then press Take this card.";
+                ribbonInstruction.innerText = "Click the raised card to take it. On a touch screen, slide along the fan and lift your finger to take the raised card.";
             }
 
             ribbonScroll.innerHTML = '';
             ribbonSelection = null;
-            ribbonSelectionLocked = false;
 
             physicalDeck.forEach(() => {
                 const cardEl = document.createElement('div');
@@ -1784,7 +1778,7 @@
         }
 
         // ================= MAGNIFYING FAN =================
-        // The card under the finger or pointer rises and grows. It is only taken when confirmed.
+        // The card under the finger or pointer rises and grows. Clicking, or lifting the finger, takes it.
         function ribbonCardWidth(fanWidth) {
             return fanWidth < 600 ? 54 : 74;
         }
@@ -1828,36 +1822,27 @@
         function describeRibbonSelection(fan, total) {
             const chosen = ribbonSelection !== null;
             const number = chosen ? ribbonSelection + 1 : 0;
-            let text = 'No card selected';
-            let action = 'Take this card';
-            if (manualActionMode === 'overhand') {
-                action = 'Move this packet';
-                // The packet can never be the whole deck.
-                if (chosen) text = `Packet: top ${Math.min(number, total - 1)} cards`;
-            } else if (manualActionMode === 'cut') {
-                action = 'Cut here';
-                if (chosen) text = `Cut after card ${Math.min(number, total - 1)} of ${total}`;
-            } else if (chosen) {
-                text = `Card ${number} of ${total}`;
+            let text = '';
+            if (chosen) {
+                // The packet or left pile can never be the whole deck.
+                if (manualActionMode === 'overhand') text = `Packet: top ${Math.min(number, total - 1)} cards`;
+                else if (manualActionMode === 'cut') text = `Cut after card ${Math.min(number, total - 1)} of ${total}`;
+                else text = `Card ${number} of ${total}`;
             }
             document.getElementById('ribbon-selection').innerText = text;
-            const confirm = document.getElementById('ribbon-confirm');
-            confirm.innerText = action;
-            confirm.disabled = !chosen;
             fan.setAttribute('aria-valuemax', total);
             fan.setAttribute('aria-valuenow', chosen ? number : 1);
-            fan.setAttribute('aria-valuetext', text);
+            fan.setAttribute('aria-valuetext', text || 'No card raised');
         }
 
         function selectRibbonCard(index) {
-            const next = Math.max(0, Math.min(physicalDeck.length - 1, index));
+            const next = index === null ? null : Math.max(0, Math.min(physicalDeck.length - 1, index));
             if (next === ribbonSelection) return;
             ribbonSelection = next;
             paintRibbon();
         }
 
         function stepRibbonSelection(step) {
-            ribbonSelectionLocked = true;
             if (Math.abs(step) >= 100) { // Home and End jump to either end of the fan
                 selectRibbonCard(step < 0 ? 0 : physicalDeck.length - 1);
                 return;
@@ -1865,35 +1850,52 @@
             selectRibbonCard(ribbonSelection === null ? Math.floor(physicalDeck.length / 2) : ribbonSelection + step);
         }
 
-        function confirmRibbonSelection() {
-            if (ribbonSelection === null) return;
-            const index = ribbonSelection;
-            ribbonSelection = null; // A second press cannot take another card
-            handleRibbonCardClick(index);
+        function takeRibbonSelection() {
+            if (ribbonSelection === null || Date.now() - ribbonTakenAt < 500) return;
+            ribbonTakenAt = Date.now();
+            handleRibbonCardClick(ribbonSelection);
         }
 
         // Added once; the cards inside the fan are replaced on every render.
         function setUpRibbonControls(fan) {
             if (fan.dataset.ready) return;
             fan.dataset.ready = 'true';
-            let pressed = false;
+            let pressedPointer = null;
             const selectUnderPointer = event => {
                 const bounds = fan.getBoundingClientRect();
                 const width = ribbonCardWidth(bounds.width);
                 const position = (event.clientX - bounds.left - 12 - width / 2) / (bounds.width - 24 - width);
                 selectRibbonCard(Math.round(Math.max(0, Math.min(1, position)) * (physicalDeck.length - 1)));
             };
+            const isInside = event => {
+                const bounds = fan.getBoundingClientRect();
+                return event.clientX >= bounds.left && event.clientX <= bounds.right
+                    && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+            };
             fan.addEventListener('pointerdown', event => {
-                pressed = true;
-                // A click or touch keeps the card selected while the pointer travels to the button.
-                ribbonSelectionLocked = true;
+                if (event.button !== 0 || !event.isPrimary) return;
+                pressedPointer = event.pointerId;
                 fan.setPointerCapture(event.pointerId);
                 selectUnderPointer(event);
             });
             fan.addEventListener('pointermove', event => {
-                if (pressed || (event.pointerType === 'mouse' && !ribbonSelectionLocked)) selectUnderPointer(event);
+                if (event.pointerId === pressedPointer || (event.pointerType === 'mouse' && pressedPointer === null)) selectUnderPointer(event);
             });
-            ['pointerup', 'pointercancel'].forEach(type => fan.addEventListener(type, () => { pressed = false; }));
+            fan.addEventListener('pointerup', event => {
+                if (event.pointerId !== pressedPointer) return;
+                pressedPointer = null;
+                // Sliding off the fan before letting go changes your mind.
+                if (isInside(event)) takeRibbonSelection();
+                else selectRibbonCard(null);
+            });
+            // The browser cancels the press when the finger scrolls the page: take nothing.
+            fan.addEventListener('pointercancel', () => {
+                pressedPointer = null;
+                selectRibbonCard(null);
+            });
+            fan.addEventListener('pointerleave', event => {
+                if (pressedPointer === null && event.pointerType === 'mouse') selectRibbonCard(null);
+            });
             fan.addEventListener('keydown', event => {
                 const steps = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, Home: -100, End: 100 };
                 if (event.key in steps) {
@@ -1901,7 +1903,7 @@
                     stepRibbonSelection(steps[event.key]);
                 } else if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
-                    confirmRibbonSelection();
+                    takeRibbonSelection();
                 }
             });
             new ResizeObserver(() => paintRibbon()).observe(fan);
