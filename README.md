@@ -98,15 +98,15 @@ Without AI configuration, the app still supports card drawing, card flipping, bu
 
 ## Basic Controls
 
-- **Spread Reading / Deck Explorer**: switch between reading mode and card encyclopedia mode.
-- **Question field**: enter the question or theme for a reading.
-- **Single Card / Three Cards**: choose the spread layout.
-- **Shuffle & Draw** (at the top): deal cards into the selected spread.
-- **Card slots**: click each card to flip and reveal it.
-- **Reset & New Reading** (replaces the draw button after dealing): clear the current spread and start again.
-- **Seek AI Interpretation**: request an AI-generated synthesis after cards are revealed.
-- **Search and suit filters**: narrow the deck explorer by card name, keyword, arcana, or suit.
-- **AI Setup**: configure Gemini, Ollama, or OpenRouter provider settings.
+The reading has three screens, shown one at a time.
+
+1. **Ask**: type a question (optional), choose one or three cards, pick the instant draw or the physical deck, and press **Begin**.
+2. **Draw**: tap each card to turn it over, or use **Reveal all**. With the physical deck, shuffle and cut on the altar, then pick cards from the ribbon.
+3. **Report**: overall advice first, then each card with what it means for your question. **Card details** holds the position, keywords, standard meaning and a link to the card's symbology.
+
+**New reading** returns to the first screen. **Spread Reading / Deck Explorer** switches to the card encyclopedia and back without losing your place. An unfinished or finished reading is restored after a reload.
+
+If an AI provider is set up, it is asked automatically as soon as the cards are drawn (with the physical deck, when the last card is dealt), so each draw uses one AI request. If it is not set up, or fails, the report shows the standard card meanings. Reloading never asks the AI again; use **Ask the AI** or **Try again** on the report.
 
 ## Roadmap
 

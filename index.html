@@ -90,6 +90,14 @@
         input[data-secret] { -webkit-text-security: disc; }
         input[data-secret]::placeholder { -webkit-text-security: none; }
 
+        /* The chosen option is marked with a tick, not by colour alone */
+        button[data-choice].bg-cosmic-500::before { content: "✓ "; }
+
+        @media (max-width: 640px) {
+            .header-actions button { padding: 0.35rem 0.65rem; font-size: 0.75rem; }
+            #header-badge { display: none; }
+        }
+
         .glass-panel {
             background: linear-gradient(145deg, rgba(21, 13, 58, 0.78), rgba(6, 2, 15, 0.82));
             border: 1px solid var(--glass-border);
@@ -307,19 +315,19 @@
 </head>
 <body class="text-gray-100 min-h-screen font-sans flex flex-col justify-between overflow-x-hidden">
 
-    <header class="border-b border-cosmic-700/50 bg-cosmic-950/80 backdrop-blur-md sticky top-0 z-40 transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+    <header class="border-b border-cosmic-700/50 bg-cosmic-950/80 backdrop-blur-md md:sticky md:top-0 z-40 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 py-2 md:py-4 flex flex-col md:flex-row items-center justify-between gap-2 md:gap-4">
             <div class="flex items-center gap-3">
-                <span class="constellation-mark flex-none" aria-hidden="true"></span>
-                <div>
-                    <h1 class="font-serif text-2xl font-bold tracking-widest text-cosmic-100 uppercase">Cosmic Tarot</h1>
-                    <p class="text-xs text-cosmic-300 tracking-wider">A Digital Portal into the Arcana & AI Insight</p>
+                <span class="constellation-mark flex-none hidden md:block" aria-hidden="true"></span>
+                <div class="text-center md:text-left">
+                    <h1 class="font-serif text-lg md:text-2xl font-bold tracking-widest text-cosmic-100 uppercase">Cosmic Tarot</h1>
+                    <p class="hidden md:block text-xs text-cosmic-300 tracking-wider">A Digital Portal into the Arcana & AI Insight</p>
                     <p id="app-version" class="text-[10px] font-mono text-cosmic-300/70 tracking-wider mt-0.5" title="App version">v1.2.3</p>
                 </div>
             </div>
             
             <!-- App Mode & Global Config Selector -->
-            <div class="flex items-center gap-3 flex-wrap justify-center">
+            <div class="header-actions flex items-center gap-2 md:gap-3 flex-wrap justify-center">
                 <div class="flex bg-cosmic-900 rounded-full p-1 border border-cosmic-700">
                     <button id="btn-readings" class="px-5 py-2 rounded-full text-sm font-semibold transition-all duration-200 bg-cosmic-500 text-white shadow-lg shadow-cosmic-500/20" onclick="switchMode('readings')">
                         🔮 Spread Reading
@@ -346,14 +354,14 @@
         
         <!-- ================= READINGS MODE CONTAINER ================= -->
         <section id="section-readings" class="space-y-4">
-            <div class="relative text-center max-w-3xl mx-auto space-y-3">
+            <div id="screen-ask" class="relative text-center max-w-3xl mx-auto space-y-3 md:pt-6">
                 <div class="hero-orb absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/4 opacity-40 blur-sm pointer-events-none" aria-hidden="true"></div>
-                <h2 class="relative font-serif text-3xl md:text-4xl text-cosmic-100 tracking-wide">Consult the Oracle</h2>
-                <p class="text-sm text-cosmic-300">Formulate your question, select your alignment method, and shuffle the arcana to uncover hidden timelines.</p>
+                <h2 class="relative font-serif text-3xl md:text-4xl text-cosmic-100 tracking-wide">What would you like to ask?</h2>
+                <p class="text-sm text-cosmic-300">Type your question, choose your spread, and begin.</p>
                 
                 <!-- Astral Question Input Field -->
                 <div class="pt-2 pb-1">
-                    <label for="oracle-question" class="block text-[10px] font-mono tracking-widest text-cosmic-300 uppercase mb-2">Engrave Your Question Here</label>
+                    <label for="oracle-question" class="block text-[10px] font-mono tracking-widest text-cosmic-300 uppercase mb-2">Your question (optional)</label>
                     <div class="relative max-w-lg mx-auto">
                         <input type="text" id="oracle-question" autocomplete="off" oninput="saveUserSettings()" placeholder="E.g., What career moves should I initiate over the next six months?" class="w-full bg-cosmic-950/70 border border-cosmic-700/80 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cosmic-300 focus:ring-1 focus:ring-cosmic-300 placeholder-cosmic-300/60 text-center transition-all duration-300">
                         <div class="absolute inset-0 rounded-xl pointer-events-none border border-cosmic-500/10 shadow-[0_0_15px_rgba(92,51,166,0.1)]"></div>
@@ -365,39 +373,46 @@
                     <div class="flex flex-col items-center">
                         <span class="text-[10px] font-mono tracking-widest text-cosmic-300 uppercase mb-1">Spread Selection</span>
                         <div class="flex bg-cosmic-950 rounded-xl p-1 border border-cosmic-800">
-                            <button id="btn-spread-single" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cosmic-500 text-white transition-all duration-200" onclick="selectSpread('single')">Single Card</button>
-                            <button id="btn-spread-three" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200" onclick="selectSpread('three')">Three Cards</button>
+                            <button id="btn-spread-single" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cosmic-500 text-white transition-all duration-200" data-choice onclick="selectSpread('single')">Single Card</button>
+                            <button id="btn-spread-three" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200" data-choice onclick="selectSpread('three')">Three Cards</button>
                         </div>
                     </div>
                     
                     <div class="flex flex-col items-center">
                         <span class="text-[10px] font-mono tracking-widest text-cosmic-300 uppercase mb-1">Shuffle Protocol</span>
                         <div class="flex bg-cosmic-950 rounded-xl p-1 border border-cosmic-800">
-                            <button id="btn-shuffle-auto" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cosmic-500 text-white transition-all duration-200" onclick="setShuffleMode('automatic')">✨ Instant Cosmic Draw</button>
-                            <button id="btn-shuffle-manual" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200" onclick="setShuffleMode('manual')">🃏 Physical Deck Simulator</button>
+                            <button id="btn-shuffle-auto" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cosmic-500 text-white transition-all duration-200" data-choice onclick="setShuffleMode('automatic')">✨ Instant Cosmic Draw</button>
+                            <button id="btn-shuffle-manual" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200" data-choice onclick="setShuffleMode('manual')">🃏 Physical Deck Simulator</button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Control Station: draw and reset share one spot, always near the top -->
-                <div class="relative flex flex-col items-center gap-3 z-10">
-                    <div class="flex justify-center">
-                        <button id="deal-button" class="lux-button bg-gradient-to-r from-cosmic-500 via-purple-500 to-purple-400 hover:scale-105 active:scale-95 text-white font-serif font-semibold tracking-wider text-base px-8 py-3 rounded-xl border border-white/20 transition-all duration-300 cursor-pointer" onclick="dealSpread()">
-                            SHUFFLE &amp; DRAW
-                        </button>
-                        <button id="reset-button" class="hidden bg-cosmic-900 hover:bg-cosmic-800 border border-aurora-gold/60 text-cosmic-100 font-serif font-semibold tracking-wider text-base px-8 py-3 rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer" onclick="resetReading()">
-                            ↺ RESET &amp; NEW READING
-                        </button>
-                    </div>
-                    <p id="board-instruction" class="text-xs text-cosmic-300 font-mono tracking-widest uppercase min-h-[2rem]" role="status">Click to draw your destiny</p>
+                <div class="relative flex justify-center pt-3">
+                    <button id="deal-button" class="lux-button bg-gradient-to-r from-cosmic-500 via-purple-500 to-purple-400 hover:scale-105 active:scale-95 text-white font-serif font-semibold tracking-wider text-lg px-12 py-3 rounded-xl border border-white/20 transition-all duration-300 cursor-pointer" onclick="beginReading()">
+                        BEGIN
+                    </button>
                 </div>
             </div>
 
+            <!-- Shown on the draw and report screens -->
+            <div id="screen-bar" class="hidden flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p class="text-sm text-cosmic-300 text-center sm:text-left min-w-0 break-words">Your question: <strong id="reading-question" class="text-cosmic-100 font-semibold"></strong></p>
+                <button id="reset-button" class="flex-none bg-cosmic-900 hover:bg-cosmic-800 border border-aurora-gold/60 text-cosmic-100 text-sm font-semibold px-4 py-2 rounded-xl transition cursor-pointer" onclick="resetReading()">
+                    ↺ New reading
+                </button>
+            </div>
+
+            <div id="screen-draw" class="hidden space-y-3">
+            <div class="flex flex-col items-center gap-2">
+                <p id="board-instruction" class="text-xs text-cosmic-300 font-mono tracking-widest uppercase text-center" role="status"></p>
+                <button id="reveal-all-button" class="bg-cosmic-900 hover:bg-cosmic-800 border border-cosmic-700 text-cosmic-100 text-sm font-semibold px-4 py-2 rounded-xl transition cursor-pointer" onclick="revealAllCards()">Reveal all</button>
+            </div>
+
             <!-- Reading Board Frame -->
-            <div class="glass-panel rounded-[2rem] p-4 md:p-6 backdrop-blur-xl min-h-[380px] flex flex-col justify-between items-center relative overflow-clip">
+            <div class="glass-panel rounded-[2rem] p-3 md:p-6 backdrop-blur-xl flex flex-col justify-between items-center relative overflow-clip">
                 
                 <!-- Active Spread Layout Grid -->
-                <div id="spread-layout" class="flex flex-wrap justify-center items-center gap-8 md:gap-12 py-6 w-full min-h-[250px]">
+                <div id="spread-layout" class="flex justify-center items-start gap-2 sm:gap-8 md:gap-12 py-3 w-full">
                     <!-- Dynamic Spread Slots Go Here -->
                 </div>
 
@@ -482,58 +497,12 @@
                 <div class="absolute -bottom-48 w-96 h-96 bg-cosmic-500/5 rounded-full blur-3xl pointer-events-none"></div>
             </div>
 
-            <!-- Reading Interpretations Console -->
-            <div id="reading-console" class="hidden bg-cosmic-900/40 border border-cosmic-700/50 rounded-2xl p-6 md:p-8 space-y-8 max-w-4xl mx-auto">
-                <h3 class="font-serif text-xl border-b border-cosmic-700/50 pb-2 text-cosmic-100 flex items-center gap-2">
-                    <span>🔮</span> Oracle Interpretations
-                </h3>
-                <div id="interpretation-cards-container" class="space-y-6 divide-y divide-cosmic-800">
-                    <!-- Dynamic interpretation write-ups injected here -->
-                </div>
+            </div><!-- /screen-draw -->
 
-                <!-- AI Reading Section Wrapper -->
-                <div id="ai-reading-section" class="border-t border-cosmic-700/50 pt-8 space-y-6">
-                    <div class="flex items-center justify-between flex-wrap gap-4">
-                        <div>
-                            <h4 class="font-serif text-lg text-cosmic-100 flex items-center gap-2">
-                                <span>✨</span> AI Cosmic Interpretation
-                            </h4>
-                            <p class="text-xs text-cosmic-300">Synthesize your custom query using generative AI intelligence.</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button id="quick-config-btn" class="bg-cosmic-900 hover:bg-cosmic-800 text-cosmic-300 hover:text-white border border-cosmic-700/80 p-3 rounded-lg shadow-md transition-all duration-300" onclick="toggleSettings()" title="AI Settings">
-                                ⚙️ Configure Engine
-                            </button>
-                            <button id="ai-generate-btn" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-serif text-xs font-semibold tracking-wider px-5 py-3 rounded-lg shadow-md transition-all duration-300 transform hover:scale-105" onclick="fetchAICosmicReading()">
-                                ✨ SEEK AI INTERPRETATION
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- AI Loader -->
-                    <div id="ai-loader" class="hidden flex flex-col items-center justify-center py-12 space-y-3 bg-cosmic-950/40 rounded-xl border border-cosmic-800/40">
-                        <div class="w-10 h-10 border-4 border-cosmic-500 border-t-transparent rounded-full animate-spin"></div>
-                        <p class="text-xs font-mono text-cosmic-300 tracking-widest animate-pulse">Consulting the Celestial AI Engine...</p>
-                    </div>
-
-                    <!-- AI Error State -->
-                    <div id="ai-error" class="hidden bg-rose-950/40 border border-rose-500/20 p-5 rounded-xl space-y-3 text-center">
-                        <p class="text-xs text-rose-300">The cosmic currents were interrupted. Please ensure your setup is online.</p>
-                        <p class="text-[11px] text-slate-400">If you are running this file locally, ensure your API keys or local Ollama configurations are fully updated.
-                            <button onclick="toggleSettings()" class="text-cosmic-300 underline hover:text-white focus:outline-none ml-1">Open Setup ⚙️</button>
-                        </p>
-                    </div>
-
-                    <!-- AI Output Display Box -->
-                    <div id="ai-output-box" class="hidden bg-cosmic-950/80 border border-cosmic-500/30 rounded-xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
-                        <div class="absolute -top-16 -right-16 w-36 h-36 bg-cosmic-300/5 rounded-full blur-2xl pointer-events-none"></div>
-                        <div class="absolute -bottom-16 -left-16 w-36 h-36 bg-cosmic-500/5 rounded-full blur-2xl pointer-events-none"></div>
-                        
-                        <div id="ai-content-target" class="text-sm leading-relaxed text-slate-200 space-y-4">
-                            <!-- Populated dynamically -->
-                        </div>
-                    </div>
-                </div>
+            <!-- Report screen -->
+            <div id="reading-console" class="hidden space-y-4">
+                <section id="report-verdict" class="[overflow-wrap:anywhere] min-w-0 border border-aurora-gold/70 bg-cosmic-950/80 rounded-2xl p-4 md:p-5" aria-live="polite"></section>
+                <div id="report-cards" class="grid grid-cols-1 gap-4 [overflow-wrap:anywhere]"></div>
             </div>
         </section>
 
@@ -773,7 +742,7 @@
         const READING_SESSION_STORAGE_KEY = 'cosmic_tarot_reading_session_v1';
         const USER_SETTINGS_STORAGE_KEY = 'cosmic_tarot_user_settings_v1';
         const SERVER_STATE_ENDPOINT = '/api/state';
-        const APP_VERSION = '1.3.2'; // Keep in step with APP_VERSION in server.js
+        const APP_VERSION = '1.4.0'; // Keep in step with APP_VERSION in server.js
 
         // Show the page version plus the server's build (commit and time), and flag a mismatch.
         async function showAppVersion() {
@@ -805,6 +774,13 @@
         let openrouterModel = DEFAULT_OPENROUTER_MODEL;
         let openrouterKeySetOnServer = false; // OpenRouter is server mode only
         let openrouterModelsLoaded = false;
+
+        // One screen at a time: 'ask', 'draw' or 'report'.
+        let currentScreen = 'ask';
+        let readingQuestion = '';
+        let revealTimer = null;
+        const aiReading = { status: 'idle', text: '', error: '' };
+        let aiRequestId = 0; // Bumped for every request and cancel, so late replies are ignored
 
         async function fetchServerState() {
             try {
@@ -988,6 +964,7 @@
 
 
         function updateApiStatusBadge() {
+            renderReportVerdict(); // AI setup changes what the report can offer
             const badge = document.getElementById('api-status-badge');
             const headerBadge = document.getElementById('header-badge');
             
@@ -1488,12 +1465,16 @@
                 }
             }
 
+            // The connection bar is only worth showing when something is not as expected.
+            document.getElementById('status-banner').classList.toggle('hidden', statusText.innerText.startsWith('Active Connection'));
+
             // Populates the primary arrays with valid data
             initializePhysicalDeck();
             updateSpreadButtons();
             updateShuffleModeControls();
             switchMode(activeMode, false);
             setupSpreadBoard();
+            restoreReadingSessionState();
             setExplorerCategoryButton(selectedCategory);
             filterDeck(false);
         }
@@ -1591,6 +1572,7 @@
                 ...extraState,
                 currentSpread,
                 shuffleMode,
+                readingQuestion,
                 drawnCards: serializeDrawnCards(),
                 savedAt: new Date().toISOString()
             };
@@ -1603,69 +1585,51 @@
             persistStateToServer();
         }
 
-        function saveAiReadingSessionState(text) {
-            const userQuestion = document.getElementById('oracle-question').value.trim();
-            saveReadingSessionState({
-                aiReadingText: text,
-                aiReadingQuestion: userQuestion || "A general guidance query on cosmic alignment and current life momentum.",
-                aiReadingProvider: aiProvider
-            });
-        }
-
-        function restoreAiReadingSessionState(payload) {
-            if (!payload || !payload.aiReadingText) return;
-            const outputBox = document.getElementById('ai-output-box');
-            const outputTarget = document.getElementById('ai-content-target');
-            const errorBanner = document.getElementById('ai-error');
-
-            outputTarget.innerHTML = parseCosmicMarkdown(payload.aiReadingText);
-            outputBox.classList.remove('hidden');
-            errorBanner.classList.add('hidden');
-        }
-
+        // Brings back an unfinished or finished reading after a reload. It never calls the AI.
         function restoreReadingSessionState() {
             const payload = getStoredReadingSessionPayload();
-            if (!payload) return false;
+            if (!payload || deck.length === 0) return false;
 
             try {
-                if (payload.currentSpread !== currentSpread || payload.shuffleMode !== shuffleMode) return false;
+                if (!Object.prototype.hasOwnProperty.call(SPREADS, payload.currentSpread)) return false;
                 const storedCards = Array.isArray(payload.drawnCards) ? payload.drawnCards : [];
-                let restoredAny = false;
+                const matches = storedCards.slice(0, SPREADS[payload.currentSpread].length).map(storedCard => {
+                    const card = storedCard && storedCard.name && deck.find(item => item.name === storedCard.name);
+                    return card ? { card, isReversed: Boolean(storedCard.isReversed) } : undefined;
+                });
+                if (!matches.some(Boolean)) return false;
 
-                storedCards.slice(0, SPREADS[currentSpread].length).forEach((storedCard, index) => {
-                    if (!storedCard || !storedCard.name) return;
-                    const matchingCard = deck.find(card => card.name === storedCard.name);
-                    if (!matchingCard) return;
+                // The saved reading decides the spread and draw method, whatever the settings now say.
+                currentSpread = payload.currentSpread;
+                shuffleMode = payload.shuffleMode === 'manual' ? 'manual' : 'automatic';
+                updateSpreadButtons();
+                updateShuffleModeControls();
+                setupSpreadBoard();
+                readingQuestion = typeof payload.readingQuestion === 'string'
+                    ? payload.readingQuestion
+                    : document.getElementById('oracle-question').value.trim();
 
-                    const restoredCard = {
-                        card: matchingCard,
-                        isReversed: Boolean(storedCard.isReversed)
-                    };
-                    drawnCards[index] = restoredCard;
-                    restoredAny = true;
-
-                    const cardImgEl = document.getElementById(`card-front-img-${index}`);
-                    if (cardImgEl) {
-                        cardImgEl.src = `${imageBaseUrl}${matchingCard.img}`;
-                        cardImgEl.style.transform = restoredCard.isReversed ? 'rotate(180deg)' : 'none';
-                    }
-                    const cardInnerEl = document.getElementById(`card-inner-${index}`);
-                    if (cardInnerEl) cardInnerEl.classList.add('flipped');
+                matches.forEach((draw, index) => {
+                    if (!draw) return;
+                    drawnCards[index] = draw;
+                    paintCardFace(index);
+                    document.getElementById(`card-inner-${index}`).classList.add('flipped');
+                    showSlotName(index);
                 });
 
-                if (restoredAny) {
-                    document.getElementById('board-instruction').innerText = "Your interrupted reading has been restored. Continue when you are ready.";
-                    document.getElementById('deal-button').classList.add('hidden');
-                    document.getElementById('reset-button').classList.remove('hidden');
-
-                    const isCompleteReading = drawnCards.filter(Boolean).length === SPREADS[currentSpread].length;
-                    if (isCompleteReading) {
-                        revealOracleInterpretation({ scroll: false });
-                        restoreAiReadingSessionState(payload);
+                if (matches.filter(Boolean).length === SPREADS[currentSpread].length) {
+                    if (payload.aiReadingText) {
+                        aiReading.status = 'ok';
+                        aiReading.text = payload.aiReadingText;
                     }
+                    revealOracleInterpretation();
+                } else {
+                    showScreen('draw');
+                    setBoardInstruction('Your unfinished reading has been restored. Continue when you are ready.');
+                    updateAltarView();
+                    renderRibbonSpread();
                 }
-
-                return restoredAny;
+                return true;
             } catch (error) {
                 console.warn('Stored reading session could not be restored. Clearing interrupted reading state.', error);
                 localStorage.removeItem(READING_SESSION_STORAGE_KEY);
@@ -1714,7 +1678,7 @@
             drawnCards = [];
             localStorage.removeItem(READING_SESSION_STORAGE_KEY);
             savePhysicalDeckState();
-            setupSpreadBoard({ restoreInterruptedSession: false });
+            setupSpreadBoard();
             updateAltarView();
             renderRibbonSpread();
             playChime("C4");
@@ -1740,7 +1704,6 @@
         function setShuffleMode(mode) {
             shuffleMode = mode;
             manualActionMode = null;
-            const dealBtn = document.getElementById('deal-button');
 
             if (window.Tone && Tone.context.state !== 'running') {
                 Tone.start();
@@ -1749,17 +1712,10 @@
 
             if (mode === 'manual') {
                 updateShuffleModeControls();
-                // When in manual simulator mode, disable instant automatic dealing
-                dealBtn.classList.add('hidden');
-                document.getElementById('board-instruction').innerText = "Begin with a shuffle or cut on the Altar; the selection ribbon opens after the deck is prepared.";
-                
                 initializePhysicalDeck();
                 setupSpreadBoard();
             } else {
                 updateShuffleModeControls();
-                dealBtn.classList.remove('hidden');
-                document.getElementById('board-instruction').innerText = "Click Shuffle & Draw to start your reading";
-                
                 setupSpreadBoard();
             }
             saveUserSettings();
@@ -2274,42 +2230,28 @@
             saveUserSettings();
         }
 
-        function setupSpreadBoard(options = {}) {
-            const { restoreInterruptedSession = true } = options;
+        function setupSpreadBoard() {
             const spreadLayout = document.getElementById('spread-layout');
             const consoleSection = document.getElementById('reading-console');
             
-            // Reset layout & drawn states
+            // Reset layout, drawn cards and any reading in progress
+            cancelPendingReading();
             spreadLayout.innerHTML = '';
-            consoleSection.classList.add('hidden');
-            document.getElementById('ai-output-box').classList.add('hidden');
-            document.getElementById('ai-error').classList.add('hidden');
+            document.getElementById('report-cards').innerHTML = '';
             drawnCards = [];
-
-            // Reset buttons
-            const dealBtn = document.getElementById('deal-button');
-            const resetBtn = document.getElementById('reset-button');
-            
-            if (shuffleMode === 'automatic') {
-                if (dealBtn) dealBtn.classList.remove('hidden', 'opacity-50', 'pointer-events-none');
-                if (resetBtn) resetBtn.classList.add('hidden');
-            } else {
-                if (dealBtn) dealBtn.classList.add('hidden');
-                if (resetBtn) resetBtn.classList.remove('hidden');
-            }
 
             const layoutConfig = SPREADS[currentSpread];
             
             layoutConfig.forEach((slot, index) => {
                 const slotContainer = document.createElement('div');
-                slotContainer.className = "flex flex-col items-center gap-4";
+                slotContainer.className = "flex flex-col items-center gap-2 flex-1 min-w-0 max-w-[11rem]";
                 
                 // Build interactive 3D Card Slot
                 slotContainer.innerHTML = `
                     <div class="text-center">
-                        <span class="text-xs font-mono uppercase tracking-widest text-cosmic-300">${slot.label}</span>
+                        <span class="block min-h-[2.5em] text-[10px] sm:text-xs font-mono uppercase tracking-wider text-cosmic-300">${slot.label}</span>
                     </div>
-                    <div class="card-container w-44 h-72 cursor-pointer" onclick="handleCardInteraction(${index})">
+                    <div class="card-container w-full aspect-[11/18] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-aurora-gold rounded-xl" role="button" tabindex="0" aria-label="Turn over the ${slot.label} card" onclick="handleCardInteraction(${index})" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleCardInteraction(${index}); }">
                         <div id="card-inner-${index}" class="card-inner w-full h-full relative rounded-xl shadow-lg border border-cosmic-700/50">
                             
                             <!-- Card Back: Elegant Cosmic Geometric Art -->
@@ -2328,25 +2270,21 @@
 
                         </div>
                     </div>
-                    <div class="text-center w-40">
-                        <p class="text-[10px] text-cosmic-300 italic">${slot.desc}</p>
-                    </div>
+                    <p id="slot-name-${index}" class="text-center text-xs text-cosmic-100 min-h-[2.5em]"></p>
+                    <p class="hidden sm:block text-center text-[10px] text-cosmic-300 italic">${slot.desc}</p>
                 `;
                 spreadLayout.appendChild(slotContainer);
             });
             
+            document.getElementById('reveal-all-button').classList.toggle('hidden', shuffleMode === 'manual');
             if (shuffleMode === 'manual') {
-                document.getElementById('board-instruction').innerText = manualDeckPrepared
+                setBoardInstruction(manualDeckPrepared
                     ? "Select cards from the ribbon below the Altar to deal them into the spread."
-                    : "Begin with a shuffle or cut on the Altar; card selection comes next.";
+                    : "Begin with a shuffle or cut on the Altar; card selection comes next.");
                 updateAltarView();
                 renderRibbonSpread();
             } else {
-                document.getElementById('board-instruction').innerText = "Click Shuffle & Draw to start your reading";
-            }
-
-            if (restoreInterruptedSession) {
-                restoreReadingSessionState();
+                setBoardInstruction(SPREADS[currentSpread].length > 1 ? 'Tap each card to turn it over' : 'Tap the card to turn it over');
             }
         }
 
@@ -2359,6 +2297,60 @@
                 // Auto mode: clicking cards only works once they are dealt, allowing reveal
                 flipCardAtSlot(index);
             }
+        }
+
+        // ================= SCREEN FLOW =================
+        function showScreen(name) {
+            currentScreen = name;
+            document.getElementById('screen-ask').classList.toggle('hidden', name !== 'ask');
+            document.getElementById('screen-bar').classList.toggle('hidden', name === 'ask');
+            document.getElementById('screen-draw').classList.toggle('hidden', name !== 'draw');
+            document.getElementById('reading-console').classList.toggle('hidden', name !== 'report');
+            document.getElementById('reading-question').innerText = readingQuestion || 'General guidance';
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        function setBoardInstruction(text) {
+            document.getElementById('board-instruction').innerText = text;
+        }
+
+        function cancelPendingReading() {
+            clearTimeout(revealTimer);
+            aiRequestId += 1;
+            Object.assign(aiReading, { status: 'idle', text: '', error: '' });
+        }
+
+        function beginReading() {
+            if (deck.length === 0) {
+                alert('The card deck is still loading. Please try again in a moment.');
+                return;
+            }
+            readingQuestion = document.getElementById('oracle-question').value.trim();
+            if (shuffleMode === 'manual') {
+                showScreen('draw');
+                renderRibbonSpread();
+            } else {
+                dealSpread();
+            }
+        }
+
+        function paintCardFace(index) {
+            const draw = drawnCards[index];
+            const image = document.getElementById(`card-front-img-${index}`);
+            image.src = `${imageBaseUrl}${draw.card.img}`;
+            image.alt = `${draw.card.name}, ${draw.isReversed ? 'reversed' : 'upright'}`;
+            image.style.transform = draw.isReversed ? 'rotate(180deg)' : 'none';
+        }
+
+        function showSlotName(index) {
+            const draw = drawnCards[index];
+            const label = document.getElementById(`slot-name-${index}`);
+            label.innerText = `${draw.card.name}\n${draw.isReversed ? '↓ Reversed' : '↑ Upright'}`;
+            label.parentElement.querySelector('.card-container').setAttribute('aria-label', label.innerText);
+        }
+
+        function revealAllCards() {
+            SPREADS[currentSpread].forEach((slot, index) => flipCardAtSlot(index));
         }
 
         // 4. Spread dealing mechanics (Automatic instant mode)
@@ -2392,28 +2384,16 @@
                 });
             }
 
-            // Populate Card Images & configure Flip States on Board
-            drawnCards.forEach((draw, index) => {
-                const cardImgEl = document.getElementById(`card-front-img-${index}`);
-                const cardInnerEl = document.getElementById(`card-inner-${index}`);
-                
-                cardImgEl.src = `${imageBaseUrl}${draw.card.img}`;
-                
-                // If card is reversed, visually invert/rotate the card front image
-                if (draw.isReversed) {
-                    cardImgEl.style.transform = 'rotate(180deg)';
-                } else {
-                    cardImgEl.style.transform = 'none';
-                }
+            // Clear any earlier draw, then place the new cards face down
+            const cards = drawnCards;
+            setupSpreadBoard();
+            drawnCards = cards;
+            drawnCards.forEach((draw, index) => paintCardFace(index));
 
-                // Reset flip transform state
-                cardInnerEl.classList.remove('flipped');
-            });
-
-            document.getElementById('board-instruction').innerText = "Click cards to reveal their prophecy";
-            document.getElementById('deal-button').classList.add('hidden');
-            document.getElementById('reset-button').classList.remove('hidden');
+            showScreen('draw');
             saveReadingSessionState();
+            // Start the AI now so it is writing while the cards are turned over.
+            if (isAiConfigured()) requestAiReading();
         }
 
         // Reset the active board for consecutive readings without requiring refresh
@@ -2431,7 +2411,9 @@
                 savePhysicalDeckState();
             }
             manualActionMode = null;
-            setupSpreadBoard({ restoreInterruptedSession: false });
+            readingQuestion = '';
+            setupSpreadBoard();
+            showScreen('ask');
             
             // Play resetting chime
             playChime("C4");
@@ -2444,6 +2426,7 @@
             const cardInnerEl = document.getElementById(`card-inner-${index}`);
             if (!cardInnerEl.classList.contains('flipped')) {
                 cardInnerEl.classList.add('flipped');
+                showSlotName(index);
                 
                 // Select chime note frequency depending on the card's arcana
                 const isMajor = drawnCards[index].card.arcana === "Major Arcana";
@@ -2466,58 +2449,162 @@
             }
 
             if(flippedCount === numCards) {
-                setTimeout(revealOracleInterpretation, 1000);
+                setBoardInstruction('Opening your report…');
+                document.getElementById('reveal-all-button').classList.add('hidden');
+                // A physical deal is only complete now; an instant draw already asked when it dealt.
+                if (shuffleMode === 'manual' && isAiConfigured()) requestAiReading();
+                clearTimeout(revealTimer);
+                revealTimer = setTimeout(revealOracleInterpretation, 1600);
             }
         }
 
-        // Presenting complete card spread meanings
-        function revealOracleInterpretation(options = {}) {
-            const { scroll = true } = options;
-            const consoleSection = document.getElementById('reading-console');
-            const container = document.getElementById('interpretation-cards-container');
-            document.getElementById('board-instruction').innerText = 'All cards revealed. Your reading is below.';
-            container.innerHTML = ''; // Reset
+        // ================= REPORT =================
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+        }
 
-            drawnCards.forEach((draw, index) => {
-                const spreadSlot = SPREADS[currentSpread][index];
-                const card = enrichCardMeanings(draw.card);
-                const meaningTitle = draw.isReversed ? "Reversed (Shadow Context)" : "Upright (Light Context)";
-                
-                const meanings = card.meanings || {};
-                const rawList = draw.isReversed ? meanings.shadow : meanings.light;
-                const interpretationList = normalizeMeaningList(rawList);
-                const keywordsList = card.keywords || [];
+        function revealOracleInterpretation() {
+            if (drawnCards.filter(Boolean).length !== SPREADS[currentSpread].length) return;
+            document.getElementById('report-cards').innerHTML = ''; // A new report starts with details closed
+            showScreen('report');
+            renderReport();
+        }
 
-                const cardBlock = document.createElement('div');
-                cardBlock.className = "pt-6 first:pt-0 space-y-3";
-                cardBlock.innerHTML = `
-                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
-                        <div>
-                            <span class="text-xs font-mono uppercase tracking-widest text-cosmic-300">Slot ${index+1}: ${spreadSlot.label}</span>
-                            <h4 class="font-serif text-xl text-cosmic-100 flex items-center gap-2">
-                                ${card.name} <span class="text-xs ${draw.isReversed ? 'text-rose-400' : 'text-emerald-400'} font-mono">· ${meaningTitle}</span>
-                            </h4>
-                        </div>
-                        <button class="text-xs bg-cosmic-800 hover:bg-cosmic-700 text-cosmic-100 border border-cosmic-700/60 px-3 py-1.5 rounded-lg transition" onclick="openDetailsDirectly('${card.name.replace(/'/g, "\\'")}')">
-                            Study Card Symbology
-                        </button>
-                    </div>
-
-                    <p class="text-xs text-cosmic-300 font-medium">Keywords: ${keywordsList.join(', ')}</p>
-
-                    <div class="bg-cosmic-950/40 border ${draw.isReversed ? 'border-rose-500/10' : 'border-emerald-500/10'} rounded-xl p-4">
-                        <p class="text-xs text-cosmic-300 font-mono uppercase tracking-widest mb-2">${meaningTitle} Meaning:</p>
-                        <ul class="text-sm text-slate-200 list-disc list-inside space-y-1">
-                            ${interpretationList.map(item => `<li>${item}</li>`).join('')}
-                        </ul>
-                    </div>
-                `;
-                container.appendChild(cardBlock);
+        // Splits the AI reply into summary, one paragraph per card and advice.
+        // Returns null when the card paragraphs cannot be matched, so the reply is shown whole.
+        function parseReading(text, labels) {
+            const lines = String(text || '').replace(/\r/g, '').replace(/\*\*|__/g, '')
+                .split('\n').map(line => line.replace(/^\s*(#{1,6}|>)\s*/, '').trim());
+            let summary = '';
+            let advice = '';
+            const blocks = [];
+            let open = null; // what a following line without a label belongs to
+            lines.forEach(line => {
+                if (!line) { if (open && open.text && !open.text.endsWith(':')) open = null; return; }
+                const labelled = /^(?:[-*]\s*)?(summary|short answer|overall summary|advice|overall advice)\s*(?::|$)\s*(.*)$/i.exec(line);
+                const startsCard = labels.some(label => line.toLowerCase().startsWith(label.toLowerCase()))
+                    || /^card\s*\d+\s*[:(-]/i.test(line);
+                if (labelled) {
+                    open = { kind: /advice/i.test(labelled[1]) ? 'advice' : 'summary', text: labelled[2] };
+                    blocks.push(open);
+                } else if (startsCard) {
+                    // A heading on its own line: the reading for this card is on the lines below it.
+                    const headingOnly = line.length < 90 && !/[.!?]["')]?$/.test(line);
+                    open = { kind: 'card', text: headingOnly ? '' : line, headingOnly };
+                    blocks.push(open);
+                } else if (open) {
+                    open.text = `${open.text} ${line}`.trim();
+                } else {
+                    open = { kind: 'other', text: line };
+                    blocks.push(open);
+                }
             });
 
-            consoleSection.classList.remove('hidden');
-            // Auto smooth scroll down to visual interpretations console when the user reveals cards live.
-            if (scroll) consoleSection.scrollIntoView({ behavior: 'smooth' });
+            const textOf = kind => blocks.filter(block => block.kind === kind).map(block => block.text).join(' ').trim();
+            summary = textOf('summary');
+            advice = textOf('advice');
+            let cards = blocks.filter(block => block.kind === 'card');
+            if (cards.length !== labels.length) {
+                // No usable headings: accept plain paragraphs only if there is exactly one per card.
+                cards = blocks.filter(block => block.kind === 'card' || block.kind === 'other');
+            }
+            if (cards.length !== labels.length) return null;
+            // Never lose text: apart from a preamble, every block must appear somewhere in the report.
+            const firstRecognised = blocks.findIndex(block => block.kind !== 'other');
+            if (blocks.some((block, index) => block.kind === 'other' && !cards.includes(block)
+                && firstRecognised !== -1 && index > firstRecognised)) return null;
+
+            // Drop the "Position, Card name:" heading, which the report already shows.
+            const stripped = cards.map(block => block.headingOnly ? block.text : block.text.replace(/^[^:.!?]{0,90}:\s*/, heading =>
+                (/^card\s*\d/i.test(heading) || labels.some(label => new RegExp(`^(position\\s*)?${label.split(' ')[0]}\\b`, 'i').test(heading))) ? '' : heading).trim());
+            // A very short card paragraph means the reply was not split correctly.
+            return stripped.every(text => text.length >= 30) ? { summary, cards: stripped, advice } : null;
+        }
+
+        function getParsedReading() {
+            if (aiReading.status !== 'ok') return null;
+            return parseReading(aiReading.text, SPREADS[currentSpread].map(slot => slot.label));
+        }
+
+        function renderReportVerdict() {
+            const verdict = document.getElementById('report-verdict');
+            if (!verdict || currentScreen !== 'report') return;
+
+            const heading = title => `<h3 class="font-serif text-xs tracking-[0.2em] uppercase text-aurora-gold">${title}</h3>`;
+            const button = (label, action) => `<button class="mt-3 mr-2 bg-cosmic-800 hover:bg-cosmic-700 border border-cosmic-700 text-cosmic-100 text-sm font-semibold px-4 py-2 rounded-lg transition" onclick="${action}">${label}</button>`;
+            const line = (text, classes = 'text-slate-200') => `<p class="mt-2 ${classes}">${escapeHtml(text)}</p>`;
+            let html;
+
+            if (aiReading.status === 'wait') {
+                html = heading('Overall advice') + line('The AI is still writing. Your cards are ready to read below.', 'text-cosmic-300 italic animate-pulse');
+            } else if (aiReading.status === 'fail') {
+                html = heading('Overall advice') + line(`The AI reading could not be generated: ${aiReading.error}`)
+                    + line('The standard card meanings are shown below.', 'text-sm text-cosmic-300')
+                    + button('↻ Try again', 'requestAiReading()') + button('⚙ AI Setup', 'toggleSettings()');
+            } else if (aiReading.status === 'ok') {
+                const parsed = getParsedReading();
+                if (!parsed) {
+                    // parseCosmicMarkdown escapes any HTML in the reply.
+                    html = heading('AI reading') + `<div class="mt-2 text-sm leading-relaxed text-slate-200">${parseCosmicMarkdown(aiReading.text)}</div>`;
+                } else if (parsed.summary || parsed.advice) {
+                    html = heading('Overall advice')
+                        + (parsed.summary ? line(parsed.summary, 'text-lg md:text-xl text-cosmic-100') : '')
+                        + (parsed.advice ? line(parsed.advice, parsed.summary ? 'text-slate-200' : 'text-lg text-cosmic-100') : '');
+                } else {
+                    html = heading('AI reading') + line('See what each card says about your question below.');
+                }
+            } else if (isAiConfigured()) {
+                html = heading('Overall advice') + line('No AI reading for these cards yet.') + button('✨ Ask the AI', 'requestAiReading()');
+            } else {
+                html = heading('Standard reading') + line('Set up an AI provider to get advice on your question. The standard card meanings are shown below.') + button('⚙ AI Setup', 'toggleSettings()');
+            }
+            verdict.innerHTML = html;
+        }
+
+        function renderReport() {
+            if (currentScreen !== 'report') return;
+            renderReportVerdict();
+
+            const container = document.getElementById('report-cards');
+            const wasOpen = [...container.querySelectorAll('details')].map(details => details.open);
+            const parsed = getParsedReading();
+            container.className = drawnCards.length > 1 ? 'grid grid-cols-1 md:grid-cols-3 gap-4 items-start' : 'grid grid-cols-1 gap-4 max-w-xl mx-auto';
+            container.classList.add('[overflow-wrap:anywhere]');
+            container.innerHTML = '';
+
+            drawnCards.forEach((draw, index) => {
+                const slot = SPREADS[currentSpread][index];
+                const card = enrichCardMeanings(draw.card);
+                const orientation = draw.isReversed ? '↓ Reversed' : '↑ Upright';
+                const meanings = card.meanings || {};
+                const standard = normalizeMeaningList(draw.isReversed ? meanings.shadow : meanings.light).join(' ');
+
+                const article = document.createElement('article');
+                article.className = 'glass-panel rounded-2xl p-4 min-w-0';
+                article.innerHTML = `
+                    <div class="flex gap-3 items-start">
+                        <div class="w-20 flex-none aspect-[11/18] rounded-md overflow-hidden border border-aurora-gold/60">
+                            <img class="w-full h-full object-cover ${draw.isReversed ? 'rotate-180' : ''}" src="${escapeHtml(imageBaseUrl + card.img)}" alt="${escapeHtml(card.name)}, ${draw.isReversed ? 'reversed' : 'upright'}">
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-mono uppercase tracking-widest text-cosmic-300">${escapeHtml(slot.label)}</p>
+                            <h4 class="font-serif text-lg text-cosmic-100 leading-snug">${escapeHtml(card.name)}</h4>
+                            <p class="text-xs text-cosmic-300 mt-1">${orientation}</p>
+                        </div>
+                    </div>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-200">${escapeHtml(parsed ? parsed.cards[index] : standard)}</p>
+                    ${aiReading.status === 'wait' ? '<p class="mt-1 text-xs text-cosmic-300 italic">Standard meaning, until the AI replies.</p>' : ''}
+                    <details class="mt-3 text-sm text-cosmic-300" ${wasOpen[index] ? 'open' : ''}>
+                        <summary class="cursor-pointer">Card details</summary>
+                        <p class="mt-2"><strong>Position:</strong> ${escapeHtml(slot.desc)}</p>
+                        <p class="mt-2"><strong>Keywords:</strong> ${escapeHtml((card.keywords || []).join(', '))}</p>
+                        ${parsed ? `<p class="mt-2"><strong>Standard meaning:</strong> ${escapeHtml(standard)}</p>` : ''}
+                        <button class="mt-3 text-xs bg-cosmic-800 hover:bg-cosmic-700 text-cosmic-100 border border-cosmic-700/60 px-3 py-1.5 rounded-lg transition">Study card symbology</button>
+                    </details>
+                `;
+                article.querySelector('button').addEventListener('click', () => openDetailsDirectly(draw.card.name));
+                container.appendChild(article);
+            });
         }
 
         // ================= AI INTERPRETATION LOGIC =================
@@ -2651,32 +2738,59 @@
         }
 
         function buildReadingPrompts(question, cardsInfo, spreadPatterns, positionExample = 'Past Context, Seven of Cups:') {
-            const systemPrompt = "You are an intuitive, direct and empathetic tarot reader. Your whole reading must answer the seeker's question. Interpret every card as it applies to that question and its details, not in general. Stay faithful to the meaning given for each card in its orientation (upright or reversed); do not substitute a different meaning. Use the card's picture and advice only as inspiration: turn them into concrete advice about the seeker's own situation, never repeat them word for word. Do not repeat the question or the card details back. Keep it brief: one short paragraph per card, then the advice line.";
+            const systemPrompt = "You are an intuitive, direct and empathetic tarot reader. Your whole reading must answer the seeker's question. Interpret every card as it applies to that question and its details, not in general. Stay faithful to the meaning given for each card in its orientation (upright or reversed); do not substitute a different meaning. Use the card's picture and advice only as inspiration: turn them into concrete advice about the seeker's own situation, never repeat them word for word. Do not repeat the question or the card details back. Keep it brief: a summary line, one short paragraph per card, then the advice line.";
             const userPrompt = `The seeker asks: "${question}"
 
 Cards drawn, in spread order:
 ${cardsInfo}
 ${spreadPatterns ? `\nPatterns across the spread:\n${spreadPatterns}\n` : ''}
 Now give the reading for this exact question: "${question}"
-Write one short paragraph per card, in spread order. Start each paragraph with the position and card name, for example "${positionExample}". In each paragraph, say in two or three sentences what that card means for "${question}".
+Begin with a line starting "Summary:" giving one sentence that answers "${question}", or states the main theme if it is not a yes or no question.
+Then leave a blank line and write one short paragraph per card, in spread order, with a blank line between paragraphs. Start each paragraph with the position and card name, for example "${positionExample}". In each paragraph, say in two or three sentences what that card means for "${question}".
 Finish with a line starting "Advice:" giving one sentence of practical advice about "${question}".`;
             return { systemPrompt, userPrompt };
         }
 
-        async function fetchAICosmicReading() {
-            const userQuestion = document.getElementById('oracle-question').value.trim();
-            const loader = document.getElementById('ai-loader');
-            const outputBox = document.getElementById('ai-output-box');
-            const outputTarget = document.getElementById('ai-content-target');
-            const errorBanner = document.getElementById('ai-error');
-            const generateBtn = document.getElementById('ai-generate-btn');
+        // True when the chosen provider has what it needs, so a reading can start on its own.
+        function isAiConfigured() {
+            if (aiProvider === 'openrouter') return serverStorageAvailable && openrouterKeySetOnServer;
+            if (aiProvider === 'ollama') return Boolean(localStorage.getItem('ollama_model'));
+            return serverStorageAvailable ? geminiKeySetOnServer : Boolean(localStorage.getItem('gemini_api_key'));
+        }
 
-            // Show Loading state
-            loader.classList.remove('hidden');
-            outputBox.classList.add('hidden');
-            errorBanner.classList.add('hidden');
-            generateBtn.disabled = true;
-            generateBtn.classList.add('opacity-50', 'pointer-events-none');
+        async function requestAiReading() {
+            const requestId = ++aiRequestId;
+            Object.assign(aiReading, { status: 'wait', text: '', error: '' });
+            renderReport();
+
+            // Local models can be slow to load; hosted ones should not keep the seeker waiting.
+            const timeLimitSeconds = aiProvider === 'ollama' ? 300 : 90;
+            let timeoutId;
+            const timeLimit = new Promise((resolve, reject) => {
+                timeoutId = setTimeout(() => reject(Object.assign(new Error(`No reply after ${timeLimitSeconds} seconds.`), { fromServer: true })), timeLimitSeconds * 1000);
+            });
+
+            try {
+                const text = await Promise.race([fetchAiText(), timeLimit]);
+                if (requestId !== aiRequestId) return; // a newer reading has started
+                if (!text) throw new Error('No output data returned from the active AI provider');
+                Object.assign(aiReading, { status: 'ok', text });
+                saveReadingSessionState({ aiReadingText: text, aiReadingProvider: aiProvider });
+            } catch (err) {
+                if (requestId !== aiRequestId) return;
+                console.error('AI Generation Error:', err);
+                let message = 'Check your connection and AI Setup.';
+                if (err.fromServer) message = err.message;
+                else if (aiProvider === 'ollama') message = "Could not connect to your Ollama server. Check that your host is active and OLLAMA_ORIGINS='*' is set.";
+                Object.assign(aiReading, { status: 'fail', error: message });
+            } finally {
+                clearTimeout(timeoutId);
+            }
+            renderReport();
+        }
+
+        async function fetchAiText() {
+            const userQuestion = readingQuestion;
 
             // Format Cards drawn info for the prompt with safe array fallbacks
             const cardsInfo = drawnCards.map(describeDrawForPrompt).join('\n');
@@ -2689,99 +2803,74 @@ Finish with a line starting "Advice:" giving one sentence of practical advice ab
             const positionExample = firstDraw ? `${SPREADS[currentSpread][0].label}, ${firstDraw.card.name}${firstDraw.isReversed ? ' (Reversed)' : ''}:` : undefined;
             const { systemPrompt, userPrompt } = buildReadingPrompts(finalQuestion, cardsInfo, spreadPatterns, positionExample);
 
-            try {
-                let text = "";
+            let text = "";
 
-                if (serverStorageAvailable) {
-                    // The server holds the API keys and talks to the AI provider, so nothing secret reaches the browser.
-                    const response = await fetch('/api/ai/generate', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                        body: JSON.stringify({ system: systemPrompt, prompt: userPrompt })
-                    });
-                    const result = await response.json().catch(() => ({}));
-                    if (!response.ok) {
-                        const relayError = new Error(result.error || `AI request failed: ${response.status}`);
-                        relayError.fromServer = true;
-                        throw relayError;
-                    }
-                    text = result.text;
-                } else if (aiProvider === 'openrouter') {
-                    const relayError = new Error('OpenRouter needs the Tarot server. Run the app with node server.js or the deploy script, or choose another provider in AI Setup.');
+            if (serverStorageAvailable) {
+                // The server holds the API keys and talks to the AI provider, so nothing secret reaches the browser.
+                const response = await fetch('/api/ai/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ system: systemPrompt, prompt: userPrompt })
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    const relayError = new Error(result.error || `AI request failed: ${response.status}`);
                     relayError.fromServer = true;
                     throw relayError;
-                } else if (aiProvider === 'gemini') {
-                    // Prepare API Credentials & Body (Detects saved local storage first, then falls back to empty for preview auto-routing)
-                    const apiKey = localStorage.getItem('gemini_api_key') || ""; 
-                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                }
+                text = result.text;
+            } else if (aiProvider === 'openrouter') {
+                const relayError = new Error('OpenRouter needs the Tarot server. Run the app with node server.js or the deploy script, or choose another provider in AI Setup.');
+                relayError.fromServer = true;
+                throw relayError;
+            } else if (aiProvider === 'gemini') {
+                // Prepare API Credentials & Body (Detects saved local storage first, then falls back to empty for preview auto-routing)
+                const apiKey = localStorage.getItem('gemini_api_key') || "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
-                    const payload = {
-                        contents: [{ parts: [{ text: userPrompt }] }],
-                        systemInstruction: {
-                            parts: [{ text: systemPrompt }]
-                        }
-                    };
-
-                    const response = await fetchWithRetry(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    
-                    const result = await response.json();
-                    text = result.candidates?.[0]?.content?.parts?.[0]?.text;
-                } else {
-                    // Ollama Generation Engine
-                    if (!ollamaAddress) {
-                        throw new Error("Ollama server address is not configured");
+                const payload = {
+                    contents: [{ parts: [{ text: userPrompt }] }],
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
                     }
-                    if (!ollamaModel) {
-                        throw new Error("No Ollama model selected. Please select a model inside settings.");
-                    }
+                };
 
-                    const ollamaEndpoint = `${ollamaAddress}/api/generate`;
-                    const payload = {
-                        model: ollamaModel,
-                        prompt: userPrompt,
-                        system: systemPrompt,
-                        stream: false
-                    };
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
 
-                    const response = await fetchWithRetry(ollamaEndpoint, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    const result = await response.json();
-                    text = result.response;
+                const result = await response.json();
+                text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+            } else {
+                // Ollama Generation Engine
+                if (!ollamaAddress) {
+                    throw new Error("Ollama server address is not configured");
+                }
+                if (!ollamaModel) {
+                    throw new Error("No Ollama model selected. Please select a model inside settings.");
                 }
 
-                if (text) {
-                    // Success render
-                    outputTarget.innerHTML = parseCosmicMarkdown(text);
-                    outputBox.classList.remove('hidden');
-                    saveAiReadingSessionState(text);
-                    outputBox.scrollIntoView({ behavior: 'smooth' });
-                } else {
-                    throw new Error("No output data returned from the active AI provider");
-                }
-            } catch (err) {
-                console.error("AI Generation Error:", err);
-                const errorText = document.querySelector('#ai-error p');
-                if (err.fromServer) {
-                    errorText.innerText = `The reading could not be generated: ${err.message}`;
-                } else if (aiProvider === 'ollama') {
-                    errorText.innerText = "Could not connect to your Ollama server. Check that your host is active and OLLAMA_ORIGINS='*' is set.";
-                } else {
-                    errorText.innerText = "The cosmic currents were interrupted. Please ensure your setup is online.";
-                }
-                errorBanner.classList.remove('hidden');
-            } finally {
-                loader.classList.add('hidden');
-                generateBtn.disabled = false;
-                generateBtn.classList.remove('opacity-50', 'pointer-events-none');
+                const ollamaEndpoint = `${ollamaAddress}/api/generate`;
+                const payload = {
+                    model: ollamaModel,
+                    prompt: userPrompt,
+                    system: systemPrompt,
+                    stream: false
+                };
+
+                const response = await fetchWithRetry(ollamaEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                text = result.response;
             }
+
+            return text;
         }
 
 
