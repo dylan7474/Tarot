@@ -182,14 +182,16 @@ const TURN_CHANCE = .35;                     // how often one packet is turned r
 let deckState = null;
 const newDeckState = () => ({ cards: App.deck.map(card => ({ card, isReversed: false })), readings: 0, riffles: 0, turns: 0, cuts: 0, newAt: new Date().toISOString(),
     ref: App.deck.map(c => c.name), sinceRef: { riffles: 0, cuts: 0 } });
-// The mix gauge compares the deck with its order when it was last gathered up (or new): ref.
+// ref is the deck's order when the cards were last gathered up, for counting the shuffles since then.
 function setRef() { deckState.ref = deckState.cards.map(d => d.card.name); deckState.sinceRef = { riffles: 0, cuts: 0 }; }
-// Rising sequences (Bayer and Diaconis): runs of cards still in their old relative order. An unshuffled
-// deck has 1; each riffle can at most double it; a shuffled-at-random deck of 78 has about 40 (29 to 47).
+// The mix gauge compares the whole deck with a new pack in box order, so it shows all the shuffling
+// the deck has had, over every reading. It counts rising sequences (Bayer and Diaconis): runs of cards
+// still in their box order. A new pack has 1; each riffle can at most double it; a deck shuffled at
+// random has about 40 (29 to 47).
 const RANDOM_RS = 39.5;
 function mixOf() {
-    const at = new Map(deckState.cards.map((d, i) => [d.card.name, i])); let rs = 1;
-    for (let i = 0; i < deckState.ref.length - 1; i++) if (at.get(deckState.ref[i + 1]) < at.get(deckState.ref[i])) rs++;
+    const at = new Map(deckState.cards.map((d, i) => [d.card.name, i])), box = App.deck; let rs = 1;
+    for (let i = 0; i < box.length - 1; i++) if (at.get(box[i + 1].name) < at.get(box[i].name)) rs++;
     const word = rs <= 1 ? 'not mixed' : rs < 8 ? 'barely mixed' : rs < 20 ? 'partly mixed' : rs < 30 ? 'mostly mixed' : 'well mixed';
     return { rs, word, fill: Math.min(1, (rs - 1) / (RANDOM_RS - 1)) };
 }
@@ -410,6 +412,7 @@ function toAsk(snap) {
 
 async function begin() {
     if (phase !== 'ask' || busy || !App.deck.length) return; busy = true; const my = ++run;
+    await freshDeck(); if (my !== run) return;
     question = $('oracle-question').value.trim(); $('oracle-question').blur();
     // The deck is spread just as it lies: shuffling and cutting are the seeker's choice, before Begin.
     show('t-ask', false); caption(''); $('t-asked').textContent = question ? `“${question}”` : '';
@@ -632,10 +635,17 @@ let handled = { riffles: 0, cuts: 0 };
 const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`;
 function handledCaption() {
     const parts = [handled.riffles && `Shuffled ${times(handled.riffles)}`, handled.cuts && `cut ${times(handled.cuts)}`].filter(Boolean).join(', ');
-    caption(parts ? `${parts}: ${mixOf().word}. Shuffle again, or Begin.` : 'Hold your question in mind, then touch the deck.');
+    caption(parts ? `${parts}. The deck is ${mixOf().word}. Shuffle again, or Begin.` : 'Hold your question in mind, then touch the deck.');
 }
+// Before the deck is used, take up any newer deck another device has saved since this page loaded.
+async function freshDeck() { if (await App.refreshDeck()) { loadDeckState(); dressMeshes(); handled = { riffles: 0, cuts: 0 }; return true; } return false; }
+document.addEventListener('visibilitychange', async () => {
+    if (document.hidden || phase !== 'ask' || busy || !deckState) return;
+    busy = true; const changed = await freshDeck(); busy = false; if (changed && phase === 'ask') handledCaption();
+});
 async function handle(action) {
     if (phase !== 'ask' || busy || !deckState) return; busy = true; const my = ++run; caption(action === 'cut' ? 'Cutting…' : 'Shuffling…');
+    await freshDeck(); if (my !== run) return;
     if (action === 'cut') await cutOnce(my); else await riffleOnce(my); if (my !== run) return;
     handled[action === 'cut' ? 'cuts' : 'riffles']++; saveDeckState(); busy = false; handledCaption();
 }
@@ -678,7 +688,7 @@ function mixPanel() {
     const m = mixOf(), s = deckState.sinceRef, rev = deckState.cards.filter(d => d.isReversed).length;
     return `<div class="t-mix"><p class="t-mixword">Mix: <strong>${m.word}</strong></p>
      <div class="t-mixbar" role="meter" aria-label="How well the deck is mixed" aria-valuemin="1" aria-valuemax="40" aria-valuenow="${m.rs}" aria-valuetext="${m.word}, ${m.rs} rising sequences"><i style="width:${(m.fill * 100).toFixed(0)}%"></i></div>
-     <p class="t-mixfig">${m.rs} rising sequences (runs of cards still in their old order) of about 40 in a deck shuffled at random · ${s.riffles} ${s.riffles === 1 ? 'riffle' : 'riffles'} and ${s.cuts} ${s.cuts === 1 ? 'cut' : 'cuts'} since the cards were last gathered (about 8 riffles mix 78 cards fully) · ${rev} of ${deckState.cards.length} reversed</p></div>`;
+     <p class="t-mixfig">${m.rs} rising sequences (runs of cards still in the order of a new pack) of about 40 in a deck shuffled at random; about 8 riffles mix a new pack of 78 fully · ${s.riffles} ${s.riffles === 1 ? 'riffle' : 'riffles'} and ${s.cuts} ${s.cuts === 1 ? 'cut' : 'cuts'} since the cards were last gathered · ${rev} of ${deckState.cards.length} reversed</p></div>`;
 }
 function closeDeckView() { $('t-deck').hidden = true; }
 const fsb = $('t-fs'); if (!document.fullscreenEnabled) fsb.hidden = true;

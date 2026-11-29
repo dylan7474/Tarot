@@ -6,7 +6,7 @@ const path = require('node:path');
 const PORT = Number(process.env.PORT || 8000);
 
 // Bump APP_VERSION with every release (and APP_VERSION in index.html to match).
-const APP_VERSION = '1.8.2';
+const APP_VERSION = '1.8.4';
 // deploy.sh writes build-info.json (git commit + build time) into the image.
 const BUILD_INFO = (() => {
   try {
@@ -264,6 +264,14 @@ async function ensureTarotAssets() {
 }
 
 // API keys stay on the server: browsers only learn whether one is saved.
+// Every page sends its whole copy of the settings, deck included. A page left open on another device
+// still holds an older deck, so keep whichever deck was saved last: a stale page never puts it back.
+function newerDeck(incoming, current) {
+  const savedAt = deck => (deck && typeof deck === 'object' && Date.parse(deck.updatedAt)) || 0;
+  if (!incoming || typeof incoming !== 'object') return current ?? null;
+  return savedAt(incoming) >= savedAt(current) ? incoming : current;
+}
+
 function publicState(state) {
   const { geminiApiKey, openrouterApiKey, ...rest } = state;
   return { ...rest, geminiKeySet: Boolean(geminiApiKey), openrouterKeySet: Boolean(openrouterApiKey) };
@@ -545,7 +553,7 @@ const server = http.createServer(async (request, response) => {
         // Keys are only changed through their own routes, never by a settings sync.
         const saved = await withStateLock(async () => {
           const current = await readState();
-          return writeState({ ...incoming, geminiApiKey: current.geminiApiKey, openrouterApiKey: current.openrouterApiKey });
+          return writeState({ ...incoming, physicalDeck: newerDeck(incoming.physicalDeck, current.physicalDeck), geminiApiKey: current.geminiApiKey, openrouterApiKey: current.openrouterApiKey });
         });
         sendJson(response, 200, publicState(saved));
         return;
