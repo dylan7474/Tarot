@@ -96,7 +96,7 @@ Without AI configuration, the app still reads each card's meaning and has the ca
 
 ## Basic Controls
 
-1. **Ask**: write a question on the slip (optional), choose **One card** or **Three cards**, then shuffle as you like: each tap of **Shuffle** is one riffle and **Cut** cuts the deck, as often as you want, or not at all. Touch the deck or press **Begin** to spread it just as it lies.
+1. **Ask**: write a question on the slip (optional; the slip starts empty when the page opens and after each finished reading), choose **One card** or **Three cards**, then shuffle as you like: each tap of **Shuffle** is one riffle and **Cut** cuts the deck, as often as you want, or not at all. Touch the deck or press **Begin** to spread it just as it lies.
 2. **Draw**: the deck is spread in a fan. The card under your mouse or finger rises. **Click** to take it, or on a touch screen slide along and **lift your finger**; slide off the fan before letting go to take nothing. With a keyboard, use the arrow keys and **Enter**. **Pick for me** takes the cards for you.
 3. **Card by card**: each card is held up with its position, name, keywords and meaning, and read aloud when the voice is on. It moves on by itself when the voice finishes (or after six seconds with the voice off). **Next card** or tapping the table moves on sooner; with the voice on, tapping the card or **Hear again** repeats it.
 4. **Report**: a sheet of paper with two pages. **The reading** is the AI's summary, a paragraph per card and its advice, with **Read it to me**. **The cards** has each card's full meaning, picture and advice. **See the table** shows the cards again; **New reading** gathers them up.

@@ -569,6 +569,8 @@ $('t-open').onclick = () => openReport();
 addEventListener('tarot:ai', () => { if (!$('t-report').hidden && tab === 'reading') renderPage(); });
 
 async function gather() {
+    // A finished reading is put away with its question; an abandoned draw keeps it for another try.
+    if (phase !== 'draw') { $('oracle-question').value = ''; saveUserSettings(); }
     // Cards taken from an unfinished draw are put back on top of the deck, as by hand.
     if (phase === 'draw' && picked.length) { deckState.cards = [...picked.slice().reverse().map(p => p.draw), ...fan.slice().reverse().map(p => p.draw)]; setRef(); saveDeckState(); }
     const my = ++run; busy = true; phase = 'gather'; clearNames(); hush(); presented = null; skipNow?.(); veilTarget = 0;
