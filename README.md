@@ -96,10 +96,12 @@ Without AI configuration, the app still reads each card's meaning and has the ca
 
 ## Basic Controls
 
-1. **Ask**: write a question on the slip (optional), choose **One card** or **Three cards**, then touch the deck or press **Shuffle & begin**. The deck is shuffled, with about three cards in ten reversed.
+1. **Ask**: write a question on the slip (optional), choose **One card** or **Three cards**, then touch the deck or press **Shuffle & begin**. **Shuffle more** adds a riffle first, if you like.
 2. **Draw**: the deck is spread in a fan. The card under your mouse or finger rises. **Click** to take it, or on a touch screen slide along and **lift your finger**; slide off the fan before letting go to take nothing. With a keyboard, use the arrow keys and **Enter**. **Pick for me** takes the cards for you.
 3. **Card by card**: each card is held up with its position, name, keywords and meaning, and read aloud when the voice is on. It moves on by itself when the voice finishes (or after six seconds with the voice off). **Next card** or tapping the table moves on sooner; with the voice on, tapping the card or **Hear again** repeats it.
 4. **Report**: a sheet of paper with two pages. **The reading** is the AI's summary, a paragraph per card and its advice, with **Read it to me**. **The cards** has each card's full meaning, picture and advice. **See the table** shows the cards again; **New reading** gathers them up.
+
+**The deck** is one real deck of 78 cards, kept between readings and shared through the server like the settings. Every reading starts with three riffles and a cut of the deck as the last reading left it, so the randomness builds up over readings; the cards just read are gathered back onto the top. The riffles follow the Gilbert–Shannon–Reeds model of a hand riffle, using the browser's cryptographic random numbers. Before a riffle one packet is sometimes turned round, which is how cards become reversed, so over time about half the deck lies reversed, as with a real deck. A brand-new deck keeps some of its box order for the first reading or two, like a real one. **☰ → Inspect the deck** lists the deck from the top card down with each card's way up and how often it has been shuffled, and can start a new deck.
 
 If an AI provider is set up, it is asked as soon as the last card is taken, so each reading uses one AI request, and the reading is usually ready by the time the cards have been read. If it is not ready, the sheet says the reader is writing and fills in when the reply comes. If it is not set up, or fails, the sheet shows the card meanings with **Try again** or **AI setup**. A finished reading comes back after a reload, without asking the AI again; an unfinished one is not kept.
 

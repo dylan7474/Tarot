@@ -189,7 +189,25 @@
         /* the report: a sheet of paper laid over the table */
         #t-report { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box;
             padding: calc(env(safe-area-inset-top, 0px) + 14px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 14px) max(12px, env(safe-area-inset-left, 0px)); }
-        #t-report[hidden] { display: none; }
+        #t-report[hidden], #t-deck[hidden] { display: none; }
+        #t-deck { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: rgba(0,0,0,.55);
+            padding: calc(env(safe-area-inset-top, 0px) + 14px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 14px) max(12px, env(safe-area-inset-left, 0px)); }
+        #t-deckview { position: relative; width: min(900px, 100%); max-height: 100%; overflow: auto; box-sizing: border-box; padding: 24px clamp(16px, 4vw, 40px) 22px; color: var(--t-ink);
+            background: radial-gradient(ellipse at 50% 45%, #efe3c4 25%, #e2d0a6 70%, #cdb385 100%); border-radius: 3px; box-shadow: 0 30px 70px rgba(0,0,0,.8); font: 500 18px/1.35 var(--t-body); outline: none; }
+        #t-deckview h1 { font: 700 14px var(--t-display); letter-spacing: .3em; text-transform: uppercase; text-align: center; margin: 0 0 6px; }
+        #t-deckview .note { font: italic 500 16px var(--t-body); text-align: center; color: #6b4a22; margin: 0 0 4px; }
+        #t-deckview .stats { text-align: center; font: 600 14px var(--t-body); color: var(--t-ink-soft); margin: 0 0 14px; font-variant-numeric: tabular-nums; }
+        .t-decklist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; }
+        .t-decklist li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 3px 0; border-bottom: 1px solid rgba(107,74,34,.18); }
+        .t-decklist li.out { opacity: .55; }
+        .t-decklist .n { flex: 0 0 26px; text-align: right; font: 700 13px var(--t-display); color: var(--t-ink-soft); font-variant-numeric: tabular-nums; }
+        .t-decklist img { flex: 0 0 30px; width: 30px; border-radius: 2px; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
+        .t-decklist img.rev { transform: rotate(180deg); }
+        .t-decklist .nm { min-width: 0; font-size: 16px; line-height: 1.15; }
+        .t-decklist small { display: block; font: 700 10px var(--t-display); letter-spacing: .08em; color: var(--t-red-ink); }
+        .t-decklist small.tb { color: var(--t-ink-soft); }
+        #t-deckview .actions { position: sticky; bottom: -22px; margin: 12px calc(-1 * clamp(16px, 4vw, 40px)) -22px; padding: 18px 8px 16px; background: linear-gradient(rgba(223,203,160,0), #dfcba0 16px); display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+        #t-deckview .actions .note { flex-basis: 100%; }
         #t-sheet { position: relative; width: min(740px, 100%); max-height: 100%; overflow: auto; box-sizing: border-box; padding: 26px clamp(18px, 5vw, 46px) 22px; color: var(--t-ink);
             background: radial-gradient(ellipse at 50% 45%, #efe3c4 25%, #e2d0a6 70%, #cdb385 100%); border-radius: 3px; transform: rotate(-.35deg);
             box-shadow: 0 30px 70px rgba(0,0,0,.8), 0 4px 12px rgba(0,0,0,.6); font: 500 clamp(17px, 1.6vw, 20px)/1.4 var(--t-body); animation: t-lay .6s cubic-bezier(.2,.8,.3,1); outline: none; }
@@ -256,6 +274,7 @@
         <div id="t-menu" hidden>
             <p class="t-menu-title">Cosmic Tarot</p>
             <button type="button" id="t-library">📖 Card library</button>
+            <button type="button" id="t-deckbtn">🔍 Inspect the deck</button>
             <button type="button" id="t-setupbtn">⚙ AI setup <span id="header-badge">Checking…</span></button>
             <p id="app-version" title="App version">v</p>
             <p id="status-banner" class="hidden"><span id="status-dot"></span> <span id="status-text">Detecting local assets...</span></p>
@@ -272,6 +291,7 @@
             <div class="row" role="radiogroup" aria-label="Spread">
                 <button class="tag" type="button" role="radio" data-n="1" style="--r:-1deg" aria-checked="false">One card</button>
                 <button class="tag" type="button" role="radio" data-n="3" style="--r:1deg" aria-checked="true">✓ Three cards</button>
+                <button class="tag" id="t-shuffle" type="button" style="--r:.8deg">↻ Shuffle more</button>
                 <button class="tag main" id="t-begin" type="button" style="--r:-.5deg">Shuffle &amp; begin ✦</button>
             </div>
         </div>
@@ -286,6 +306,7 @@
         </div>
         <div id="t-names"></div>
         <section id="t-meaning" class="t-hide" aria-live="polite"></section>
+        <div id="t-deck" hidden><article id="t-deckview" role="dialog" aria-modal="true" aria-labelledby="t-dh" tabindex="-1"></article></div>
         <div id="t-report" hidden><article id="t-sheet" role="dialog" aria-modal="true" aria-labelledby="t-rh" tabindex="-1"></article></div>
         <div id="t-load">Lighting the candles…</div>
         <p class="sr-only" id="t-fanhelp">In the fan, use the left and right arrow keys to choose a card and Enter to take it.</p>
@@ -496,7 +517,7 @@
         const READING_SESSION_STORAGE_KEY = 'cosmic_tarot_reading_session_v1';
         const USER_SETTINGS_STORAGE_KEY = 'cosmic_tarot_user_settings_v1';
         const SERVER_STATE_ENDPOINT = '/api/state';
-        const APP_VERSION = '1.7.0'; // Keep in step with APP_VERSION in server.js
+        const APP_VERSION = '1.8.0'; // Keep in step with APP_VERSION in server.js
 
         // Show the page version plus the server's build (commit and time), and flag a mismatch.
         async function showAppVersion() {
@@ -1739,6 +1760,9 @@ Finish with a line starting "Advice:" giving one sentence of practical advice ab
             retryAi() { requestAiReading(); },
             clearReading() { aiRequestId++; drawnCards = []; Object.assign(aiReading, { status: 'idle', text: '', error: '' }); saveReadingSessionState(); },
             storedReading: getStoredFinishedReading,
+            // The one deck, kept between readings and shared through the server like the settings.
+            loadDeck() { try { return JSON.parse(localStorage.getItem(PHYSICAL_DECK_STORAGE_KEY) || 'null'); } catch (error) { return null; } },
+            saveDeck(state) { localStorage.setItem(PHYSICAL_DECK_STORAGE_KEY, JSON.stringify(state)); persistStateToServer(); },
             isAiConfigured, parsed: getParsedReading, markdown: parseCosmicMarkdown,
             enrich: enrichCardMeanings, normalize: normalizeMeaningList, escapeHtml,
             openSettings: toggleSettings, openLibrary: () => switchMode('explorer'), openCard: openCardModal,
@@ -1748,6 +1772,6 @@ Finish with a line starting "Advice:" giving one sentence of practical advice ab
         // App initialization is handled by the primary DOMContentLoaded listener above.
 
     </script>
-    <script type="module" src="table.js?v=1.7.0"></script>
+    <script type="module" src="table.js?v=1.8.0"></script>
 </body>
 </html>

@@ -22,6 +22,9 @@ const tex = (c, srgb = true) => { const t = new THREE.CanvasTexture(c); if (srgb
 const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const sleep = ms => new Promise(r => setTimeout(r, ms * SPEED));
 const esc = s => App.escapeHtml(s == null ? '' : s);
+// Shuffles use the browser's cryptographic random numbers.
+const rand = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; };
+const binomialCut = n => { let k = 0; for (let i = 0; i < n; i++) if (rand() < .5) k++; return k; };
 function noise(size, cells) {
     const g = []; for (let i = 0; i < cells * cells; i++) g.push(rnd()); const o = new Float32Array(size * size);
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
@@ -170,6 +173,57 @@ const spot = new THREE.SpotLight(0xffe2bb, 1500, 90, .62, 1, 1.7); spot.position
 spot.shadow.mapSize.set(2048, 2048); spot.shadow.radius = 6; spot.shadow.bias = -.001; S.add(spot, spot.target);
 const rim = new THREE.DirectionalLight(0x7788ff, .35); rim.position.set(10, 8, -14); S.add(rim);
 
+/* ---------- the deck: one real deck of 78 cards that is kept between readings ----------
+   deckState.cards lists the deck from the top card down, each card with its way up. Shuffles are
+   real riffles (the Gilbert-Shannon-Reeds model of a hand riffle) and cuts, done to the saved deck,
+   so every reading's shuffle adds to the last. A packet is sometimes turned round before a riffle,
+   which is how cards come to be reversed. The deck is saved through the app, on the server. */
+const TURN_CHANCE = .35;                     // how often one packet is turned round before a riffle
+let deckState = null;
+const newDeckState = () => ({ cards: App.deck.map(card => ({ card, isReversed: false })), readings: 0, riffles: 0, turns: 0, cuts: 0, newAt: new Date().toISOString() });
+function loadDeckState() {
+    const st = App.loadDeck(), byName = new Map(App.deck.map(c => [c.name, c]));
+    const list = st && Array.isArray(st.cards) ? st.cards.map(x => x && byName.has(x.name) ? { card: byName.get(x.name), isReversed: Boolean(x.isReversed) } : null) : null;
+    const ok = list && list.length === App.deck.length && App.deck.length === cards.length && !list.includes(null) && new Set(list.map(x => x.card.name)).size === list.length;
+    deckState = ok ? { readings: 0, riffles: 0, turns: 0, cuts: 0, newAt: st.newAt || st.updatedAt || new Date().toISOString(), ...st, cards: list } : newDeckState();
+    if (!ok) saveDeckState();
+}
+function saveDeckState() { App.saveDeck({ ...deckState, cards: deckState.cards.map(d => ({ name: d.card.name, isReversed: d.isReversed })), updatedAt: new Date().toISOString() }); }
+const meshMap = () => new Map(cards.map(c => [c.draw, c]));
+// Puts the card objects on the table in the deck's order: cards[0] is the bottom card, cards[77] the top.
+function orderMeshes() { const m = meshMap(); cards.splice(0, cards.length, ...deckState.cards.slice().reverse().map(e => m.get(e))); }
+function dressMeshes() { cards.forEach((c, i) => { c.draw = deckState.cards[cards.length - 1 - i]; c.bot.material = blankM; c.p = deckPose(i); applyPose(c); }); }
+// One riffle: cut near the middle (binomially), maybe turn the top packet round, then drop the cards
+// one at a time from the bottom of either packet, each packet in proportion to the cards it has left.
+async function riffleOnce(my) {
+    const before = deckState.cards, k = binomialCut(before.length), turn = rand() < TURN_CHANCE;
+    const top = before.slice(0, k), bot = before.slice(k);
+    if (turn) top.forEach(d => d.isReversed = !d.isReversed);
+    const out = []; let a = top.length, b = bot.length;
+    while (a || b) out.push(rand() * (a + b) < a ? top[--a] : bot[--b]);
+    deckState.cards = out.reverse(); deckState.riffles++; if (turn) deckState.turns++;
+    const m = meshMap();
+    if (!reduce) {
+        [[top, -2.4], [bot, 2.4]].forEach(([pk, dx]) => pk.slice().reverse().forEach((e, i) => {
+            const c = m.get(e); tween(c, { x: DECK.x + dx + c.jit[0], y: CT + i * .02, z: DECK.z + .3 + c.jit[1], spin: c.jit[2] + (e.isReversed ? Math.PI : 0) + (dx < 0 ? -.12 : .12), flip: 0, pitch: 0, s: 1 }, turn && dx < 0 ? 460 : 280, { arc: .4, delay: i * 2 });
+        }));
+        await sleep(turn ? 560 : 380); if (my !== run) return;
+    }
+    orderMeshes();
+    cards.forEach((c, i) => { if (reduce) { c.p = deckPose(i); applyPose(c); } else tween(c, deckPose(i), 240, { delay: i * 3 }); });
+    if (!reduce) await sleep(500);
+}
+// A cut: lift off the top part of the deck and put it underneath.
+async function cutOnce(my) {
+    const n = deckState.cards.length, k = Math.max(8, Math.min(n - 8, binomialCut(n)));
+    const lifted = deckState.cards.slice(0, k), m = meshMap();
+    if (!reduce) { lifted.slice().reverse().forEach((e, i) => { const c = m.get(e); tween(c, { ...c.p, x: DECK.x - 3.6 + c.jit[0], y: CT + i * .02 }, 300, { arc: .5 }); }); await sleep(380); if (my !== run) return; }
+    deckState.cards = deckState.cards.slice(k).concat(lifted); deckState.cuts++;
+    orderMeshes();
+    cards.forEach((c, i) => { if (reduce) { c.p = deckPose(i); applyPose(c); } else tween(c, deckPose(i), 320, { arc: lifted.includes(c.draw) ? .9 : 0, delay: i * 2 }); });
+    if (!reduce) await sleep(560);
+}
+
 /* ---------- layout (depends on the screen's shape and the spread) ---------- */
 const spreadKey = () => nSlots === 1 ? 'single' : 'three';
 const positions = () => App.SPREADS[spreadKey()];
@@ -247,15 +301,16 @@ let shot = { pos: V(0, 30, 30), look: V(0, 0, 0) }; const camLook = V(0, 0, 0);
 function setShot(ph, snap = false) { shot = shotFor(ph); if (snap) { cam.position.copy(shot.pos); camLook.copy(shot.look); cam.lookAt(camLook); } }
 
 /* ---------- poses & motion ---------- */
-const deckPose = i => { const c = cards[i]; return { x: DECK.x + c.jit[0], y: CT + i * .02, z: DECK.z + c.jit[1], spin: c.jit[2], flip: 0, pitch: 0, s: 1 }; };
+const turned = c => c?.draw?.isReversed ? Math.PI : 0;   // a reversed card lies turned round, even face down
+const deckPose = i => { const c = cards[i]; return { x: DECK.x + c.jit[0], y: CT + i * .02, z: DECK.z + c.jit[1], spin: c.jit[2] + turned(c), flip: 0, pitch: 0, s: 1 }; };
 function mag(t, f, n) { const w = Math.min(.2, Math.max(.012, 2.6 / (n - 1))), M = 2; const m = u => { const d = u - f; return f + d * (1 + M * Math.exp(-((d / w) ** 2))); }; const e0 = m(-.5), e1 = m(.5); return -.5 + (m(t) - e0) / (e1 - e0); }
 function fanPose(i, n, focus) {
     let t = n > 1 ? i / (n - 1) - .5 : 0; const hasF = focus != null && n > 1; if (hasF) t = mag(t, focus / (n - 1) - .5, n);
     const a = t * L.span, lift = hasF && i === Math.round(focus), r = L.rad + (lift ? 1.4 : 0);
-    return { x: Math.sin(a) * r, z: L.cz - Math.cos(a) * r, y: CT + i * .011 + (lift ? .55 : 0), spin: -a, flip: 0, pitch: lift ? .12 : 0, s: L.fs * (lift ? 1.06 : 1) };
+    return { x: Math.sin(a) * r, z: L.cz - Math.cos(a) * r, y: CT + i * .011 + (lift ? .55 : 0), spin: -a + turned(fan[i]), flip: 0, pitch: lift ? .12 : 0, s: L.fs * (lift ? 1.06 : 1) };
 }
 const slotPose = (k, c) => ({ x: L.xs[k] + c.jit[0] * .6, y: CT + .01, z: L.sz + c.jit[1] * .6, spin: c.jit[2] * .8 + (c.draw.isReversed ? Math.PI : 0), flip: 0, pitch: 0, s: L.s });
-const pilePose = (i, c) => ({ x: L.pile.x + c.jit[0], y: CT + i * .02, z: L.pile.z + c.jit[1], spin: L.pile.spin + c.jit[2], flip: 0, pitch: 0, s: 1 });
+const pilePose = (i, c) => ({ x: L.pile.x + c.jit[0], y: CT + i * .02, z: L.pile.z + c.jit[1], spin: L.pile.spin + c.jit[2] + turned(c), flip: 0, pitch: 0, s: 1 });
 // A card held up in front of the seeker, as big as the screen allows above the meaning panel.
 function presentPose(c) {
     fitCam.aspect = W / H; fitCam.updateProjectionMatrix(); fitCam.position.copy(shot.pos); fitCam.lookAt(shot.look); fitCam.updateMatrixWorld();
@@ -341,19 +396,10 @@ async function begin() {
     if (phase !== 'ask' || busy || !App.deck.length) return; busy = true; const my = ++run;
     question = $('oracle-question').value.trim(); $('oracle-question').blur();
     show('t-ask', false); caption('Shuffling…'); $('t-asked').textContent = question ? `“${question}”` : '';
-    // A fresh shuffle every reading, with about three cards in ten reversed.
-    const order = [...App.deck]; for (let i = order.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [order[i], order[j]] = [order[j], order[i]]; }
-    cards.forEach((c, k) => { c.draw = { card: order[k % order.length], isReversed: Math.random() < .3 }; c.bot.material = blankM; });
-    if (!reduce) {
-        for (let pass = 0; pass < 2; pass++) {
-            cards.forEach((c, i) => tween(c, { ...deckPose(i), x: DECK.x + (i < 39 ? -2.4 : 2.4), z: DECK.z + .3, y: CT + (i % 39) * .02, spin: (i < 39 ? -.12 : .12) }, 260, { arc: .4, delay: i % 39 * 2 }));
-            await sleep(380); if (my !== run) return;
-            const ord = []; for (let i = 0; i < 39; i++) ord.push(i, i + 39);
-            ord.forEach((ci, pos) => tween(cards[ci], { ...deckPose(pos) }, 240, { delay: pos * 3 }));
-            await sleep(520); if (my !== run) return;
-            const re = ord.map(i => cards[i]); cards.splice(0, 78, ...re);
-        }
-    }
+    // Three riffles and a cut, done to the deck as the last reading left it.
+    for (let i = 0; i < 3; i++) { await riffleOnce(my); if (my !== run) return; }
+    await cutOnce(my); if (my !== run) return;
+    saveDeckState();
     phase = 'draw'; showSlots(true); fan = [...cards]; show('t-bar', true); howto();
     requestAnimationFrame(() => setShot('draw'));
     fan.forEach((c, i) => tween(c, fanPose(i, fan.length, null), 650, { arc: .5, delay: i * 7 }));
@@ -373,8 +419,11 @@ function take(i) {
     if (focus != null) focus = Math.min(focus, fan.length - 1);
     relayFan(); drawCaption();
     if (picked.length === nSlots) {
+        // The cards on the table will be gathered onto the top of the deck: save the deck as it will be.
+        deckState.cards = [...picked.slice().reverse().map(p => p.draw), ...fan.slice().reverse().map(p => p.draw)];
+        deckState.readings++; saveDeckState();
         // Ask the AI straight away: the cards are read to the seeker while it writes.
-        App.startReading(question, picked.map(p => p.draw));
+        App.startReading(question, picked.map(p => ({ card: p.draw.card, isReversed: p.draw.isReversed })));
         reveal();
     }
 }
@@ -504,10 +553,12 @@ $('t-open').onclick = () => openReport();
 addEventListener('tarot:ai', () => { if (!$('t-report').hidden && tab === 'reading') renderPage(); });
 
 async function gather() {
+    // Cards taken from an unfinished draw are put back on top of the deck, as by hand.
+    if (phase === 'draw' && picked.length) { deckState.cards = [...picked.slice().reverse().map(p => p.draw), ...fan.slice().reverse().map(p => p.draw)]; saveDeckState(); }
     const my = ++run; busy = true; phase = 'gather'; clearNames(); hush(); presented = null; skipNow?.(); veilTarget = 0;
     $('t-meaning').classList.add('t-hide'); $('t-asked').textContent = ''; caption('Gathering the cards…'); show('t-bar', false); $('t-report').hidden = true; $('t-gl').classList.remove('dim'); show('t-top', true);
     App.clearReading();
-    const all = [...fan, ...picked]; const rest = cards.filter(c => !all.includes(c)); cards.splice(0, 78, ...all, ...rest); focus = null;
+    orderMeshes(); focus = null; picked = []; fan = [];
     setShot('ask');
     cards.forEach((c, i) => { setCast(c, true); tween(c, deckPose(i), 700, { arc: c.p.flip > 1 ? 2 : .5, delay: i * 5 }); });
     await sleep(800 + 78 * 5); if (my !== run) return;
@@ -553,6 +604,7 @@ gl.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
     if (!App.tableShown()) return;
     if (skipNow && ['Enter', ' ', 'ArrowRight'].includes(e.key) && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); skipNow(); return; }
+    if (e.key === 'Escape' && !$('t-deck').hidden) { e.preventDefault(); closeDeckView(); return; }
     if (e.key === 'Escape' && !$('t-report').hidden) { e.preventDefault(); closeReport(); return; }
     if (e.key === 'Escape' && !$('t-menu').hidden) { e.preventDefault(); toggleMenu(false); return; }
     if (phase === 'ask' && e.key === 'Enter' && document.activeElement === $('oracle-question') && !e.shiftKey) { e.preventDefault(); begin(); return; }
@@ -562,10 +614,15 @@ addEventListener('keydown', e => {
 });
 for (const b of document.querySelectorAll('#t-ask [role=radio]')) b.onclick = () => { if (phase === 'ask') setSpread(+b.dataset.n); };
 $('t-begin').onclick = begin;
+// One more riffle, any time before a reading begins: it is kept, like all the others.
+$('t-shuffle').onclick = async () => {
+    if (phase !== 'ask' || busy || !deckState) return; busy = true; const my = ++run; caption('Shuffling…');
+    await riffleOnce(my); if (my !== run) return; saveDeckState(); busy = false; caption('Hold your question in mind, then touch the deck.');
+};
 $('t-again').onclick = () => gather();
 $('t-pick').onclick = async () => {
     if (phase !== 'draw' || busy) return; $('t-pick').disabled = true;
-    while (phase === 'draw' && picked.length < nSlots) { focus = Math.random() * (fan.length - 1); relayFan(); await sleep(420); if (phase !== 'draw') break; lastTake = 0; take(focus); }
+    while (phase === 'draw' && picked.length < nSlots) { focus = rand() * (fan.length - 1); relayFan(); await sleep(420); if (phase !== 'draw') break; lastTake = 0; take(focus); }
     $('t-pick').disabled = false;
 };
 // The menu: card library, AI setup and the version.
@@ -574,6 +631,27 @@ $('t-menubtn').onclick = e => { e.stopPropagation(); toggleMenu(); };
 document.addEventListener('click', e => { if (!$('t-menu').hidden && !$('t-menu').contains(e.target)) toggleMenu(false); });
 $('t-library').onclick = () => { toggleMenu(false); App.openLibrary(); };
 $('t-setupbtn').onclick = () => { toggleMenu(false); App.openSettings(); };
+$('t-deckbtn').onclick = () => { toggleMenu(false); openDeckView(); };
+
+/* ---------- looking through the deck ---------- */
+function openDeckView(confirmNew = false) {
+    if (!deckState) return;
+    const onTable = new Set(picked.map(c => c.draw)), list = deckState.cards, rev = list.filter(d => d.isReversed).length;
+    const since = new Date(deckState.newAt).toLocaleDateString([], { dateStyle: 'medium' });
+    const canRenew = phase === 'ask' && !busy;
+    $('t-deckview').innerHTML = `<h1 id="t-dh">The deck</h1>
+     <p class="note">From the top card down, as it lies now. ${rev} of ${list.length} cards are reversed.</p>
+     <p class="stats">${deckState.readings} readings · ${deckState.riffles} riffles · ${deckState.turns} packets turned · ${deckState.cuts} cuts · this deck since ${esc(since)}</p>
+     <ol class="t-decklist">${list.map((d, i) => `<li${onTable.has(d) ? ' class="out"' : ''}><span class="n">${i + 1}</span><img class="${d.isReversed ? 'rev' : ''}" src="${esc(App.imageBaseUrl + d.card.img)}" alt="" loading="lazy"><span class="nm">${esc(d.card.name)}${d.isReversed ? '<small>⟲ Reversed</small>' : ''}${onTable.has(d) ? '<small class="tb">On the table</small>' : ''}</span></li>`).join('')}</ol>
+     <div class="row actions">${confirmNew
+            ? `<p class="note">Put all 78 cards back in their box order, all upright, and forget this deck's shuffles?</p><button class="tag" type="button" id="t-keepdeck">Keep this deck</button><button class="tag main" type="button" id="t-renew">Yes, a new deck</button>`
+            : `<button class="tag" type="button" id="t-newdeck"${canRenew ? '' : ' disabled title="Finish or gather up the reading first"'}>Start a new deck</button><button class="tag main" type="button" id="t-closedeck">Close</button>`}</div>`;
+    $('t-deck').hidden = false;
+    if (confirmNew) { $('t-keepdeck').onclick = () => openDeckView(); $('t-renew').onclick = () => { deckState = newDeckState(); saveDeckState(); dressMeshes(); closeDeckView(); }; }
+    else { $('t-closedeck').onclick = closeDeckView; $('t-newdeck').onclick = () => openDeckView(true); }
+    if (!confirmNew) { $('t-deckview').scrollTop = 0; $('t-deckview').focus({ preventScroll: true }); }
+}
+function closeDeckView() { $('t-deck').hidden = true; }
 const fsb = $('t-fs'); if (!document.fullscreenEnabled) fsb.hidden = true;
 fsb.onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); };
 document.addEventListener('fullscreenchange', () => { fsb.textContent = document.fullscreenElement ? '✕' : '⛶'; fsb.setAttribute('aria-label', document.fullscreenElement ? 'Leave full screen' : 'Full screen'); });
@@ -618,8 +696,11 @@ function restoreReading() {
     const st = App.storedReading(); if (!st) return false;
     setSpread(st.spread === 'single' ? 1 : 3, false); question = st.question || '';
     $('t-asked').textContent = question ? `“${question}”` : '';
-    picked = st.draws.map((d, k) => { const c = cards[k]; c.draw = d; return c; });
-    fan = cards.slice(picked.length); phase = 'reveal'; showSlots(true); show('t-ask', false);
+    const m = meshMap(), byName = new Map(deckState.cards.map(e => [e.card.name, e]));
+    picked = st.draws.map(d => m.get(byName.get(d.card.name))).filter(Boolean);
+    if (picked.length !== st.draws.length) return false;
+    picked.forEach((c, k) => { c.draw.isReversed = st.draws[k].isReversed; });
+    fan = cards.filter(c => !picked.includes(c)); phase = 'reveal'; showSlots(true); show('t-ask', false);
     fan.forEach((c, i) => { c.p = pilePose(i, c); applyPose(c); });
     picked.forEach((c, k) => { c.p = { ...slotPose(k, c), flip: Math.PI }; applyPose(c); faceMat(c.draw.card).then(m => c.bot.material = m); addName(k, c); });
     setShot('reveal', true); show('t-bar', true); $('t-pick').hidden = true; $('t-open').hidden = false; caption('');
@@ -628,6 +709,7 @@ function restoreReading() {
 function onDeckReady() {
     if (phase !== 'intro' && phase !== 'ask') return;
     setSpread(App.spread === 'three' ? 3 : 1, false);
+    loadDeckState(); dressMeshes();
     if (!restoreReading()) toAsk(phase === 'intro');
     $('t-begin').disabled = false;
 }
@@ -637,4 +719,4 @@ toAsk(true); $('t-begin').disabled = true;
 requestAnimationFrame(frame);
 requestAnimationFrame(() => { $('t-load').classList.add('gone'); setTimeout(() => $('t-load').remove(), 900); });
 if (App.deck.length) onDeckReady(); else addEventListener('tarot:deck-ready', onDeckReady, { once: true });
-window.__table = { get phase() { return phase; }, get picked() { return picked.length; }, get fan() { return fan.length; }, get busy() { return busy; }, cam, L: () => L };
+window.__table = { deck: () => deckState ? { order: deckState.cards.map(d => d.card.name + (d.isReversed ? '*' : '')), readings: deckState.readings, riffles: deckState.riffles, turns: deckState.turns, cuts: deckState.cuts } : null, get phase() { return phase; }, get picked() { return picked.length; }, get fan() { return fan.length; }, get busy() { return busy; }, cam, L: () => L };
