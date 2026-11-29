@@ -100,13 +100,13 @@ Without AI configuration, the app still supports card drawing, card flipping, bu
 
 The reading has three screens, shown one at a time.
 
-1. **Ask**: type a question (optional), choose one or three cards, pick the instant draw or the physical deck, and press **Begin**.
-2. **Draw**: tap each card to turn it over, or use **Reveal all**. With the physical deck, shuffle and cut on the altar, then pick cards from the fan: the card under your mouse or finger rises. **Click** to take it, or on a touch screen slide along and **lift your finger**; slide off the fan before letting go to take nothing. With a keyboard, use the arrow keys and **Enter**. Cutting and moving a packet work the same way.
+1. **Ask**: type a question (optional), choose one or three cards, and press **Begin**.
+2. **Draw**: a freshly shuffled deck is spread out, and the next empty place is marked. The card under your mouse or finger rises. **Click** to take it, or on a touch screen slide along and **lift your finger**; slide off the fan before letting go to take nothing. With a keyboard, use the arrow keys and **Enter**. **Pick for me** fills the remaining places at random. If you like, open **Shuffle or cut the deck yourself** to move a packet, cut, invert and riffle before or between picks.
 3. **Report**: overall advice first, then each card with what it means for your question. **Card details** holds the position, keywords, standard meaning and a link to the card's symbology.
 
 **New reading** returns to the first screen. **Spread Reading / Deck Explorer** switches to the card encyclopedia and back without losing your place. An unfinished or finished reading is restored after a reload.
 
-If an AI provider is set up, it is asked automatically as soon as the cards are drawn (with the physical deck, when the last card is dealt), so each draw uses one AI request. If it is not set up, or fails, the report shows the standard card meanings. Reloading never asks the AI again; use **Ask the AI** or **Try again** on the report.
+If an AI provider is set up, it is asked automatically when the last card is picked, so each draw uses one AI request. If it is not set up, or fails, the report shows the standard card meanings. Reloading never asks the AI again; use **Ask the AI** or **Try again** on the report.
 
 ## Roadmap
 

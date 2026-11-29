@@ -368,21 +368,13 @@
                     </div>
                 </div>
 
-                <!-- Alignment Mode Selector (Automatic vs Manual Setup) -->
+                <!-- Spread selection -->
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
                     <div class="flex flex-col items-center">
                         <span class="text-[10px] font-mono tracking-widest text-cosmic-300 uppercase mb-1">Spread Selection</span>
                         <div class="flex bg-cosmic-950 rounded-xl p-1 border border-cosmic-800">
                             <button id="btn-spread-single" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cosmic-500 text-white transition-all duration-200" data-choice onclick="selectSpread('single')">Single Card</button>
                             <button id="btn-spread-three" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200" data-choice onclick="selectSpread('three')">Three Cards</button>
-                        </div>
-                    </div>
-                    
-                    <div class="flex flex-col items-center">
-                        <span class="text-[10px] font-mono tracking-widest text-cosmic-300 uppercase mb-1">Shuffle Protocol</span>
-                        <div class="flex bg-cosmic-950 rounded-xl p-1 border border-cosmic-800">
-                            <button id="btn-shuffle-auto" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cosmic-500 text-white transition-all duration-200" data-choice onclick="setShuffleMode('automatic')">✨ Instant Cosmic Draw</button>
-                            <button id="btn-shuffle-manual" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200" data-choice onclick="setShuffleMode('manual')">🃏 Physical Deck Simulator</button>
                         </div>
                     </div>
                 </div>
@@ -403,21 +395,35 @@
             </div>
 
             <div id="screen-draw" class="hidden space-y-3">
-            <div class="flex flex-col items-center gap-2">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
                 <p id="board-instruction" class="text-xs text-cosmic-300 font-mono tracking-widest uppercase text-center" role="status"></p>
-                <button id="reveal-all-button" class="bg-cosmic-900 hover:bg-cosmic-800 border border-cosmic-700 text-cosmic-100 text-sm font-semibold px-4 py-2 rounded-xl transition cursor-pointer" onclick="revealAllCards()">Reveal all</button>
+                <button id="pick-for-me-button" class="bg-cosmic-900 hover:bg-cosmic-800 border border-cosmic-700 text-cosmic-100 text-sm font-semibold px-4 py-2 rounded-xl transition cursor-pointer" onclick="pickForMe()">✨ Pick for me</button>
             </div>
 
             <!-- Reading Board Frame -->
             <div class="glass-panel rounded-[2rem] p-3 md:p-6 backdrop-blur-xl flex flex-col justify-between items-center relative overflow-clip">
                 
+                <!-- ================= THE PHYSICAL DECK RIBBON SPREAD ================= -->
+                <div id="ribbon-spread-section" class="hidden w-full max-w-6xl bg-cosmic-900/35 border border-cosmic-800/60 rounded-[2rem] px-1 py-3 sm:px-4 text-center space-y-2 shadow-2xl shadow-black/20">
+                    <div class="space-y-1">
+                        <span id="ribbon-spread-title" class="text-xs font-mono tracking-[0.3em] text-aurora-gold uppercase">Choose your cards</span>
+                    </div>
+                    <div id="ribbon-spread-scroll" role="slider" tabindex="0" aria-label="Face-down cards. Arrow keys choose a card, Enter takes it." aria-valuemin="1" class="relative w-full h-[17.5rem] sm:h-[19rem] overflow-hidden touch-pan-y rounded-3xl bg-cosmic-950/30 border border-cosmic-800/50 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-aurora-gold">
+                        <!-- Dynamic face-down fanned cards loaded here in a gorgeous crescent arch -->
+                    </div>
+                    <p id="ribbon-selection" class="min-h-[1.5rem] text-sm text-cosmic-100 tabular-nums" role="status"></p>
+                    <p id="ribbon-spread-instruction" class="text-xs text-cosmic-300 px-2">Slide along the fan to choose a card.</p>
+                </div>
+
                 <!-- Active Spread Layout Grid -->
-                <div id="spread-layout" class="flex justify-center items-start gap-2 sm:gap-8 md:gap-12 py-3 w-full">
+                <div id="spread-layout" class="flex justify-center items-start gap-3 sm:gap-8 w-full pt-3">
                     <!-- Dynamic Spread Slots Go Here -->
                 </div>
 
+                <details id="shuffle-tools" class="w-full max-w-6xl mt-2 relative z-10">
+                    <summary class="mx-auto w-fit cursor-pointer text-sm font-semibold text-cosmic-100 bg-cosmic-900 border border-cosmic-700 rounded-xl px-4 py-2">✂️ Shuffle or cut the deck yourself (optional)</summary>
                 <!-- ================= PHYSICAL DECK ALTAR TABLE (MANUAL MODE ONLY) ================= -->
-                <div id="altar-table" class="hidden w-full max-w-6xl manual-altar-stage border border-cosmic-700/40 rounded-[2rem] p-5 md:p-8 mb-8 text-center space-y-6 relative z-10 overflow-hidden">
+                <div id="altar-table" class="w-full mt-3 max-w-6xl manual-altar-stage border border-cosmic-700/40 rounded-[2rem] p-5 md:p-8  text-center space-y-6 relative z-10 overflow-hidden">
                     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-cosmic-700/30 pb-5 relative z-10">
                         <div class="text-left space-y-1">
                             <span class="text-[10px] font-mono tracking-[0.35em] text-aurora-gold uppercase">The Altar</span>
@@ -473,26 +479,14 @@
                         <button id="btn-rejoin-cut" class="hidden px-4 py-3 rounded-xl text-xs font-mono font-bold bg-yellow-500/10 border border-yellow-500/30 hover:bg-yellow-500/20 text-yellow-300 transition" onclick="triggerRejoinCut()">🔗 Complete Cut</button>
                         <button id="btn-riffle-merge" class="hidden px-4 py-3 rounded-xl text-xs font-mono font-bold bg-gradient-to-r from-cosmic-500 to-indigo-600 border border-cosmic-300/40 hover:from-cosmic-600 text-white transition" onclick="triggerRiffleShuffle()">⚡ Riffle Merge</button>
                         <button id="btn-reveal-deck" class="manual-action-button px-4 py-3 rounded-xl text-xs font-mono font-bold text-cosmic-100 transition" onclick="revealPhysicalDeck()">👁️ Reveal Deck</button>
-                        <button id="btn-reset-deck" class="px-4 py-3 rounded-xl text-xs font-mono font-bold bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 text-rose-200 transition" onclick="resetPhysicalDeck()">♻️ Reset Deck</button>
+                        <button id="btn-reset-deck" class="px-4 py-3 rounded-xl text-xs font-mono font-bold bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 text-rose-200 transition" onclick="resetPhysicalDeck()">♻️ Start picks again</button>
                     </div>
 
                     <p class="text-[11px] text-cosmic-300 font-mono tracking-widest uppercase" id="altar-instruction">
                         Shuffle using Overhand, or Cut & Invert to set the alignment before dealing.
                     </p>
                 </div>
-
-                <!-- ================= THE PHYSICAL DECK RIBBON SPREAD ================= -->
-                <div id="ribbon-spread-section" class="hidden w-full max-w-6xl bg-cosmic-900/35 border border-cosmic-800/60 rounded-[2rem] px-1 py-4 sm:p-5 md:p-8 mb-2 sm:mb-8 text-center space-y-4 shadow-2xl shadow-black/20">
-                    <div class="space-y-1">
-                        <span id="ribbon-spread-title" class="text-xs font-mono tracking-[0.3em] text-aurora-gold uppercase">The Ribbon Spread: Choose Your Cards</span>
-                        <p class="text-xs text-cosmic-300">Pick from the face-down cards when you shuffle, cut or deal.</p>
-                    </div>
-                    <div id="ribbon-spread-scroll" role="slider" tabindex="0" aria-label="Face-down cards. Arrow keys choose a card, Enter takes it." aria-valuemin="1" class="relative w-full h-[17.5rem] sm:h-[21rem] overflow-hidden touch-pan-y mt-4 rounded-3xl bg-cosmic-950/30 border border-cosmic-800/50 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-aurora-gold">
-                        <!-- Dynamic face-down fanned cards loaded here in a gorgeous crescent arch -->
-                    </div>
-                    <p id="ribbon-selection" class="min-h-[1.5rem] text-sm text-cosmic-100 tabular-nums" role="status"></p>
-                    <p id="ribbon-spread-instruction" class="text-xs text-cosmic-300 px-2">Slide along the fan to choose a card.</p>
-                </div>
+                </details>
 
                 <!-- Mystical background circle -->
                 <div class="absolute -bottom-48 w-96 h-96 bg-cosmic-500/5 rounded-full blur-3xl pointer-events-none"></div>
@@ -734,7 +728,6 @@
         let drawnCards = [];
 
         // Dynamic Physical Simulator State Variables
-        let shuffleMode = 'automatic'; // 'automatic' or 'manual'
         let physicalDeck = [];         // Active deck of 78 cards: array of { cardObj, isReversed: bool }
         let cutPiles = null;           // When cut: { left: [], right: [] }
         let manualActionMode = null;   // When set, ribbon clicks choose shuffle/cut points instead of drawing
@@ -743,7 +736,7 @@
         const READING_SESSION_STORAGE_KEY = 'cosmic_tarot_reading_session_v1';
         const USER_SETTINGS_STORAGE_KEY = 'cosmic_tarot_user_settings_v1';
         const SERVER_STATE_ENDPOINT = '/api/state';
-        const APP_VERSION = '1.5.1'; // Keep in step with APP_VERSION in server.js
+        const APP_VERSION = '1.6.0'; // Keep in step with APP_VERSION in server.js
 
         // Show the page version plus the server's build (commit and time), and flag a mismatch.
         async function showAppVersion() {
@@ -874,7 +867,6 @@
             const defaults = {
                 activeMode: 'readings',
                 currentSpread: 'single',
-                shuffleMode: 'automatic',
                 oracleQuestion: '',
                 explorerSearch: '',
                 explorerCategory: 'all'
@@ -895,7 +887,6 @@
             const settings = {
                 activeMode,
                 currentSpread,
-                shuffleMode,
                 oracleQuestion: questionInput ? questionInput.value : '',
                 explorerSearch: searchInput ? searchInput.value : '',
                 explorerCategory: selectedCategory
@@ -909,7 +900,7 @@
             const settings = getStoredUserSettings();
             activeMode = ['readings', 'explorer'].includes(settings.activeMode) ? settings.activeMode : 'readings';
             currentSpread = Object.prototype.hasOwnProperty.call(SPREADS, settings.currentSpread) ? settings.currentSpread : 'single';
-            shuffleMode = ['automatic', 'manual'].includes(settings.shuffleMode) ? settings.shuffleMode : 'automatic';
+
             selectedCategory = ['all', 'major', 'wands', 'cups', 'swords', 'pentacles'].includes(settings.explorerCategory) ? settings.explorerCategory : 'all';
 
             document.getElementById('oracle-question').value = settings.oracleQuestion || '';
@@ -1474,7 +1465,6 @@
             // Populates the primary arrays with valid data
             initializePhysicalDeck();
             updateSpreadButtons();
-            updateShuffleModeControls();
             switchMode(activeMode, false);
             setupSpreadBoard();
             restoreReadingSessionState();
@@ -1574,7 +1564,6 @@
                 ...existingPayload,
                 ...extraState,
                 currentSpread,
-                shuffleMode,
                 readingQuestion,
                 drawnCards: serializeDrawnCards(),
                 savedAt: new Date().toISOString()
@@ -1604,9 +1593,7 @@
 
                 // The saved reading decides the spread and draw method, whatever the settings now say.
                 currentSpread = payload.currentSpread;
-                shuffleMode = payload.shuffleMode === 'manual' ? 'manual' : 'automatic';
                 updateSpreadButtons();
-                updateShuffleModeControls();
                 setupSpreadBoard();
                 readingQuestion = typeof payload.readingQuestion === 'string'
                     ? payload.readingQuestion
@@ -1674,58 +1661,15 @@
 
         function resetPhysicalDeck() {
             if (deck.length === 0) return;
-            physicalDeck = createFreshPhysicalDeck();
-            cutPiles = null;
-            manualActionMode = null;
-            manualDeckPrepared = false;
             drawnCards = [];
             localStorage.removeItem(READING_SESSION_STORAGE_KEY);
-            savePhysicalDeckState();
+            prepareFreshDeck();
             setupSpreadBoard();
-            updateAltarView();
-            renderRibbonSpread();
+            savePhysicalDeckState();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             playChime("C4");
         }
 
-        function updateShuffleModeControls() {
-            const btnAuto = document.getElementById('btn-shuffle-auto');
-            const btnManual = document.getElementById('btn-shuffle-manual');
-            const altar = document.getElementById('altar-table');
-
-            if (shuffleMode === 'manual') {
-                btnManual.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cosmic-500 text-white transition-all duration-200";
-                btnAuto.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200";
-                altar.classList.remove('hidden');
-            } else {
-                btnAuto.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cosmic-500 text-white transition-all duration-200";
-                btnManual.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200";
-                altar.classList.add('hidden');
-            }
-        }
-
-        // Set alignment shuffle protocol (auto vs manual)
-        function setShuffleMode(mode) {
-            shuffleMode = mode;
-            manualActionMode = null;
-
-            if (window.Tone && Tone.context.state !== 'running') {
-                Tone.start();
-                initSound();
-            }
-
-            if (mode === 'manual') {
-                updateShuffleModeControls();
-                initializePhysicalDeck();
-                setupSpreadBoard();
-            } else {
-                updateShuffleModeControls();
-                setupSpreadBoard();
-            }
-            saveUserSettings();
-            playChime("F4");
-        }
-
-        // Render 78 face down cards fanned out horizontally for manual choosing
         function renderRibbonSpread() {
             const ribbonSection = document.getElementById('ribbon-spread-section');
             const ribbonScroll = document.getElementById('ribbon-spread-scroll');
@@ -1736,8 +1680,7 @@
             const hasVacantSlots = SPREADS[currentSpread].some((_, idx) => drawnCards[idx] === undefined);
             
             // Render only in whole manual mode with space left on board
-            const shouldShowRibbon = shuffleMode === 'manual'
-                && physicalDeck.length > 0
+            const shouldShowRibbon = physicalDeck.length > 0
                 && (manualActionMode !== null || (manualDeckPrepared && cutPiles === null && hasVacantSlots));
             if (shouldShowRibbon) {
                 ribbonSection.classList.remove('hidden');
@@ -1749,13 +1692,13 @@
             const ribbonTitle = document.getElementById('ribbon-spread-title');
             const ribbonInstruction = document.getElementById('ribbon-spread-instruction');
             if (manualActionMode === 'overhand') {
-                ribbonTitle.innerText = "The Ribbon Spread: Choose an Overhand Packet";
+                ribbonTitle.innerText = "Choose a packet to move";
                 ribbonInstruction.innerText = "Click the last card of the packet you want to lift (or slide to it and let go). It drops behind the rest of the deck.";
             } else if (manualActionMode === 'cut') {
-                ribbonTitle.innerText = "The Ribbon Spread: Choose the Cut Point";
+                ribbonTitle.innerText = "Choose where to cut";
                 ribbonInstruction.innerText = "Click where your left-hand pile should end (or slide there and let go). The rest become the right-hand pile.";
             } else {
-                ribbonTitle.innerText = "The Ribbon Spread: Choose Your Cards";
+                ribbonTitle.innerText = "Choose your cards";
                 ribbonInstruction.innerText = "Click the raised card to take it. On a touch screen, slide along the fan and lift your finger to take the raised card.";
             }
 
@@ -1872,6 +1815,11 @@
                 return event.clientX >= bounds.left && event.clientX <= bounds.right
                     && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
             };
+            // Taking a card redraws the page. Without this, the browser then sends the same tap as a
+            // click to whatever has moved under the finger.
+            fan.addEventListener('touchend', event => {
+                if (event.cancelable) event.preventDefault();
+            }, { passive: false });
             fan.addEventListener('pointerdown', event => {
                 if (event.button !== 0 || !event.isPrimary) return;
                 pressedPointer = event.pointerId;
@@ -1923,7 +1871,6 @@
 
         // Draw specific fanned card from hand selection ribbon spread
         function drawCardFromRibbon(index) {
-            if (shuffleMode !== 'manual') return;
             if (cutPiles !== null) {
                 alert("Please reassemble or riffle merge your cut piles on the Altar before drawing cards!");
                 return;
@@ -2006,19 +1953,17 @@
                 btnRiffle.classList.add('hidden');
 
                 if (physicalDeck.length === 78) {
-                    statusText.innerText = "Deck Reset: 78 Cards Stacked";
+                    statusText.innerText = "78 cards in the deck";
                     statusText.className = "text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20";
-                    instruction.innerText = "Begin here: shuffle using Overhand, or Cut & Invert, before selecting cards from the ribbon.";
+                    instruction.innerText = "Optional: move a packet or cut the deck, then pick from the spread above.";
                 } else if (physicalDeck.length === 0) {
                     statusText.innerText = "Altar Cleared: All cards drawn";
                     statusText.className = "text-[10px] font-mono text-rose-400 bg-rose-500/10 px-2.5 py-1 rounded-full border border-rose-500/20";
-                    instruction.innerText = "The oracle is reading your alignment. Use Reset Deck to restore the freshly ordered stack.";
+                    instruction.innerText = "The oracle is reading your alignment. Use Start picks again for a freshly shuffled deck.";
                 } else {
                     statusText.innerText = `Intact Stack: ${physicalDeck.length} Cards remaining`;
                     statusText.className = "text-[10px] font-mono text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded-full border border-purple-500/20";
-                    instruction.innerText = manualDeckPrepared
-                        ? "Now choose cards from the ribbon spread below the Altar."
-                        : "Shuffle or cut the deck first; the selection ribbon will open afterward.";
+                    instruction.innerText = "Pick your next card from the spread above.";
                 }
             } 
             // Cut State: Deck split in two halves
@@ -2054,6 +1999,7 @@
             document.getElementById('altar-status').innerText = "Choose an overhand packet from the ribbon";
             document.getElementById('altar-instruction').innerText = "Choose a card in the fan to set the packet size; no random numbers are used.";
             renderRibbonSpread();
+            showInView('ribbon-spread-section');
         }
 
         function completeOverhandShuffleAt(index) {
@@ -2074,6 +2020,7 @@
             statusText.className = "text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20";
             updateAltarView();
             renderRibbonSpread();
+            markNextSlot();
         }
 
         // Cut the active physical deck stack
@@ -2084,6 +2031,7 @@
             document.getElementById('altar-status').innerText = "Choose a cut point from the ribbon";
             document.getElementById('altar-instruction').innerText = "Choose the card in the fan where the left pile should end.";
             renderRibbonSpread();
+            showInView('ribbon-spread-section');
         }
 
         function completeCutDeckAt(index) {
@@ -2100,6 +2048,8 @@
             updateCutSliderValue();
             updateAltarView();
             renderRibbonSpread();
+            setBoardInstruction('Deck cut. Finish below: complete the cut or riffle the piles together.');
+            showInView('altar-controls');
         }
 
         function updateCutSliderValue() {
@@ -2160,6 +2110,8 @@
             savePhysicalDeckState();
             updateAltarView();
             renderRibbonSpread();
+            markNextSlot();
+            showInView('ribbon-spread-section');
         }
 
         // Interleave piles with physical imperfections (Riffle Shuffle)
@@ -2189,6 +2141,8 @@
             savePhysicalDeckState();
             updateAltarView();
             renderRibbonSpread();
+            markNextSlot();
+            showInView('ribbon-spread-section');
         }
 
         function triggerHandShuffleTip() {
@@ -2229,7 +2183,7 @@
                         </div>
                     </article>
                 `;
-            }).join('') || '<div class="text-center py-16 text-cosmic-300">The deck is empty. Use Reset Deck to restore all 78 cards.</div>';
+            }).join('') || '<div class="text-center py-16 text-cosmic-300">The deck is empty. Use Start picks again to restore all 78 cards.</div>';
 
             modal.classList.remove('hidden');
             setTimeout(() => {
@@ -2245,48 +2199,6 @@
             setTimeout(() => {
                 modal.classList.add('hidden');
             }, 300);
-        }
-
-        // Hand Draw specific card from physical deck into a target spread slot
-        function handleManualDealToSlot(slotIndex) {
-            if (shuffleMode !== 'manual') return;
-            if (cutPiles !== null) {
-                alert("Please reassemble or riffle merge your cut piles on the Altar before drawing cards!");
-                return;
-            }
-            if (physicalDeck.length === 0) {
-                alert("The Altar deck is empty. Please use Reset Deck to rebuild the stack.");
-                return;
-            }
-
-            // Verify slot is vacant
-            if (drawnCards[slotIndex] !== undefined) return;
-
-            playRustle();
-            playChime("G5");
-
-            // Remove card from top of remaining physical deck stack
-            const drawnCardState = physicalDeck.shift();
-
-            // Store inside drawn pool matching target slot sequence
-            drawnCards[slotIndex] = drawnCardState;
-            savePhysicalDeckState();
-            saveReadingSessionState();
-
-            // Load visual artwork on the board
-            const cardImgEl = document.getElementById(`card-front-img-${slotIndex}`);
-            cardImgEl.src = `${imageBaseUrl}${drawnCardState.card.img}`;
-            
-            if (drawnCardState.isReversed) {
-                cardImgEl.style.transform = 'rotate(180deg)';
-            } else {
-                cardImgEl.style.transform = 'none';
-            }
-
-            // Trigger card reveal automatically
-            flipCardAtSlot(slotIndex);
-            updateAltarView();
-            renderRibbonSpread();
         }
 
         // =================================================================
@@ -2352,24 +2264,18 @@
             
             layoutConfig.forEach((slot, index) => {
                 const slotContainer = document.createElement('div');
-                slotContainer.className = "flex flex-col items-center gap-2 flex-1 min-w-0 max-w-[11rem]";
+                slotContainer.className = "flex flex-col items-center gap-1 flex-1 min-w-0 max-w-[6rem]";
                 
                 // Build interactive 3D Card Slot
                 slotContainer.innerHTML = `
                     <div class="text-center">
                         <span class="block min-h-[2.5em] text-[10px] sm:text-xs font-mono uppercase tracking-wider text-cosmic-300">${slot.label}</span>
                     </div>
-                    <div class="card-container w-full aspect-[11/18] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-aurora-gold rounded-xl" role="button" tabindex="0" aria-label="Turn over the ${slot.label} card" onclick="handleCardInteraction(${index})" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleCardInteraction(${index}); }">
-                        <div id="card-inner-${index}" class="card-inner w-full h-full relative rounded-xl shadow-lg border border-cosmic-700/50">
-                            
-                            <!-- Card Back: Elegant Cosmic Geometric Art -->
-                            <div class="card-back absolute inset-0 rounded-2xl border border-aurora-gold/30 shadow-2xl shadow-cosmic-500/20 p-3 bg-cosmic-950">
-                                <div class="card-back-art w-full h-full rounded-xl border border-white/10 flex flex-col items-center justify-between py-6">
-                                    <span class="relative z-10 h-1.5 w-16 rounded-full bg-gradient-to-r from-transparent via-aurora-gold/70 to-transparent"></span>
-                                    <div class="constellation-mark relative z-10"></div>
-                                    <span class="relative z-10 h-1.5 w-16 rounded-full bg-gradient-to-r from-transparent via-aurora-cyan/70 to-transparent"></span>
-                                </div>
-                            </div>
+                    <div class="card-container w-full aspect-[11/18]">
+                        <div id="card-inner-${index}" class="card-inner w-full h-full relative rounded-xl">
+
+                            <!-- An empty place, waiting for a card from the fan -->
+                            <div id="slot-empty-${index}" class="card-back absolute inset-0 rounded-xl border-2 border-dashed border-cosmic-700 flex items-center justify-center text-center text-xs text-cosmic-300 px-1"></div>
 
                             <!-- Card Front: Dynamic Artwork -->
                             <div class="card-front absolute inset-0 bg-cosmic-950 rounded-xl overflow-hidden border border-cosmic-300">
@@ -2379,32 +2285,69 @@
                         </div>
                     </div>
                     <p id="slot-name-${index}" class="text-center text-xs text-cosmic-100 min-h-[2.5em]"></p>
-                    <p class="hidden sm:block text-center text-[10px] text-cosmic-300 italic">${slot.desc}</p>
                 `;
                 spreadLayout.appendChild(slotContainer);
             });
             
-            document.getElementById('reveal-all-button').classList.toggle('hidden', shuffleMode === 'manual');
-            if (shuffleMode === 'manual') {
-                setBoardInstruction(manualDeckPrepared
-                    ? "Select cards from the ribbon below the Altar to deal them into the spread."
-                    : "Begin with a shuffle or cut on the Altar; card selection comes next.");
-                updateAltarView();
-                renderRibbonSpread();
-            } else {
-                setBoardInstruction(SPREADS[currentSpread].length > 1 ? 'Tap each card to turn it over' : 'Tap the card to turn it over');
-            }
+            document.getElementById('pick-for-me-button').classList.remove('hidden');
+            document.getElementById('shuffle-tools').classList.remove('hidden');
+            markNextSlot();
+            updateAltarView();
+            renderRibbonSpread();
         }
 
-        // Generic click dispatcher for visual slot elements
-        function handleCardInteraction(index) {
-            if (shuffleMode === 'manual') {
-                // Manual mode: clicking a card back deals it from physical deck
-                handleManualDealToSlot(index);
-            } else {
-                // Auto mode: clicking cards only works once they are dealt, allowing reveal
-                flipCardAtSlot(index);
+        // Shows which place the next pick will fill, in words as well as with a gold outline.
+        function markNextSlot() {
+            const slots = SPREADS[currentSpread];
+            const next = slots.findIndex((slot, index) => drawnCards[index] === undefined);
+            slots.forEach((slot, index) => {
+                const place = document.getElementById(`slot-empty-${index}`);
+                if (!place) return;
+                place.innerText = index === next ? '▼ Next' : `${index + 1}`;
+                place.classList.toggle('border-aurora-gold', index === next);
+                place.classList.toggle('border-solid', index === next);
+                place.classList.toggle('border-cosmic-700', index !== next);
+                place.classList.toggle('border-dashed', index !== next);
+            });
+            if (next === -1) return;
+            setBoardInstruction(slots.length > 1
+                ? `Pick a card from the spread for ${slots[next].label} (${next + 1} of ${slots.length})`
+                : 'Pick your card from the spread');
+        }
+
+        // A full deck in random order, with about three cards in ten reversed.
+        function createShuffledDeck() {
+            const cards = createFreshPhysicalDeck();
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
             }
+            cards.forEach(cardState => { cardState.isReversed = Math.random() < 0.3; });
+            return cards;
+        }
+
+        function prepareFreshDeck() {
+            physicalDeck = createShuffledDeck();
+            cutPiles = null;
+            manualActionMode = null;
+            manualDeckPrepared = true;
+        }
+
+        function pickForMe() {
+            if (cutPiles !== null) { // put an unfinished cut back together first
+                physicalDeck = cutPiles.left.concat(cutPiles.right);
+                cutPiles = null;
+            }
+            manualActionMode = null;
+            updateAltarView();
+            SPREADS[currentSpread].forEach((slot, index) => {
+                if (drawnCards[index] === undefined && physicalDeck.length) drawCardFromRibbon(Math.floor(Math.random() * physicalDeck.length));
+            });
+        }
+
+        // Brings the fan or the shuffle tools to where the next action is.
+        function showInView(id) {
+            document.getElementById(id).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }
 
         // ================= SCREEN FLOW =================
@@ -2433,13 +2376,18 @@
                 alert('The card deck is still loading. Please try again in a moment.');
                 return;
             }
-            readingQuestion = document.getElementById('oracle-question').value.trim();
-            if (shuffleMode === 'manual') {
-                showScreen('draw');
-                renderRibbonSpread();
-            } else {
-                dealSpread();
+            if (window.Tone && Tone.context.state !== 'running') {
+                Tone.start();
+                initSound();
             }
+            playChime("E4");
+            readingQuestion = document.getElementById('oracle-question').value.trim();
+            localStorage.removeItem(READING_SESSION_STORAGE_KEY);
+            prepareFreshDeck();
+            document.getElementById('shuffle-tools').open = false;
+            showScreen('draw');
+            setupSpreadBoard();
+            savePhysicalDeckState();
         }
 
         function paintCardFace(index) {
@@ -2454,54 +2402,6 @@
             const draw = drawnCards[index];
             const label = document.getElementById(`slot-name-${index}`);
             label.innerText = `${draw.card.name}\n${draw.isReversed ? '↓ Reversed' : '↑ Upright'}`;
-            label.parentElement.querySelector('.card-container').setAttribute('aria-label', label.innerText);
-        }
-
-        function revealAllCards() {
-            SPREADS[currentSpread].forEach((slot, index) => flipCardAtSlot(index));
-        }
-
-        // 4. Spread dealing mechanics (Automatic instant mode)
-        function dealSpread() {
-            // Activate Audio Context securely on user interaction
-            if (window.Tone && Tone.context.state !== 'running') {
-                Tone.start();
-                initSound();
-            }
-
-            if (deck.length === 0) return;
-
-            playChime("E4");
-
-            const numCards = SPREADS[currentSpread].length;
-            drawnCards = [];
-            localStorage.removeItem(READING_SESSION_STORAGE_KEY);
-
-            // Random draw cards from our deck (preventing duplicates)
-            const availableDeck = [...deck];
-            for (let i = 0; i < numCards; i++) {
-                const randomIndex = Math.floor(Math.random() * availableDeck.length);
-                const selectedCard = availableDeck.splice(randomIndex, 1)[0];
-                
-                // 30% chance card is drawn Reversed (Shadow configuration)
-                const isReversed = Math.random() < 0.3;
-                
-                drawnCards.push({
-                    card: selectedCard,
-                    isReversed: isReversed
-                });
-            }
-
-            // Clear any earlier draw, then place the new cards face down
-            const cards = drawnCards;
-            setupSpreadBoard();
-            drawnCards = cards;
-            drawnCards.forEach((draw, index) => paintCardFace(index));
-
-            showScreen('draw');
-            saveReadingSessionState();
-            // Start the AI now so it is writing while the cards are turned over.
-            if (isAiConfigured()) requestAiReading();
         }
 
         // Reset the active board for consecutive readings without requiring refresh
@@ -2535,6 +2435,7 @@
             if (!cardInnerEl.classList.contains('flipped')) {
                 cardInnerEl.classList.add('flipped');
                 showSlotName(index);
+                markNextSlot();
                 
                 // Select chime note frequency depending on the card's arcana
                 const isMajor = drawnCards[index].card.arcana === "Major Arcana";
@@ -2558,9 +2459,9 @@
 
             if(flippedCount === numCards) {
                 setBoardInstruction('Opening your report…');
-                document.getElementById('reveal-all-button').classList.add('hidden');
-                // A physical deal is only complete now; an instant draw already asked when it dealt.
-                if (shuffleMode === 'manual' && isAiConfigured()) requestAiReading();
+                document.getElementById('pick-for-me-button').classList.add('hidden');
+                document.getElementById('shuffle-tools').classList.add('hidden');
+                if (isAiConfigured()) requestAiReading();
                 clearTimeout(revealTimer);
                 revealTimer = setTimeout(revealOracleInterpretation, 1600);
             }
