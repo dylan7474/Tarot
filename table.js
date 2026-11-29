@@ -180,13 +180,28 @@ const rim = new THREE.DirectionalLight(0x7788ff, .35); rim.position.set(10, 8, -
    which is how cards come to be reversed. The deck is saved through the app, on the server. */
 const TURN_CHANCE = .35;                     // how often one packet is turned round before a riffle
 let deckState = null;
-const newDeckState = () => ({ cards: App.deck.map(card => ({ card, isReversed: false })), readings: 0, riffles: 0, turns: 0, cuts: 0, newAt: new Date().toISOString() });
+const newDeckState = () => ({ cards: App.deck.map(card => ({ card, isReversed: false })), readings: 0, riffles: 0, turns: 0, cuts: 0, newAt: new Date().toISOString(),
+    ref: App.deck.map(c => c.name), sinceRef: { riffles: 0, cuts: 0 } });
+// The mix gauge compares the deck with its order when it was last gathered up (or new): ref.
+function setRef() { deckState.ref = deckState.cards.map(d => d.card.name); deckState.sinceRef = { riffles: 0, cuts: 0 }; }
+// Rising sequences (Bayer and Diaconis): runs of cards still in their old relative order. An unshuffled
+// deck has 1; each riffle can at most double it; a shuffled-at-random deck of 78 has about 40 (29 to 47).
+const RANDOM_RS = 39.5;
+function mixOf() {
+    const at = new Map(deckState.cards.map((d, i) => [d.card.name, i])); let rs = 1;
+    for (let i = 0; i < deckState.ref.length - 1; i++) if (at.get(deckState.ref[i + 1]) < at.get(deckState.ref[i])) rs++;
+    const word = rs <= 1 ? 'not mixed' : rs < 8 ? 'barely mixed' : rs < 20 ? 'partly mixed' : rs < 30 ? 'mostly mixed' : 'well mixed';
+    return { rs, word, fill: Math.min(1, (rs - 1) / (RANDOM_RS - 1)) };
+}
 function loadDeckState() {
     const st = App.loadDeck(), byName = new Map(App.deck.map(c => [c.name, c]));
     const list = st && Array.isArray(st.cards) ? st.cards.map(x => x && byName.has(x.name) ? { card: byName.get(x.name), isReversed: Boolean(x.isReversed) } : null) : null;
     const ok = list && list.length === App.deck.length && App.deck.length === cards.length && !list.includes(null) && new Set(list.map(x => x.card.name)).size === list.length;
     deckState = ok ? { readings: 0, riffles: 0, turns: 0, cuts: 0, newAt: st.newAt || st.updatedAt || new Date().toISOString(), ...st, cards: list } : newDeckState();
-    if (!ok) saveDeckState();
+    const refOk = Array.isArray(deckState.ref) && deckState.ref.length === list?.length && deckState.ref.every(n => byName.has(n)) && new Set(deckState.ref).size === deckState.ref.length;
+    if (!refOk) setRef();
+    if (!deckState.sinceRef) deckState.sinceRef = { riffles: 0, cuts: 0 };
+    if (!ok || !refOk) saveDeckState();
 }
 function saveDeckState() { App.saveDeck({ ...deckState, cards: deckState.cards.map(d => ({ name: d.card.name, isReversed: d.isReversed })), updatedAt: new Date().toISOString() }); }
 const meshMap = () => new Map(cards.map(c => [c.draw, c]));
@@ -201,7 +216,7 @@ async function riffleOnce(my) {
     if (turn) top.forEach(d => d.isReversed = !d.isReversed);
     const out = []; let a = top.length, b = bot.length;
     while (a || b) out.push(rand() * (a + b) < a ? top[--a] : bot[--b]);
-    deckState.cards = out.reverse(); deckState.riffles++; if (turn) deckState.turns++;
+    deckState.cards = out.reverse(); deckState.riffles++; deckState.sinceRef.riffles++; if (turn) deckState.turns++;
     const m = meshMap();
     if (!reduce) {
         [[top, -2.4], [bot, 2.4]].forEach(([pk, dx]) => pk.slice().reverse().forEach((e, i) => {
@@ -218,7 +233,7 @@ async function cutOnce(my) {
     const n = deckState.cards.length, k = Math.max(8, Math.min(n - 8, binomialCut(n)));
     const lifted = deckState.cards.slice(0, k), m = meshMap();
     if (!reduce) { lifted.slice().reverse().forEach((e, i) => { const c = m.get(e); tween(c, { ...c.p, x: DECK.x - 3.6 + c.jit[0], y: CT + i * .02 }, 300, { arc: .5 }); }); await sleep(380); if (my !== run) return; }
-    deckState.cards = deckState.cards.slice(k).concat(lifted); deckState.cuts++;
+    deckState.cards = deckState.cards.slice(k).concat(lifted); deckState.cuts++; deckState.sinceRef.cuts++;
     orderMeshes();
     cards.forEach((c, i) => { if (reduce) { c.p = deckPose(i); applyPose(c); } else tween(c, deckPose(i), 320, { arc: lifted.includes(c.draw) ? .9 : 0, delay: i * 2 }); });
     if (!reduce) await sleep(560);
@@ -388,6 +403,7 @@ const meaningOf = d => App.normalize(App.enrich(d.card).meanings[d.isReversed ? 
 
 function toAsk(snap) {
     phase = 'ask'; busy = false; picked = []; fan = []; focus = null; $('t-asked').textContent = '';
+    handled = { riffles: 0, cuts: 0 };
     caption(App.deck.length ? 'Hold your question in mind, then touch the deck.' : 'Laying out the cards…'); showSlots(false);
     show('t-ask', true); show('t-bar', false); $('t-open').hidden = true; $('t-pick').hidden = false; setShot('ask', snap);
 }
@@ -395,11 +411,8 @@ function toAsk(snap) {
 async function begin() {
     if (phase !== 'ask' || busy || !App.deck.length) return; busy = true; const my = ++run;
     question = $('oracle-question').value.trim(); $('oracle-question').blur();
-    show('t-ask', false); caption('Shuffling…'); $('t-asked').textContent = question ? `“${question}”` : '';
-    // Three riffles and a cut, done to the deck as the last reading left it.
-    for (let i = 0; i < 3; i++) { await riffleOnce(my); if (my !== run) return; }
-    await cutOnce(my); if (my !== run) return;
-    saveDeckState();
+    // The deck is spread just as it lies: shuffling and cutting are the seeker's choice, before Begin.
+    show('t-ask', false); caption(''); $('t-asked').textContent = question ? `“${question}”` : '';
     phase = 'draw'; showSlots(true); fan = [...cards]; show('t-bar', true); howto();
     requestAnimationFrame(() => setShot('draw'));
     fan.forEach((c, i) => tween(c, fanPose(i, fan.length, null), 650, { arc: .5, delay: i * 7 }));
@@ -421,7 +434,7 @@ function take(i) {
     if (picked.length === nSlots) {
         // The cards on the table will be gathered onto the top of the deck: save the deck as it will be.
         deckState.cards = [...picked.slice().reverse().map(p => p.draw), ...fan.slice().reverse().map(p => p.draw)];
-        deckState.readings++; saveDeckState();
+        deckState.readings++; setRef(); saveDeckState();
         // Ask the AI straight away: the cards are read to the seeker while it writes.
         App.startReading(question, picked.map(p => ({ card: p.draw.card, isReversed: p.draw.isReversed })));
         reveal();
@@ -554,7 +567,7 @@ addEventListener('tarot:ai', () => { if (!$('t-report').hidden && tab === 'readi
 
 async function gather() {
     // Cards taken from an unfinished draw are put back on top of the deck, as by hand.
-    if (phase === 'draw' && picked.length) { deckState.cards = [...picked.slice().reverse().map(p => p.draw), ...fan.slice().reverse().map(p => p.draw)]; saveDeckState(); }
+    if (phase === 'draw' && picked.length) { deckState.cards = [...picked.slice().reverse().map(p => p.draw), ...fan.slice().reverse().map(p => p.draw)]; setRef(); saveDeckState(); }
     const my = ++run; busy = true; phase = 'gather'; clearNames(); hush(); presented = null; skipNow?.(); veilTarget = 0;
     $('t-meaning').classList.add('t-hide'); $('t-asked').textContent = ''; caption('Gathering the cards…'); show('t-bar', false); $('t-report').hidden = true; $('t-gl').classList.remove('dim'); show('t-top', true);
     App.clearReading();
@@ -614,11 +627,20 @@ addEventListener('keydown', e => {
 });
 for (const b of document.querySelectorAll('#t-ask [role=radio]')) b.onclick = () => { if (phase === 'ask') setSpread(+b.dataset.n); };
 $('t-begin').onclick = begin;
-// One more riffle, any time before a reading begins: it is kept, like all the others.
-$('t-shuffle').onclick = async () => {
-    if (phase !== 'ask' || busy || !deckState) return; busy = true; const my = ++run; caption('Shuffling…');
-    await riffleOnce(my); if (my !== run) return; saveDeckState(); busy = false; caption('Hold your question in mind, then touch the deck.');
-};
+// Shuffle (one riffle a tap) and cut as often as the seeker likes before Begin; every one is kept in the deck.
+let handled = { riffles: 0, cuts: 0 };
+const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`;
+function handledCaption() {
+    const parts = [handled.riffles && `Shuffled ${times(handled.riffles)}`, handled.cuts && `cut ${times(handled.cuts)}`].filter(Boolean).join(', ');
+    caption(parts ? `${parts}: ${mixOf().word}. Shuffle again, or Begin.` : 'Hold your question in mind, then touch the deck.');
+}
+async function handle(action) {
+    if (phase !== 'ask' || busy || !deckState) return; busy = true; const my = ++run; caption(action === 'cut' ? 'Cutting…' : 'Shuffling…');
+    if (action === 'cut') await cutOnce(my); else await riffleOnce(my); if (my !== run) return;
+    handled[action === 'cut' ? 'cuts' : 'riffles']++; saveDeckState(); busy = false; handledCaption();
+}
+$('t-shuffle').onclick = () => handle('riffle');
+$('t-cut').onclick = () => handle('cut');
 $('t-again').onclick = () => gather();
 $('t-pick').onclick = async () => {
     if (phase !== 'draw' || busy) return; $('t-pick').disabled = true;
@@ -641,15 +663,22 @@ function openDeckView(confirmNew = false) {
     const canRenew = phase === 'ask' && !busy;
     $('t-deckview').innerHTML = `<h1 id="t-dh">The deck</h1>
      <p class="note">From the top card down, as it lies now. ${rev} of ${list.length} cards are reversed.</p>
+     ${mixPanel()}
      <p class="stats">${deckState.readings} readings · ${deckState.riffles} riffles · ${deckState.turns} packets turned · ${deckState.cuts} cuts · this deck since ${esc(since)}</p>
      <ol class="t-decklist">${list.map((d, i) => `<li${onTable.has(d) ? ' class="out"' : ''}><span class="n">${i + 1}</span><img class="${d.isReversed ? 'rev' : ''}" src="${esc(App.imageBaseUrl + d.card.img)}" alt="" loading="lazy"><span class="nm">${esc(d.card.name)}${d.isReversed ? '<small>⟲ Reversed</small>' : ''}${onTable.has(d) ? '<small class="tb">On the table</small>' : ''}</span></li>`).join('')}</ol>
      <div class="row actions">${confirmNew
             ? `<p class="note">Put all 78 cards back in their box order, all upright, and forget this deck's shuffles?</p><button class="tag" type="button" id="t-keepdeck">Keep this deck</button><button class="tag main" type="button" id="t-renew">Yes, a new deck</button>`
             : `<button class="tag" type="button" id="t-newdeck"${canRenew ? '' : ' disabled title="Finish or gather up the reading first"'}>Start a new deck</button><button class="tag main" type="button" id="t-closedeck">Close</button>`}</div>`;
     $('t-deck').hidden = false;
-    if (confirmNew) { $('t-keepdeck').onclick = () => openDeckView(); $('t-renew').onclick = () => { deckState = newDeckState(); saveDeckState(); dressMeshes(); closeDeckView(); }; }
+    if (confirmNew) { $('t-keepdeck').onclick = () => openDeckView(); $('t-renew').onclick = () => { deckState = newDeckState(); saveDeckState(); dressMeshes(); handled = { riffles: 0, cuts: 0 }; handledCaption(); closeDeckView(); }; }
     else { $('t-closedeck').onclick = closeDeckView; $('t-newdeck').onclick = () => openDeckView(true); }
     if (!confirmNew) { $('t-deckview').scrollTop = 0; $('t-deckview').focus({ preventScroll: true }); }
+}
+function mixPanel() {
+    const m = mixOf(), s = deckState.sinceRef, rev = deckState.cards.filter(d => d.isReversed).length;
+    return `<div class="t-mix"><p class="t-mixword">Mix: <strong>${m.word}</strong></p>
+     <div class="t-mixbar" role="meter" aria-label="How well the deck is mixed" aria-valuemin="1" aria-valuemax="40" aria-valuenow="${m.rs}" aria-valuetext="${m.word}, ${m.rs} rising sequences"><i style="width:${(m.fill * 100).toFixed(0)}%"></i></div>
+     <p class="t-mixfig">${m.rs} rising sequences (runs of cards still in their old order) of about 40 in a deck shuffled at random · ${s.riffles} ${s.riffles === 1 ? 'riffle' : 'riffles'} and ${s.cuts} ${s.cuts === 1 ? 'cut' : 'cuts'} since the cards were last gathered (about 8 riffles mix 78 cards fully) · ${rev} of ${deckState.cards.length} reversed</p></div>`;
 }
 function closeDeckView() { $('t-deck').hidden = true; }
 const fsb = $('t-fs'); if (!document.fullscreenEnabled) fsb.hidden = true;
@@ -719,4 +748,4 @@ toAsk(true); $('t-begin').disabled = true;
 requestAnimationFrame(frame);
 requestAnimationFrame(() => { $('t-load').classList.add('gone'); setTimeout(() => $('t-load').remove(), 900); });
 if (App.deck.length) onDeckReady(); else addEventListener('tarot:deck-ready', onDeckReady, { once: true });
-window.__table = { deck: () => deckState ? { order: deckState.cards.map(d => d.card.name + (d.isReversed ? '*' : '')), readings: deckState.readings, riffles: deckState.riffles, turns: deckState.turns, cuts: deckState.cuts } : null, get phase() { return phase; }, get picked() { return picked.length; }, get fan() { return fan.length; }, get busy() { return busy; }, cam, L: () => L };
+window.__table = { mix: () => deckState ? mixOf() : null, deck: () => deckState ? { order: deckState.cards.map(d => d.card.name + (d.isReversed ? '*' : '')), readings: deckState.readings, riffles: deckState.riffles, turns: deckState.turns, cuts: deckState.cuts } : null, get phase() { return phase; }, get picked() { return picked.length; }, get fan() { return fan.length; }, get busy() { return busy; }, cam, L: () => L };

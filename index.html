@@ -149,7 +149,7 @@
         #status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #b08a48; }
         /* the question slip */
         #t-ask { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 18px) max(16px, env(safe-area-inset-left, 0px));
-            display: flex; flex-direction: column; align-items: center; gap: 14px; }
+            display: flex; flex-direction: column; align-items: center; gap: 12px; }
         #t-slip { width: min(560px, 100%); box-sizing: border-box; padding: 12px 20px 10px; transform: rotate(-.6deg); border-radius: 2px; color: var(--t-ink);
             background: radial-gradient(ellipse at 50% 40%, #efe2c2 30%, #d8c39a 100%); box-shadow: 0 14px 30px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.5); }
         #t-slip label { display: block; text-align: center; font: 700 12px var(--t-display); letter-spacing: .24em; text-transform: uppercase; color: var(--t-ink-soft); }
@@ -196,6 +196,12 @@
             background: radial-gradient(ellipse at 50% 45%, #efe3c4 25%, #e2d0a6 70%, #cdb385 100%); border-radius: 3px; box-shadow: 0 30px 70px rgba(0,0,0,.8); font: 500 18px/1.35 var(--t-body); outline: none; }
         #t-deckview h1 { font: 700 14px var(--t-display); letter-spacing: .3em; text-transform: uppercase; text-align: center; margin: 0 0 6px; }
         #t-deckview .note { font: italic 500 16px var(--t-body); text-align: center; color: #6b4a22; margin: 0 0 4px; }
+        .t-mix { margin: 4px auto 12px; max-width: 560px; text-align: center; }
+        .t-mixword { margin: 0 0 4px; font: 600 18px var(--t-body); }
+        .t-mixword strong { font: 700 14px var(--t-display); letter-spacing: .12em; text-transform: uppercase; }
+        .t-mixbar { height: 10px; border-radius: 5px; background: rgba(90,60,24,.18); box-shadow: inset 0 1px 2px rgba(0,0,0,.25); overflow: hidden; }
+        .t-mixbar i { display: block; height: 100%; background: linear-gradient(90deg, #8d6c3c, #d9ae63); }
+        .t-mixfig { margin: 6px 0 0; font: 500 14px/1.35 var(--t-body); color: var(--t-ink-soft); font-variant-numeric: tabular-nums; }
         #t-deckview .stats { text-align: center; font: 600 14px var(--t-body); color: var(--t-ink-soft); margin: 0 0 14px; font-variant-numeric: tabular-nums; }
         .t-decklist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; }
         .t-decklist li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 3px 0; border-bottom: 1px solid rgba(107,74,34,.18); }
@@ -291,8 +297,11 @@
             <div class="row" role="radiogroup" aria-label="Spread">
                 <button class="tag" type="button" role="radio" data-n="1" style="--r:-1deg" aria-checked="false">One card</button>
                 <button class="tag" type="button" role="radio" data-n="3" style="--r:1deg" aria-checked="true">✓ Three cards</button>
-                <button class="tag" id="t-shuffle" type="button" style="--r:.8deg">↻ Shuffle more</button>
-                <button class="tag main" id="t-begin" type="button" style="--r:-.5deg">Shuffle &amp; begin ✦</button>
+            </div>
+            <div class="row">
+                <button class="tag" id="t-shuffle" type="button" style="--r:.8deg">↻ Shuffle</button>
+                <button class="tag" id="t-cut" type="button" style="--r:-.8deg">✂ Cut</button>
+                <button class="tag main" id="t-begin" type="button" style="--r:-.5deg">Begin ✦</button>
             </div>
         </div>
 
@@ -517,7 +526,7 @@
         const READING_SESSION_STORAGE_KEY = 'cosmic_tarot_reading_session_v1';
         const USER_SETTINGS_STORAGE_KEY = 'cosmic_tarot_user_settings_v1';
         const SERVER_STATE_ENDPOINT = '/api/state';
-        const APP_VERSION = '1.8.0'; // Keep in step with APP_VERSION in server.js
+        const APP_VERSION = '1.8.2'; // Keep in step with APP_VERSION in server.js
 
         // Show the page version plus the server's build (commit and time), and flag a mismatch.
         async function showAppVersion() {
@@ -1772,6 +1781,6 @@ Finish with a line starting "Advice:" giving one sentence of practical advice ab
         // App initialization is handled by the primary DOMContentLoaded listener above.
 
     </script>
-    <script type="module" src="table.js?v=1.8.0"></script>
+    <script type="module" src="table.js?v=1.8.2"></script>
 </body>
 </html>
