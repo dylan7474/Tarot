@@ -1,15 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="table-mode">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mystic Tarot - Portal of the Cosmos</title>
+    <title>Cosmic Tarot</title>
     <!-- Tailwind CSS for modern, flexible layout styling -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Tone.js for high-fidelity mystical sound generation -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <!-- Inter Font for sophisticated typography -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
     
     <script>
         tailwind.config = {
@@ -104,405 +102,200 @@
             box-shadow: 0 24px 80px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
-        .hero-orb {
-            width: min(38vw, 21rem);
-            aspect-ratio: 1;
-            border-radius: 9999px;
-            background:
-                radial-gradient(circle at 35% 28%, rgba(255,255,255,0.9), rgba(247,215,123,0.42) 12%, transparent 25%),
-                radial-gradient(circle at 62% 66%, rgba(125,211,252,0.22), transparent 32%),
-                linear-gradient(145deg, rgba(157,78,223,0.34), rgba(6,2,15,0.08));
-            border: 1px solid rgba(247, 215, 123, 0.24);
-            box-shadow: 0 0 90px rgba(157, 78, 223, 0.26), inset 0 0 60px rgba(255,255,255,0.06);
+    </style>
+
+    <style>
+        /* ===== The reading table: full screen, candlelit; paper-like controls. One dark look by design. ===== */
+        :root {
+            --t-night: #050304; --t-paper: #e8d9b5; --t-ink: #2a1b0e; --t-ink-soft: #5a3c18;
+            --t-gold: #d9ae63; --t-cream: #f6e6c4; --t-blue-ink: #25306a; --t-red-ink: #7a2418;
+            --t-display: 'Cinzel', Georgia, serif; --t-body: 'Cormorant Garamond', Georgia, serif; --t-hand: 'Caveat', 'Segoe Print', cursive;
         }
-
-        .card-back-art {
-            position: relative;
-            overflow: hidden;
-            background:
-                radial-gradient(circle at center, rgba(247, 215, 123, 0.16), transparent 24%),
-                linear-gradient(160deg, #11082c 0%, #05020d 48%, #1a0b2e 100%);
+        html.table-mode, html.table-mode body { height: 100%; overflow: hidden; background: var(--t-night); }
+        #table-app { position: fixed; inset: 0; z-index: 30; color: var(--t-cream); font-family: var(--t-body); -webkit-tap-highlight-color: transparent; }
+        #table-app[hidden] { display: none; }
+        #t-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; transition: filter .5s; }
+        #t-gl.dim { filter: brightness(.42) blur(3px); }
+        .t-fx { position: absolute; inset: 0; pointer-events: none; }
+        #t-vig { background: radial-gradient(ellipse 78% 72% at 50% 50%, transparent 46%, rgba(0,0,0,.7) 100%); }
+        #t-grain { mix-blend-mode: overlay; opacity: .14; }
+        #t-top { position: absolute; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top, 0px) + 14px) 150px 0; text-align: center; pointer-events: none; }
+        #t-caption { margin: 0; min-height: 1.2em; font: italic 500 clamp(22px, 2.4vw, 30px)/1.2 var(--t-body); text-shadow: 0 2px 10px #000, 0 0 3px #000; text-wrap: balance; }
+        #t-asked { margin: 2px 0 0; min-height: 1.15em; font: 500 clamp(19px, 1.9vw, 24px)/1.15 var(--t-hand); color: #e9d6ad; opacity: .92; text-shadow: 0 2px 8px #000; }
+        #table-app .tag { font: 700 14px/1 var(--t-display); letter-spacing: .08em; color: var(--t-ink); background: linear-gradient(170deg, #f1e5c6, #dcc99f); border: 0; border-radius: 2px;
+            padding: 12px 16px; min-height: 44px; box-shadow: 0 6px 14px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.6), inset 0 0 0 1px rgba(110,75,30,.25); cursor: pointer; transition: transform .15s, box-shadow .15s; }
+        #table-app .tag:hover { transform: translateY(-2px) rotate(var(--r, 0deg)); box-shadow: 0 10px 20px rgba(0,0,0,.6), inset 0 0 0 1px rgba(110,75,30,.35); }
+        #table-app .tag:active { transform: translateY(1px); }
+        #table-app .tag:disabled { opacity: .55; cursor: default; }
+        #table-app .tag:focus-visible, #oracle-question:focus-visible, #t-gl:focus-visible, .t-round:focus-visible, .t-pill:focus-visible, #t-menu button:focus-visible { outline: 3px solid var(--t-gold); outline-offset: 3px; }
+        #table-app .tag.main { font-size: 16px; padding: 14px 26px; background: linear-gradient(170deg, #f3dca4, #cfa560); }
+        #table-app .tag[aria-checked="false"] { opacity: .72; background: linear-gradient(170deg, #d9cba7, #c2ae84); }
+        #table-app .tag[aria-checked="true"] { box-shadow: 0 6px 14px rgba(0,0,0,.55), inset 0 0 0 2px var(--t-ink-soft); }
+        #table-app .t-round { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: rgba(10,4,10,.55); border: 1px solid rgba(217,174,99,.45); color: var(--t-gold); font-size: 20px; cursor: pointer; }
+        #t-fs { top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px); }
+        #t-corner { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); left: calc(env(safe-area-inset-left, 0px) + 10px); display: flex; gap: 8px; }
+        #t-corner .t-round { position: static; }
+        #table-app .t-pill { height: 44px; padding: 0 14px; border-radius: 22px; background: rgba(10,4,10,.55); border: 1px solid rgba(217,174,99,.45); color: var(--t-gold); font: 600 16px var(--t-body); cursor: pointer; white-space: nowrap; }
+        #table-app .t-pill[aria-pressed="true"] { background: rgba(217,174,99,.2); border-color: var(--t-gold); color: #f3dca4; }
+        #t-menu { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top, 0px) + 62px); left: calc(env(safe-area-inset-left, 0px) + 10px); width: min(300px, calc(100% - 20px)); box-sizing: border-box;
+            padding: 14px 16px; color: var(--t-ink); background: radial-gradient(ellipse at 50% 40%, #efe2c2 30%, #d8c39a 100%); border-radius: 3px; box-shadow: 0 14px 30px rgba(0,0,0,.7); display: flex; flex-direction: column; gap: 6px; }
+        #t-menu[hidden] { display: none; }
+        .t-menu-title { margin: 0 0 4px; font: 700 13px var(--t-display); letter-spacing: .24em; text-align: center; }
+        #t-menu button { text-align: left; font: 600 18px var(--t-body); color: var(--t-ink); background: rgba(255,255,255,.25); border: 1px solid rgba(110,75,30,.25); border-radius: 2px; padding: 10px 12px; min-height: 44px; cursor: pointer; }
+        #t-menu button:hover { background: rgba(255,255,255,.45); }
+        #t-menu #header-badge { float: right; color: var(--t-ink) !important; background: rgba(42,27,14,.12) !important; font-size: 12px !important; line-height: 1.4; font: 600 12px var(--t-body); padding: 2px 8px; border-radius: 10px; background: rgba(42,27,14,.12); }
+        #app-version, .t-small, #status-banner { margin: 2px 0 0; font: 500 13px/1.3 var(--t-body); color: #5a3c18; }
+        #status-banner.hidden { display: none; }
+        #status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #b08a48; }
+        /* the question slip */
+        #t-ask { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 18px) max(16px, env(safe-area-inset-left, 0px));
+            display: flex; flex-direction: column; align-items: center; gap: 14px; }
+        #t-slip { width: min(560px, 100%); box-sizing: border-box; padding: 12px 20px 10px; transform: rotate(-.6deg); border-radius: 2px; color: var(--t-ink);
+            background: radial-gradient(ellipse at 50% 40%, #efe2c2 30%, #d8c39a 100%); box-shadow: 0 14px 30px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.5); }
+        #t-slip label { display: block; text-align: center; font: 700 12px var(--t-display); letter-spacing: .24em; text-transform: uppercase; color: var(--t-ink-soft); }
+        #oracle-question { display: block; width: 100%; box-sizing: border-box; margin-top: 2px; resize: none; border: 0; background: transparent; color: var(--t-blue-ink);
+            font: 500 clamp(24px, 3vw, 30px)/1.15 var(--t-hand); text-align: center; padding: 4px 0; border-bottom: 1px dashed rgba(90,60,24,.35); }
+        #oracle-question::placeholder { color: rgba(37,48,106,.45); }
+        #table-app .row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; align-items: center; }
+        #t-bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 16px) max(16px, env(safe-area-inset-left, 0px));
+            display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+        #t-bar .row { pointer-events: auto; }
+        #t-howto { margin: 0; font: italic 500 17px var(--t-body); color: #e9d6ad; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
+        .t-hide { opacity: 0 !important; visibility: hidden; transform: translateY(12px); }
+        .t-hide, .t-hide * { pointer-events: none !important; }
+        #t-ask, #t-bar, #t-top { transition: opacity .4s, transform .4s, visibility 0s; }
+        #t-ask.t-hide, #t-bar.t-hide, #t-top.t-hide { transition: opacity .4s, transform .4s, visibility 0s .4s; }
+        /* name tags under turned cards */
+        #t-names { transition: opacity .4s; }
+        #t-names.t-dim { opacity: .15; }
+        .t-name { position: absolute; left: 0; top: 0; transform: translate(-50%, 0) rotate(var(--r, 0deg)); pointer-events: none; text-align: center; box-sizing: border-box;
+            font: 600 17px/1.1 var(--t-body); color: var(--t-ink); background: linear-gradient(170deg, #f1e5c6, #d9c59b); padding: 6px 10px 5px; border-radius: 2px; box-shadow: 0 6px 12px rgba(0,0,0,.55); }
+        .t-name small { display: block; font: 700 11px var(--t-display); letter-spacing: .1em; color: var(--t-red-ink); margin-top: 3px; }
+        /* the card being read, card by card */
+        #t-meaning { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); width: min(600px, calc(100% - 24px)); box-sizing: border-box; padding: 14px 20px 12px; color: var(--t-ink); text-align: center;
+            background: radial-gradient(ellipse at 50% 40%, #efe2c2 30%, #d8c39a 100%); border-radius: 2px; box-shadow: 0 14px 30px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.5);
+            transform: translateX(-50%) rotate(-.4deg); transition: opacity .35s, transform .35s, visibility 0s; }
+        #t-meaning.t-hide { transform: translate(-50%, 14px); transition: opacity .35s, transform .35s, visibility 0s .35s; }
+        #t-meaning .pos { font: 700 12px var(--t-display); letter-spacing: .24em; color: var(--t-ink-soft); }
+        #t-meaning h3 { margin: 2px 0 0; font: 700 clamp(19px, 2.2vw, 24px)/1.15 var(--t-display); letter-spacing: .03em; text-wrap: balance; }
+        #t-meaning .rv { font: 700 12px var(--t-display); letter-spacing: .12em; color: var(--t-red-ink); margin-top: 3px; }
+        #t-meaning .kw { font: italic 600 16px var(--t-body); color: var(--t-ink-soft); margin: 4px 0 6px; }
+        #t-meaning p { margin: 0; font: 500 clamp(17px, 1.7vw, 20px)/1.35 var(--t-body); text-wrap: pretty; }
+        #t-meaning .next { margin-top: 10px; display: flex; align-items: center; gap: 12px; justify-content: center; }
+        #t-meaning .timer { flex: 0 1 140px; height: 2px; background: rgba(90,60,24,.2); overflow: hidden; }
+        #t-meaning .timer i { display: block; height: 100%; background: var(--t-ink-soft); transform-origin: left; animation: t-fill linear forwards; }
+        @keyframes t-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        #t-meaning .tag { min-height: 40px; padding: 10px 14px; font-size: 13px; }
+        /* the report: a sheet of paper laid over the table */
+        #t-report { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+            padding: calc(env(safe-area-inset-top, 0px) + 14px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 14px) max(12px, env(safe-area-inset-left, 0px)); }
+        #t-report[hidden] { display: none; }
+        #t-sheet { position: relative; width: min(740px, 100%); max-height: 100%; overflow: auto; box-sizing: border-box; padding: 26px clamp(18px, 5vw, 46px) 22px; color: var(--t-ink);
+            background: radial-gradient(ellipse at 50% 45%, #efe3c4 25%, #e2d0a6 70%, #cdb385 100%); border-radius: 3px; transform: rotate(-.35deg);
+            box-shadow: 0 30px 70px rgba(0,0,0,.8), 0 4px 12px rgba(0,0,0,.6); font: 500 clamp(17px, 1.6vw, 20px)/1.4 var(--t-body); animation: t-lay .6s cubic-bezier(.2,.8,.3,1); outline: none; }
+        @keyframes t-lay { from { transform: translateY(40px) rotate(-2deg); opacity: 0; } }
+        #t-sheet h1 { font: 700 14px var(--t-display); letter-spacing: .3em; text-transform: uppercase; text-align: center; margin: 0 0 4px; }
+        #t-sheet .q { font: 500 clamp(22px, 2.6vw, 27px)/1.15 var(--t-hand); text-align: center; color: var(--t-blue-ink); margin: 0 0 10px; }
+        #t-sheet .tabs { display: flex; justify-content: center; gap: 6px; margin: 0 0 14px; border-bottom: 1px solid rgba(107,74,34,.35); }
+        #t-sheet .tabs button { font: 700 12px var(--t-display); letter-spacing: .16em; text-transform: uppercase; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; color: #7a5a32; padding: 10px 12px 8px; min-height: 44px; cursor: pointer; }
+        #t-sheet .tabs button[aria-selected="true"] { color: var(--t-ink); border-bottom-color: var(--t-ink); }
+        #t-sheet .verdict { font-size: 1.2em; line-height: 1.3; font-weight: 600; text-align: center; border-block: 1px solid rgba(107,74,34,.5); padding: 10px 0; margin: 0 0 16px; text-wrap: balance; }
+        #t-sheet .c { display: flex; gap: 16px; margin: 0 0 14px; align-items: flex-start; }
+        #t-sheet .c > div:last-child { min-width: 0; }
+        #t-sheet .th { flex: 0 0 clamp(52px, 9vw, 72px); padding: 3px; background: #f3ead4; box-shadow: 0 4px 9px rgba(0,0,0,.45); border-radius: 5px; }
+        #t-sheet .th.sm { flex-basis: clamp(40px, 7vw, 54px); }
+        #t-sheet .th img { display: block; width: 100%; border-radius: 3px; }
+        #t-sheet .rev img { transform: rotate(180deg); }
+        #t-sheet h2 { font: 700 13px/1.3 var(--t-display); letter-spacing: .1em; margin: 0 0 2px; }
+        #t-sheet .rv { color: var(--t-red-ink); }
+        #t-sheet p { margin: 0; }
+        #t-sheet .pd, #t-sheet .kw { font-style: italic; color: var(--t-ink-soft); margin-bottom: 2px; }
+        #t-sheet .img { font-size: .92em; color: #4a3518; margin-top: 4px; }
+        #t-sheet .cadv { font-style: italic; margin-top: 4px; }
+        #t-sheet .link { margin-top: 4px; padding: 6px 0; min-height: 36px; background: none; border: 0; color: var(--t-blue-ink); font: 600 16px var(--t-body); text-decoration: underline; cursor: pointer; }
+        #t-sheet .adv { font-style: italic; text-align: center; font-size: 1.08em; margin: 6px 0 4px; text-wrap: balance; }
+        #t-sheet .note { font: italic 500 15px var(--t-body); text-align: center; color: #6b4a22; margin: 0 0 12px; }
+        #t-sheet .md p { margin: 0 0 10px; }
+        #t-sheet .listen { display: flex; justify-content: center; margin: 0 0 12px; }
+        #t-sheet .row { margin: 6px 0 12px; }
+        #t-sheet .tag { box-shadow: 0 3px 8px rgba(0,0,0,.35), inset 0 0 0 1px rgba(110,75,30,.35); }
+        #t-sheet .actions { position: sticky; bottom: -22px; margin: 10px calc(-1 * clamp(18px, 5vw, 46px)) -22px; padding: 12px 8px 16px; background: linear-gradient(rgba(226,208,166,0), #dfcba0 35%); }
+        #t-sheet .writing { text-align: center; font: italic 500 1.15em var(--t-body); padding: 16px 0 8px; }
+        #t-sheet .writing .ink { display: block; margin: 12px auto 0; height: 2px; width: 60%; background: linear-gradient(90deg, transparent, var(--t-ink-soft), transparent); animation: t-ink 1.6s ease-in-out infinite; }
+        @keyframes t-ink { 0%, 100% { transform: scaleX(.15); opacity: .35; } 50% { transform: scaleX(1); opacity: 1; } }
+        .fadein { animation: t-fi .7s; }
+        @keyframes t-fi { from { opacity: 0; transform: translateY(6px); } }
+        #t-load { position: absolute; inset: 0; display: grid; place-items: center; background: var(--t-night); font: italic 500 24px var(--t-body); color: #cdb487; transition: opacity .8s; }
+        #t-load.gone { opacity: 0; pointer-events: none; }
+        /* the card library opens over the table */
+        #library { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: linear-gradient(135deg, #04010a 0%, #0b0621 48%, #12091f 100%); }
+        @media (max-width: 560px) {
+            #t-top { padding: calc(env(safe-area-inset-top, 0px) + 62px) 16px 0; }
+            #table-app .t-pill { font-size: 15px; padding: 0 11px; }
+            #table-app .tag { font-size: 13px; padding: 11px 13px; }
+            #table-app .tag.main { font-size: 15px; padding: 13px 22px; }
+            .t-name { font-size: 14px; padding: 5px 6px 4px; }
+            .t-name small { font-size: 9.5px; }
         }
-
-        .card-back-art::before,
-        .card-back-art::after {
-            content: "";
-            position: absolute;
-            inset: 14%;
-            border: 1px solid rgba(247, 215, 123, 0.36);
-            border-radius: 9999px;
-        }
-
-        .card-back-art::after {
-            inset: 23%;
-            border-radius: 1.1rem;
-            transform: rotate(45deg);
-            border-color: rgba(125, 211, 252, 0.28);
-        }
-
-        .constellation-mark {
-            position: relative;
-            width: 3.4rem;
-            height: 3.4rem;
-            border-radius: 9999px;
-            border: 1px solid rgba(247, 215, 123, 0.42);
-            background: radial-gradient(circle, rgba(247, 215, 123, 0.22), transparent 58%);
-            box-shadow: 0 0 32px rgba(247, 215, 123, 0.16);
-        }
-
-        .constellation-mark::before,
-        .constellation-mark::after {
-            content: "";
-            position: absolute;
-            inset: 50% auto auto 50%;
-            width: 82%;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(247,215,123,0.7), transparent);
-            transform: translate(-50%, -50%) rotate(28deg);
-        }
-
-        .constellation-mark::after { transform: translate(-50%, -50%) rotate(-62deg); }
-
-        .lux-button {
-            box-shadow: 0 16px 40px rgba(92, 51, 166, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-        }
-
-        /* 3D Flip Card Effect */
-        .card-container { perspective: 1200px; }
-        .card-inner {
-            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            transform-style: preserve-3d;
-        }
-        .card-inner.flipped { transform: rotateY(180deg); }
-        .card-front, .card-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-        .card-front { transform: rotateY(180deg); }
-
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #0c0721; }
-        ::-webkit-scrollbar-thumb { background: linear-gradient(#9d4edf, #5c33a6); border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #f7d77b; }
-
-        .deck-stack-3d {
-            box-shadow:
-                0px 1px 0px rgba(247, 215, 123, 0.3),
-                0px 2px 0px rgba(92, 51, 166, 0.35),
-                0px 3px 0px rgba(92, 51, 166, 0.3),
-                0px 4px 0px rgba(92, 51, 166, 0.25),
-                0px 6px 0px rgba(92, 51, 166, 0.2),
-                0px 18px 35px rgba(0, 0, 0, 0.55);
-        }
-
-        .manual-altar-stage {
-            background:
-                radial-gradient(circle at 50% 42%, rgba(247, 215, 123, 0.12), transparent 18rem),
-                radial-gradient(circle at 20% 25%, rgba(125, 211, 252, 0.10), transparent 18rem),
-                radial-gradient(circle at 80% 25%, rgba(245, 154, 194, 0.10), transparent 18rem),
-                linear-gradient(145deg, rgba(12, 7, 33, 0.88), rgba(6, 2, 15, 0.68));
-            box-shadow: inset 0 0 80px rgba(157, 78, 223, 0.10), 0 26px 90px rgba(0,0,0,0.32);
-        }
-
-        .manual-pile {
-            width: clamp(7.75rem, 15vw, 10.5rem);
-            height: clamp(12rem, 24vw, 16.5rem);
-            position: relative;
-            isolation: isolate;
-        }
-
-        .manual-pile::before,
-        .manual-pile::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: 1.15rem;
-            border: 1px solid rgba(247, 215, 123, 0.18);
-            background: linear-gradient(160deg, rgba(35, 21, 87, 0.8), rgba(6, 2, 15, 0.92));
-            z-index: -1;
-        }
-
-        .manual-pile::before { transform: translate(8px, 8px) rotate(1.5deg); }
-        .manual-pile::after { transform: translate(15px, 15px) rotate(3deg); opacity: 0.72; }
-
-        .manual-pile-empty::before,
-        .manual-pile-empty::after { display: none; }
-
-        .manual-pile-glow {
-            box-shadow: 0 0 0 1px rgba(247, 215, 123, 0.24), 0 28px 50px rgba(0,0,0,0.45), 0 0 42px rgba(157,78,223,0.18);
-        }
-
-        .manual-action-button {
-            min-width: 10rem;
-            border: 1px solid rgba(226, 212, 247, 0.14);
-            background: linear-gradient(145deg, rgba(35,21,87,0.92), rgba(12,7,33,0.92));
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 12px 26px rgba(0,0,0,0.22);
-        }
-
-        .manual-action-button:hover {
-            transform: translateY(-1px);
-            border-color: rgba(247, 215, 123, 0.38);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 16px 34px rgba(92,51,166,0.25);
-        }
-
-
-        .deck-reveal-ledger {
-            counter-reset: deck-position;
-        }
-
-        .deck-reveal-card {
-            counter-increment: deck-position;
-            display: grid;
-            grid-template-columns: minmax(3.5rem, 4.75rem) minmax(6rem, 8rem) minmax(0, 1fr);
-            gap: 1rem;
-            align-items: center;
-            background:
-                linear-gradient(135deg, rgba(21, 13, 58, 0.92), rgba(6, 2, 15, 0.94)),
-                radial-gradient(circle at top left, rgba(247, 215, 123, 0.18), transparent 12rem);
-            border: 1px solid rgba(226, 212, 247, 0.14);
-            border-radius: 1.25rem;
-            padding: 0.85rem;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-        }
-
-        .deck-reveal-position {
-            min-height: 100%;
-            border-radius: 1rem;
-            border: 1px solid rgba(247, 215, 123, 0.28);
-            background: rgba(6, 2, 15, 0.72);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-        }
-
-        .deck-reveal-position::after {
-            content: counter(deck-position, decimal-leading-zero);
-            color: #f7d77b;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-            font-size: clamp(1.2rem, 4vw, 2rem);
-            font-weight: 800;
-            line-height: 1;
-        }
-
-        .deck-reveal-image-frame {
-            aspect-ratio: 14 / 24;
-            background: #06020f;
-            border-radius: 0.8rem;
-            padding: 0.35rem;
-            border: 1px solid rgba(247, 215, 123, 0.26);
-        }
-
-        .deck-reveal-image-frame img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            border-radius: 0.55rem;
-            background: rgba(255, 255, 255, 0.04);
-        }
-
-        @media (max-width: 640px) {
-            .deck-reveal-card {
-                grid-template-columns: minmax(3rem, 4rem) minmax(5.25rem, 6.5rem) minmax(0, 1fr);
-                gap: 0.7rem;
-                padding: 0.7rem;
-            }
-        }
-
-        .ribbon-card {
-            box-shadow: 0 14px 26px rgba(0,0,0,0.32);
-        }
-
+        @media (prefers-reduced-motion: reduce) { #t-sheet, .fadein, #t-sheet .writing .ink { animation: none; } #table-app .tag, #t-ask, #t-bar, #t-gl { transition: none; } }
     </style>
 </head>
-<body class="text-gray-100 min-h-screen font-sans flex flex-col justify-between overflow-x-hidden">
+<body class="text-gray-100 font-sans">
 
-    <header class="border-b border-cosmic-700/50 bg-cosmic-950/80 backdrop-blur-md md:sticky md:top-0 z-40 transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 py-2 md:py-4 flex flex-col md:flex-row items-center justify-between gap-2 md:gap-4">
-            <div class="flex items-center gap-3">
-                <span class="constellation-mark flex-none hidden md:block" aria-hidden="true"></span>
-                <div class="text-center md:text-left">
-                    <h1 class="font-serif text-lg md:text-2xl font-bold tracking-widest text-cosmic-100 uppercase">Cosmic Tarot</h1>
-                    <p class="hidden md:block text-xs text-cosmic-300 tracking-wider">A Digital Portal into the Arcana & AI Insight</p>
-                    <p id="app-version" class="text-[10px] font-mono text-cosmic-300/70 tracking-wider mt-0.5" title="App version">v1.2.3</p>
-                </div>
+    <!-- ================= THE READING TABLE (full screen; drawn by table.js) ================= -->
+    <div id="table-app">
+        <canvas id="t-gl" tabindex="0" aria-label="The reading table" aria-describedby="t-fanhelp"></canvas>
+        <div id="t-vig" class="t-fx"></div>
+        <div id="t-grain" class="t-fx"></div>
+        <div id="t-top"><p id="t-caption" aria-live="polite">Lighting the candles…</p><p id="t-asked"></p></div>
+
+        <div id="t-corner">
+            <button id="t-menubtn" class="t-round" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="t-menu">☰</button>
+            <button id="t-voice" class="t-pill" type="button" aria-pressed="true" hidden>♪ Voice on</button>
+        </div>
+        <div id="t-menu" hidden>
+            <p class="t-menu-title">Cosmic Tarot</p>
+            <button type="button" id="t-library">📖 Card library</button>
+            <button type="button" id="t-setupbtn">⚙ AI setup <span id="header-badge">Checking…</span></button>
+            <p id="app-version" title="App version">v</p>
+            <p id="status-banner" class="hidden"><span id="status-dot"></span> <span id="status-text">Detecting local assets...</span></p>
+            <p id="asset-source-footer" class="t-small">Detecting tarot asset source...</p>
+            <p class="t-small">Artwork: Pamela Colman Smith (1909), public domain.</p>
+        </div>
+        <button id="t-fs" class="t-round" type="button" aria-label="Full screen" title="Full screen">⛶</button>
+
+        <div id="t-ask" class="t-hide">
+            <div id="t-slip">
+                <label for="oracle-question">Your question</label>
+                <textarea id="oracle-question" rows="2" maxlength="300" autocomplete="off" spellcheck="true" oninput="saveUserSettings()" placeholder="Type it here, or just hold it in mind"></textarea>
             </div>
-            
-            <!-- App Mode & Global Config Selector -->
-            <div class="header-actions flex items-center gap-2 md:gap-3 flex-wrap justify-center">
-                <div class="flex bg-cosmic-900 rounded-full p-1 border border-cosmic-700">
-                    <button id="btn-readings" class="px-5 py-2 rounded-full text-sm font-semibold transition-all duration-200 bg-cosmic-500 text-white shadow-lg shadow-cosmic-500/20" onclick="switchMode('readings')">
-                        🔮 Spread Reading
-                    </button>
-                    <button id="btn-explorer" class="px-5 py-2 rounded-full text-sm font-semibold text-cosmic-300 hover:text-cosmic-100 transition-all duration-200" onclick="switchMode('explorer')">
-                        📖 Deck Explorer
-                    </button>
-                </div>
-                <button id="btn-global-setup" class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-cosmic-900/80 hover:bg-cosmic-800 border border-cosmic-700 text-cosmic-100 shadow-md transition duration-200" onclick="toggleSettings()">
-                    <span>⚙️</span> AI Setup <span id="header-badge" class="text-[9px] px-2 py-0.5 rounded-full bg-cosmic-700 text-cosmic-300">Checking...</span>
-                </button>
+            <div class="row" role="radiogroup" aria-label="Spread">
+                <button class="tag" type="button" role="radio" data-n="1" style="--r:-1deg" aria-checked="false">One card</button>
+                <button class="tag" type="button" role="radio" data-n="3" style="--r:1deg" aria-checked="true">✓ Three cards</button>
+                <button class="tag main" id="t-begin" type="button" style="--r:-.5deg">Shuffle &amp; begin ✦</button>
             </div>
         </div>
-    </header>
 
-    <!-- Network / File Status Banner -->
-    <div id="status-banner" class="bg-indigo-950/60 border-b border-indigo-500/20 text-center py-1.5 px-4 text-xs font-mono tracking-wider flex items-center justify-center gap-2">
-        <span class="inline-block w-2.5 h-2.5 rounded-full bg-yellow-500 animate-pulse" id="status-dot"></span>
-        <span id="status-text">Detecting local assets...</span>
+        <div id="t-bar" class="t-hide">
+            <p id="t-howto"></p>
+            <div class="row">
+                <button class="tag" id="t-again" type="button" style="--r:-1deg">↺ Start again</button>
+                <button class="tag main" id="t-pick" type="button" style="--r:.6deg">Pick for me</button>
+                <button class="tag main" id="t-open" type="button" style="--r:.6deg" hidden>Read your cards</button>
+            </div>
+        </div>
+        <div id="t-names"></div>
+        <section id="t-meaning" class="t-hide" aria-live="polite"></section>
+        <div id="t-report" hidden><article id="t-sheet" role="dialog" aria-modal="true" aria-labelledby="t-rh" tabindex="-1"></article></div>
+        <div id="t-load">Lighting the candles…</div>
+        <p class="sr-only" id="t-fanhelp">In the fan, use the left and right arrow keys to choose a card and Enter to take it.</p>
     </div>
 
-    <!-- Main Workspace Container -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-5">
-        
-        <!-- ================= READINGS MODE CONTAINER ================= -->
-        <section id="section-readings" class="space-y-4">
-            <div id="screen-ask" class="relative text-center max-w-3xl mx-auto space-y-3 md:pt-6">
-                <div class="hero-orb absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/4 opacity-40 blur-sm pointer-events-none" aria-hidden="true"></div>
-                <h2 class="relative font-serif text-3xl md:text-4xl text-cosmic-100 tracking-wide">What would you like to ask?</h2>
-                <p class="text-sm text-cosmic-300">Type your question, choose your spread, and begin.</p>
-                
-                <!-- Astral Question Input Field -->
-                <div class="pt-2 pb-1">
-                    <label for="oracle-question" class="block text-[10px] font-mono tracking-widest text-cosmic-300 uppercase mb-2">Your question (optional)</label>
-                    <div class="relative max-w-lg mx-auto">
-                        <input type="text" id="oracle-question" autocomplete="off" oninput="saveUserSettings()" placeholder="E.g., What career moves should I initiate over the next six months?" class="w-full bg-cosmic-950/70 border border-cosmic-700/80 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cosmic-300 focus:ring-1 focus:ring-cosmic-300 placeholder-cosmic-300/60 text-center transition-all duration-300">
-                        <div class="absolute inset-0 rounded-xl pointer-events-none border border-cosmic-500/10 shadow-[0_0_15px_rgba(92,51,166,0.1)]"></div>
-                    </div>
-                </div>
-
-                <!-- Spread selection -->
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-                    <div class="flex flex-col items-center">
-                        <span class="text-[10px] font-mono tracking-widest text-cosmic-300 uppercase mb-1">Spread Selection</span>
-                        <div class="flex bg-cosmic-950 rounded-xl p-1 border border-cosmic-800">
-                            <button id="btn-spread-single" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cosmic-500 text-white transition-all duration-200" data-choice onclick="selectSpread('single')">Single Card</button>
-                            <button id="btn-spread-three" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200" data-choice onclick="selectSpread('three')">Three Cards</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="relative flex justify-center pt-3">
-                    <button id="deal-button" class="lux-button bg-gradient-to-r from-cosmic-500 via-purple-500 to-purple-400 hover:scale-105 active:scale-95 text-white font-serif font-semibold tracking-wider text-lg px-12 py-3 rounded-xl border border-white/20 transition-all duration-300 cursor-pointer" onclick="beginReading()">
-                        BEGIN
-                    </button>
-                </div>
-            </div>
-
-            <!-- Shown on the draw and report screens -->
-            <div id="screen-bar" class="hidden flex flex-col sm:flex-row items-center justify-between gap-3">
-                <p class="text-sm text-cosmic-300 text-center sm:text-left min-w-0 break-words">Your question: <strong id="reading-question" class="text-cosmic-100 font-semibold"></strong></p>
-                <button id="reset-button" class="flex-none bg-cosmic-900 hover:bg-cosmic-800 border border-aurora-gold/60 text-cosmic-100 text-sm font-semibold px-4 py-2 rounded-xl transition cursor-pointer" onclick="resetReading()">
-                    ↺ New reading
-                </button>
-            </div>
-
-            <div id="screen-draw" class="hidden space-y-3">
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
-                <p id="board-instruction" class="text-xs text-cosmic-300 font-mono tracking-widest uppercase text-center" role="status"></p>
-                <button id="pick-for-me-button" class="bg-cosmic-900 hover:bg-cosmic-800 border border-cosmic-700 text-cosmic-100 text-sm font-semibold px-4 py-2 rounded-xl transition cursor-pointer" onclick="pickForMe()">✨ Pick for me</button>
-            </div>
-
-            <!-- Reading Board Frame -->
-            <div class="glass-panel rounded-[2rem] p-3 md:p-6 backdrop-blur-xl flex flex-col justify-between items-center relative overflow-clip">
-                
-                <!-- ================= THE PHYSICAL DECK RIBBON SPREAD ================= -->
-                <div id="ribbon-spread-section" class="hidden w-full max-w-6xl bg-cosmic-900/35 border border-cosmic-800/60 rounded-[2rem] px-1 py-3 sm:px-4 text-center space-y-2 shadow-2xl shadow-black/20">
-                    <div class="space-y-1">
-                        <span id="ribbon-spread-title" class="text-xs font-mono tracking-[0.3em] text-aurora-gold uppercase">Choose your cards</span>
-                    </div>
-                    <div id="ribbon-spread-scroll" role="slider" tabindex="0" aria-label="Face-down cards. Arrow keys choose a card, Enter takes it." aria-valuemin="1" class="relative w-full h-[17.5rem] sm:h-[19rem] overflow-hidden touch-pan-y rounded-3xl bg-cosmic-950/30 border border-cosmic-800/50 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-aurora-gold">
-                        <!-- Dynamic face-down fanned cards loaded here in a gorgeous crescent arch -->
-                    </div>
-                    <p id="ribbon-selection" class="min-h-[1.5rem] text-sm text-cosmic-100 tabular-nums" role="status"></p>
-                    <p id="ribbon-spread-instruction" class="text-xs text-cosmic-300 px-2">Slide along the fan to choose a card.</p>
-                </div>
-
-                <!-- Active Spread Layout Grid -->
-                <div id="spread-layout" class="flex justify-center items-start gap-3 sm:gap-8 w-full pt-3">
-                    <!-- Dynamic Spread Slots Go Here -->
-                </div>
-
-                <details id="shuffle-tools" class="w-full max-w-6xl mt-2 relative z-10">
-                    <summary class="mx-auto w-fit cursor-pointer text-sm font-semibold text-cosmic-100 bg-cosmic-900 border border-cosmic-700 rounded-xl px-4 py-2">✂️ Shuffle or cut the deck yourself (optional)</summary>
-                <!-- ================= PHYSICAL DECK ALTAR TABLE (MANUAL MODE ONLY) ================= -->
-                <div id="altar-table" class="w-full mt-3 max-w-6xl manual-altar-stage border border-cosmic-700/40 rounded-[2rem] p-5 md:p-8  text-center space-y-6 relative z-10 overflow-hidden">
-                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-cosmic-700/30 pb-5 relative z-10">
-                        <div class="text-left space-y-1">
-                            <span class="text-[10px] font-mono tracking-[0.35em] text-aurora-gold uppercase">The Altar</span>
-                            <h3 class="font-serif text-2xl md:text-3xl text-cosmic-100">Physical Deck Simulator</h3>
-                            <p class="text-xs text-cosmic-300 max-w-2xl">Shuffle by hand: move a packet, cut the deck, turn a pile upside down, then rejoin or riffle the piles together.</p>
-                        </div>
-                        <span id="altar-status" class="self-start lg:self-center text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/20 whitespace-nowrap">Deck Reset: 78 Cards Stacked</span>
-                    </div>
-
-                    <!-- Visual Pile Displays -->
-                    <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-6 md:gap-10 py-4 md:py-8 min-h-[24rem] relative z-10">
-                        <!-- Left / Main Pile -->
-                        <div id="pile-left-container" class="flex flex-col items-center gap-4">
-                            <button id="pile-left" type="button" class="manual-pile manual-pile-glow bg-gradient-to-b from-cosmic-950 to-cosmic-900 rounded-[1.15rem] border border-cosmic-500/50 deck-stack-3d cursor-pointer flex items-center justify-center transition-all duration-300 hover:scale-[1.03] focus:outline-none focus:ring-2 focus:ring-aurora-gold/60" onclick="triggerHandShuffleTip()" aria-label="Main pile. Click to start overhand shuffle.">
-                                <div class="card-back-art absolute inset-3 rounded-xl border border-white/10 opacity-90"></div>
-                                <div class="relative z-10 text-center font-serif text-[10px] text-cosmic-300 p-3 flex flex-col items-center justify-center gap-3">
-                                    <span class="constellation-mark scale-75"></span>
-                                    <span id="pile-left-label" class="text-base font-bold text-white">Main Pile</span>
-                                    <span id="pile-left-count" class="text-[11px] font-mono tracking-widest text-aurora-gold">78 Cards</span>
-                                </div>
-                            </button>
-                            <button id="btn-invert-left" class="hidden manual-action-button text-[10px] font-mono tracking-widest uppercase px-4 py-2 rounded-xl text-cosmic-100 transition" onclick="invertPile('left')">↻ Invert Left Pile</button>
-                        </div>
-
-                        <!-- Split Action Icon / Center Slider -->
-                        <div id="altar-divider" class="flex flex-col items-center justify-center gap-4 px-2">
-                            <div class="w-20 h-20 rounded-full border border-aurora-gold/30 bg-cosmic-950/70 flex items-center justify-center shadow-[0_0_45px_rgba(247,215,123,0.12)]">
-                                <span id="altar-arrow" class="text-4xl text-cosmic-300">✦</span>
-                            </div>
-                            <div id="cut-slider-container" class="hidden w-56 flex flex-col items-center gap-2 bg-cosmic-950/70 border border-cosmic-800 rounded-2xl p-4">
-                                <label for="cut-slider" class="text-[9px] font-mono uppercase text-cosmic-300 tracking-wider">Cut Depth: <span id="cut-val" class="text-aurora-gold">50%</span></label>
-                                <input type="range" id="cut-slider" min="10" max="90" value="50" class="w-full accent-cosmic-500 bg-cosmic-950 h-1.5 rounded-lg appearance-none cursor-pointer" oninput="updateCutSliderValue()">
-                            </div>
-                        </div>
-
-                        <!-- Right Pile -->
-                        <div id="pile-right-container" class="flex flex-col items-center gap-4 opacity-50">
-                            <div id="pile-right" class="manual-pile manual-pile-empty bg-cosmic-950/35 rounded-[1.15rem] border border-dashed border-cosmic-700 flex items-center justify-center transition-all duration-300">
-                                <div class="text-center font-serif text-[10px] text-cosmic-300 p-3 flex flex-col items-center justify-center gap-3">
-                                    <span class="text-4xl opacity-60">☉</span>
-                                    <span id="pile-right-label" class="text-base font-bold text-slate-500">Empty</span>
-                                    <span id="pile-right-count" class="text-[11px] font-mono tracking-widest">0 Cards</span>
-                                </div>
-                            </div>
-                            <button id="btn-invert-right" class="hidden manual-action-button text-[10px] font-mono tracking-widest uppercase px-4 py-2 rounded-xl text-cosmic-100 transition" onclick="invertPile('right')">↻ Invert Right Pile</button>
-                        </div>
-                    </div>
-
-                    <!-- Tactical Altar Controls -->
-                    <div id="altar-controls" class="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3 bg-cosmic-950/45 p-4 rounded-2xl border border-cosmic-800/60 relative z-10">
-                        <button id="btn-overhand" class="manual-action-button px-4 py-3 rounded-xl text-xs font-mono font-bold text-cosmic-100 transition" onclick="triggerOverhandShuffle()">👋 Overhand Packet</button>
-                        <button id="btn-cut-deck" class="manual-action-button px-4 py-3 rounded-xl text-xs font-mono font-bold text-cosmic-100 transition" onclick="triggerCutDeck()">✂️ Cut Deck</button>
-                        <button id="btn-rejoin-cut" class="hidden px-4 py-3 rounded-xl text-xs font-mono font-bold bg-yellow-500/10 border border-yellow-500/30 hover:bg-yellow-500/20 text-yellow-300 transition" onclick="triggerRejoinCut()">🔗 Complete Cut</button>
-                        <button id="btn-riffle-merge" class="hidden px-4 py-3 rounded-xl text-xs font-mono font-bold bg-gradient-to-r from-cosmic-500 to-indigo-600 border border-cosmic-300/40 hover:from-cosmic-600 text-white transition" onclick="triggerRiffleShuffle()">⚡ Riffle Merge</button>
-                        <button id="btn-reveal-deck" class="manual-action-button px-4 py-3 rounded-xl text-xs font-mono font-bold text-cosmic-100 transition" onclick="revealPhysicalDeck()">👁️ Reveal Deck</button>
-                        <button id="btn-reset-deck" class="px-4 py-3 rounded-xl text-xs font-mono font-bold bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 text-rose-200 transition" onclick="resetPhysicalDeck()">♻️ Start picks again</button>
-                    </div>
-
-                    <p class="text-[11px] text-cosmic-300 font-mono tracking-widest uppercase" id="altar-instruction">
-                        Shuffle using Overhand, or Cut & Invert to set the alignment before dealing.
-                    </p>
-                </div>
-                </details>
-
-                <!-- Mystical background circle -->
-                <div class="absolute -bottom-48 w-96 h-96 bg-cosmic-500/5 rounded-full blur-3xl pointer-events-none"></div>
-            </div>
-
-            </div><!-- /screen-draw -->
-
-            <!-- Report screen -->
-            <div id="reading-console" class="hidden space-y-4">
-                <section id="report-verdict" class="[overflow-wrap:anywhere] min-w-0 border border-aurora-gold/70 bg-cosmic-950/80 rounded-2xl p-4 md:p-5" aria-live="polite"></section>
-                <div id="report-cards" class="grid grid-cols-1 gap-4 [overflow-wrap:anywhere]"></div>
-            </div>
-        </section>
-
-        <!-- ================= EXPLORER MODE CONTAINER ================= -->
-        <section id="section-explorer" class="hidden space-y-8">
+    <!-- ================= CARD LIBRARY (opens over the table) ================= -->
+    <main id="library" class="hidden">
+        <div class="max-w-7xl w-full mx-auto px-4 py-5">
+        <button type="button" class="mb-5 px-4 py-2 rounded-full text-sm font-semibold bg-cosmic-900/80 hover:bg-cosmic-800 border border-cosmic-700 text-cosmic-100" onclick="switchMode('readings')">← Back to the table</button>
+        <section id="section-explorer" class="space-y-8">
             <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
                 <div>
                     <h2 class="font-serif text-3xl text-cosmic-100">Deck Encyclopedia</h2>
@@ -532,7 +325,7 @@
                 <!-- Dynamic cards injected here -->
             </div>
         </section>
-
+        </div>
     </main>
 
     <!-- ================= GLOBAL AI SETTINGS MODAL ================= -->
@@ -692,51 +485,18 @@
         </div>
     </div>
 
-
-    <!-- ================= PHYSICAL DECK INSPECTION MODAL ================= -->
-    <div id="deck-reveal-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm hidden transition-opacity duration-300 opacity-0">
-        <div class="bg-cosmic-900 border border-cosmic-700 max-w-7xl w-full rounded-2xl overflow-hidden shadow-2xl relative transform scale-95 transition-transform duration-300 max-h-[94vh] flex flex-col">
-            <button class="absolute top-4 right-4 text-cosmic-300 hover:text-white text-3xl focus:outline-none z-10 w-10 h-10 bg-cosmic-950/80 rounded-full flex items-center justify-center border border-cosmic-700/50" onclick="closeDeckReveal()">
-                &times;
-            </button>
-            <div class="p-6 md:p-8 border-b border-cosmic-800 pr-16">
-                <span class="text-[10px] font-mono tracking-[0.35em] text-aurora-gold uppercase">Deck Inspection</span>
-                <h3 class="font-serif text-3xl text-cosmic-100 mt-1">Revealed Physical Deck</h3>
-                <p id="deck-reveal-summary" class="text-xs text-cosmic-300 mt-2">Inspect the current perpetual deck order from top to bottom.</p>
-                <p class="text-[11px] text-cosmic-300/80 mt-3">The golden ledger number is the exact physical position: 01 is the next card to be drawn, then the order descends row by row.</p>
-            </div>
-            <div id="deck-reveal-grid" class="deck-reveal-ledger p-4 md:p-6 overflow-y-auto space-y-3">
-                <!-- Current physical deck cards are rendered here. -->
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="border-t border-cosmic-700/30 bg-cosmic-950/90 py-6 text-center text-xs text-cosmic-300">
-        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
-            <p>© 2026 Cosmic Tarot. Built with PAMELA COLMAN SMITH's Public Domain artwork (1909).</p>
-            <p id="asset-source-footer">Detecting tarot asset source...</p>
-        </div>
-    </footer>
-
-    <!-- ================= JAVASCRIPT APPLICATION CODE ================= -->
     <script>
         // Global State & Config
         let deck = [];
         let activeMode = 'readings';
-        let currentSpread = 'single';
+        let currentSpread = 'three';
         let drawnCards = [];
 
-        // Dynamic Physical Simulator State Variables
-        let physicalDeck = [];         // Active deck of 78 cards: array of { cardObj, isReversed: bool }
-        let cutPiles = null;           // When cut: { left: [], right: [] }
-        let manualActionMode = null;   // When set, ribbon clicks choose shuffle/cut points instead of drawing
-        let manualDeckPrepared = false; // Manual readings require a shuffle/cut action before card selection opens
         const PHYSICAL_DECK_STORAGE_KEY = 'cosmic_tarot_physical_deck_v1';
         const READING_SESSION_STORAGE_KEY = 'cosmic_tarot_reading_session_v1';
         const USER_SETTINGS_STORAGE_KEY = 'cosmic_tarot_user_settings_v1';
         const SERVER_STATE_ENDPOINT = '/api/state';
-        const APP_VERSION = '1.6.0'; // Keep in step with APP_VERSION in server.js
+        const APP_VERSION = '1.7.0'; // Keep in step with APP_VERSION in server.js
 
         // Show the page version plus the server's build (commit and time), and flag a mismatch.
         async function showAppVersion() {
@@ -768,13 +528,7 @@
         let openrouterModel = DEFAULT_OPENROUTER_MODEL;
         let openrouterKeySetOnServer = false; // OpenRouter is server mode only
         let openrouterModelsLoaded = false;
-        let ribbonSelection = null; // Index of the raised card in the fan
-        let ribbonTakenAt = 0; // Stops a double-click from taking two cards
-
-        // One screen at a time: 'ask', 'draw' or 'report'.
-        let currentScreen = 'ask';
         let readingQuestion = '';
-        let revealTimer = null;
         const aiReading = { status: 'idle', text: '', error: '' };
         let aiRequestId = 0; // Bumped for every request and cancel, so late replies are ignored
 
@@ -1278,61 +1032,6 @@
         
         let imageBaseUrl = '/assets/cards/'; // Defaults to server-owned cached assets
 
-        // Tone Synth Sound Engine setup
-        let synth;
-        let noiseSynth;
-
-        function initSound() {
-            if (!synth) {
-                // Route through a single volume control node to prevent double-output routing
-                const vol = new Tone.Volume(-15).toDestination();
-
-                // Mystical bell sound with 0 sustain and a quick decay/release for brief chiming
-                synth = new Tone.FMSynth({
-                    harmonicity: 3.5,
-                    modulationIndex: 10,
-                    oscillator: { type: 'sine' },
-                    envelope: { attack: 0.01, decay: 0.6, sustain: 0, release: 0.8 },
-                    modulation: { type: 'triangle' },
-                    modulationEnvelope: { attack: 0.01, decay: 0.4, sustain: 0, release: 0.6 }
-                }).connect(vol);
-            }
-
-            if (!noiseSynth) {
-                // Tactical noise synthesizer for mimicking physical paper handling & rustling card swaps
-                noiseSynth = new Tone.NoiseSynth({
-                    noise: { type: 'pink' },
-                    envelope: { attack: 0.02, decay: 0.12, sustain: 0.0, release: 0.15 }
-                }).toDestination();
-                const noiseVol = new Tone.Volume(-25).toDestination();
-                noiseSynth.connect(noiseVol);
-            }
-        }
-
-        // Play musical chime on flip / load
-        function playChime(freq = "C5") {
-            try {
-                if (window.Tone && Tone.context.state === 'running') {
-                    // Trigger with a snappy eighth note ("8n") for a short, beautiful response
-                    synth.triggerAttackRelease(freq, "8n");
-                }
-            } catch (err) {
-                console.log("Audio not allowed / initialized yet.");
-            }
-        }
-
-        // Play tactile card swipe / rustle sound
-        function playRustle() {
-            try {
-                if (window.Tone && Tone.context.state === 'running' && noiseSynth) {
-                    noiseSynth.triggerAttackRelease("16n");
-                }
-            } catch (err) {
-                console.log("Friction audio error");
-            }
-        }
-
-
         function sentenceFromList(items, fallback) {
             const values = Array.isArray(items) ? items.map(item => String(item).trim()).filter(Boolean) : [];
             if (!values.length) return fallback;
@@ -1461,75 +1160,18 @@
 
             // The connection bar is only worth showing when something is not as expected.
             document.getElementById('status-banner').classList.toggle('hidden', statusText.innerText.startsWith('Active Connection'));
-
-            // Populates the primary arrays with valid data
-            initializePhysicalDeck();
-            updateSpreadButtons();
             switchMode(activeMode, false);
-            setupSpreadBoard();
-            restoreReadingSessionState();
             setExplorerCategoryButton(selectedCategory);
             filterDeck(false);
+            window.dispatchEvent(new Event('tarot:deck-ready'));
         }
 
-        // 2. View Switching Setup
+        // The table is the app; the card library opens over it.
         function switchMode(mode, save = true) {
-            activeMode = mode;
-            const readingsSection = document.getElementById('section-readings');
-            const explorerSection = document.getElementById('section-explorer');
-            const btnReadings = document.getElementById('btn-readings');
-            const btnExplorer = document.getElementById('btn-explorer');
-
-            if (mode === 'readings') {
-                readingsSection.classList.remove('hidden');
-                explorerSection.classList.add('hidden');
-                
-                btnReadings.className = "px-5 py-2 rounded-full text-sm font-semibold bg-cosmic-500 text-white shadow-lg shadow-cosmic-500/20 transition-all duration-200";
-                btnExplorer.className = "px-5 py-2 rounded-full text-sm font-semibold text-cosmic-300 hover:text-cosmic-100 transition-all duration-200";
-            } else {
-                readingsSection.classList.add('hidden');
-                explorerSection.classList.remove('hidden');
-
-                btnReadings.className = "px-5 py-2 rounded-full text-sm font-semibold text-cosmic-300 hover:text-cosmic-100 transition-all duration-200";
-                btnExplorer.className = "px-5 py-2 rounded-full text-sm font-semibold bg-cosmic-500 text-white shadow-lg shadow-cosmic-500/20 transition-all duration-200";
-            }
-
+            activeMode = mode === 'explorer' ? 'explorer' : 'readings';
+            document.getElementById('library').classList.toggle('hidden', activeMode !== 'explorer');
+            document.getElementById('table-app').hidden = activeMode === 'explorer';
             if (save) saveUserSettings();
-        }
-
-        // ================= PHYSICAL SIMULATOR DECK LOGIC =================
-
-        // Initializing the 78 card state stack from persistent browser storage when available.
-        function initializePhysicalDeck() {
-            if (deck.length === 0) return;
-            if (!loadStoredPhysicalDeck()) {
-                physicalDeck = createFreshPhysicalDeck();
-                savePhysicalDeckState();
-            }
-            cutPiles = null;
-            manualActionMode = null;
-            updateAltarView();
-            renderRibbonSpread();
-        }
-
-        function createFreshPhysicalDeck() {
-            return deck.map(card => ({
-                card: card,
-                isReversed: false
-            }));
-        }
-
-        function savePhysicalDeckState() {
-            if (deck.length === 0) return;
-            const payload = {
-                cards: physicalDeck.map(cardState => ({
-                    name: cardState.card.name,
-                    isReversed: cardState.isReversed
-                })),
-                manualDeckPrepared: manualDeckPrepared
-            };
-            localStorage.setItem(PHYSICAL_DECK_STORAGE_KEY, JSON.stringify(payload));
-            persistStateToServer();
         }
 
         function serializeDrawnCards() {
@@ -1577,906 +1219,42 @@
             persistStateToServer();
         }
 
-        // Brings back an unfinished or finished reading after a reload. It never calls the AI.
-        function restoreReadingSessionState() {
+        // A finished reading saved before a reload, for the table to lay out again. It never calls the AI.
+        function getStoredFinishedReading() {
             const payload = getStoredReadingSessionPayload();
-            if (!payload || deck.length === 0) return false;
-
-            try {
-                if (!Object.prototype.hasOwnProperty.call(SPREADS, payload.currentSpread)) return false;
-                const storedCards = Array.isArray(payload.drawnCards) ? payload.drawnCards : [];
-                const matches = storedCards.slice(0, SPREADS[payload.currentSpread].length).map(storedCard => {
-                    const card = storedCard && storedCard.name && deck.find(item => item.name === storedCard.name);
-                    return card ? { card, isReversed: Boolean(storedCard.isReversed) } : undefined;
-                });
-                if (!matches.some(Boolean)) return false;
-
-                // The saved reading decides the spread and draw method, whatever the settings now say.
-                currentSpread = payload.currentSpread;
-                updateSpreadButtons();
-                setupSpreadBoard();
-                readingQuestion = typeof payload.readingQuestion === 'string'
-                    ? payload.readingQuestion
-                    : document.getElementById('oracle-question').value.trim();
-
-                matches.forEach((draw, index) => {
-                    if (!draw) return;
-                    drawnCards[index] = draw;
-                    paintCardFace(index);
-                    document.getElementById(`card-inner-${index}`).classList.add('flipped');
-                    showSlotName(index);
-                });
-
-                if (matches.filter(Boolean).length === SPREADS[currentSpread].length) {
-                    if (payload.aiReadingText) {
-                        aiReading.status = 'ok';
-                        aiReading.text = payload.aiReadingText;
-                    }
-                    revealOracleInterpretation();
-                } else {
-                    showScreen('draw');
-                    setBoardInstruction('Your unfinished reading has been restored. Continue when you are ready.');
-                    updateAltarView();
-                    renderRibbonSpread();
-                }
-                return true;
-            } catch (error) {
-                console.warn('Stored reading session could not be restored. Clearing interrupted reading state.', error);
+            if (!payload || deck.length === 0 || !Object.prototype.hasOwnProperty.call(SPREADS, payload.currentSpread)) return null;
+            const stored = Array.isArray(payload.drawnCards) ? payload.drawnCards : [];
+            const draws = stored.slice(0, SPREADS[payload.currentSpread].length).map(item => {
+                const card = item && item.name && deck.find(entry => entry.name === item.name);
+                return card ? { card, isReversed: Boolean(item.isReversed) } : null;
+            });
+            if (draws.length !== SPREADS[payload.currentSpread].length || draws.some(draw => !draw)) {
+                // An unfinished reading is not kept: the table starts afresh.
                 localStorage.removeItem(READING_SESSION_STORAGE_KEY);
                 persistStateToServer();
-                return false;
+                return null;
             }
+            currentSpread = payload.currentSpread;
+            drawnCards = draws;
+            readingQuestion = typeof payload.readingQuestion === 'string' ? payload.readingQuestion : '';
+            Object.assign(aiReading, payload.aiReadingText ? { status: 'ok', text: payload.aiReadingText, error: '' } : { status: 'idle', text: '', error: '' });
+            return { spread: currentSpread, question: readingQuestion, draws };
         }
 
-        function loadStoredPhysicalDeck() {
-            const stored = localStorage.getItem(PHYSICAL_DECK_STORAGE_KEY);
-            if (!stored) return false;
-
-            try {
-                const payload = JSON.parse(stored);
-                const storedCards = Array.isArray(payload.cards) ? payload.cards : [];
-                const rebuiltDeck = storedCards
-                    .map(storedCard => {
-                        const matchingCard = deck.find(card => card.name === storedCard.name);
-                        if (!matchingCard) return null;
-                        return {
-                            card: matchingCard,
-                            isReversed: Boolean(storedCard.isReversed)
-                        };
-                    })
-                    .filter(Boolean);
-
-                if (rebuiltDeck.length > deck.length) return false;
-
-                physicalDeck = rebuiltDeck;
-                manualDeckPrepared = Boolean(payload.manualDeckPrepared) || rebuiltDeck.length < deck.length;
-                return true;
-            } catch (error) {
-                console.warn('Stored physical deck could not be restored. Resetting to a fresh deck.', error);
-                localStorage.removeItem(PHYSICAL_DECK_STORAGE_KEY);
-                persistStateToServer();
-                return false;
-            }
-        }
-
-        function resetPhysicalDeck() {
-            if (deck.length === 0) return;
-            drawnCards = [];
-            localStorage.removeItem(READING_SESSION_STORAGE_KEY);
-            prepareFreshDeck();
-            setupSpreadBoard();
-            savePhysicalDeckState();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            playChime("C4");
-        }
-
-        function renderRibbonSpread() {
-            const ribbonSection = document.getElementById('ribbon-spread-section');
-            const ribbonScroll = document.getElementById('ribbon-spread-scroll');
-            
-            if (deck.length === 0) return;
-
-            // Find next vacant slot
-            const hasVacantSlots = SPREADS[currentSpread].some((_, idx) => drawnCards[idx] === undefined);
-            
-            // Render only in whole manual mode with space left on board
-            const shouldShowRibbon = physicalDeck.length > 0
-                && (manualActionMode !== null || (manualDeckPrepared && cutPiles === null && hasVacantSlots));
-            if (shouldShowRibbon) {
-                ribbonSection.classList.remove('hidden');
-            } else {
-                ribbonSection.classList.add('hidden');
-                return;
-            }
-
-            const ribbonTitle = document.getElementById('ribbon-spread-title');
-            const ribbonInstruction = document.getElementById('ribbon-spread-instruction');
-            if (manualActionMode === 'overhand') {
-                ribbonTitle.innerText = "Choose a packet to move";
-                ribbonInstruction.innerText = "Click the last card of the packet you want to lift (or slide to it and let go). It drops behind the rest of the deck.";
-            } else if (manualActionMode === 'cut') {
-                ribbonTitle.innerText = "Choose where to cut";
-                ribbonInstruction.innerText = "Click where your left-hand pile should end (or slide there and let go). The rest become the right-hand pile.";
-            } else {
-                ribbonTitle.innerText = "Choose your cards";
-                ribbonInstruction.innerText = "Click the raised card to take it. On a touch screen, slide along the fan and lift your finger to take the raised card.";
-            }
-
-            ribbonScroll.innerHTML = '';
-            ribbonSelection = null;
-
-            physicalDeck.forEach(() => {
-                const cardEl = document.createElement('div');
-                cardEl.className = "ribbon-card absolute left-0 top-0 rounded-lg border border-aurora-gold/30 bg-gradient-to-b from-cosmic-950 to-cosmic-900 transition-transform duration-150 motion-reduce:transition-none pointer-events-none";
-                cardEl.setAttribute('aria-hidden', 'true');
-                cardEl.innerHTML = `
-                    <div class="card-back-art w-full h-full rounded-md flex items-center justify-center">
-                        <span class="constellation-mark scale-50"></span>
-                    </div>
-                `;
-                ribbonScroll.appendChild(cardEl);
-            });
-            setUpRibbonControls(ribbonScroll);
-            paintRibbon();
-        }
-
-        // ================= MAGNIFYING FAN =================
-        // The card under the finger or pointer rises and grows. Clicking, or lifting the finger, takes it.
-        function ribbonCardWidth(fanWidth) {
-            return fanWidth < 600 ? 54 : 74;
-        }
-
-        function paintRibbon() {
-            const fan = document.getElementById('ribbon-spread-scroll');
-            const cards = fan.querySelectorAll('.ribbon-card');
-            const fanWidth = fan.clientWidth;
-            const phone = fanWidth < 600;
-            const width = ribbonCardWidth(fanWidth);
-            const height = width * 1.65;
-            const total = cards.length;
-
-            // A hidden fan has no width yet; the resize observer paints it when it appears.
-            if (fanWidth) cards.forEach((cardEl, index) => {
-                const position = total > 1 ? index / (total - 1) : 0.5;
-                const distance = ribbonSelection === null ? null : index - ribbonSelection;
-                const selected = distance === 0;
-                // Neighbours move aside to make room around the selected card.
-                const push = distance === null || selected ? 0
-                    : Math.sign(distance) * (phone ? 24 : 38) * Math.max(0, 1 - (Math.abs(distance) - 1) / 14);
-                const left = 12 + position * (fanWidth - 24 - width) + push;
-                const top = (phone ? 110 : 140) + Math.pow(position - 0.5, 2) * 160;
-                const scale = phone ? 1.5 : 1.6;
-                // The raised card is held in far enough to stay whole at either end of the fan.
-                const overhang = selected ? width * (scale - 1) / 2 : 0;
-                Object.assign(cardEl.style, {
-                    width: `${width}px`,
-                    height: `${height}px`,
-                    left: `${Math.max(2 + overhang, Math.min(fanWidth - width - 4 - overhang, left))}px`,
-                    top: `${top}px`,
-                    zIndex: selected ? 200 : index,
-                    transform: selected ? `translateY(-${phone ? 80 : 100}px) scale(${scale})` : `rotate(${(position - 0.5) * 34}deg)`,
-                    borderWidth: selected ? '3px' : '1px',
-                    borderColor: selected ? '#f7d77b' : ''
-                });
-            });
-            describeRibbonSelection(fan, total);
-        }
-
-        function describeRibbonSelection(fan, total) {
-            const chosen = ribbonSelection !== null;
-            const number = chosen ? ribbonSelection + 1 : 0;
-            let text = '';
-            if (chosen) {
-                // The packet or left pile can never be the whole deck.
-                if (manualActionMode === 'overhand') text = `Packet: top ${Math.min(number, total - 1)} cards`;
-                else if (manualActionMode === 'cut') text = `Cut after card ${Math.min(number, total - 1)} of ${total}`;
-                else text = `Card ${number} of ${total}`;
-            }
-            document.getElementById('ribbon-selection').innerText = text;
-            fan.setAttribute('aria-valuemax', total);
-            fan.setAttribute('aria-valuenow', chosen ? number : 1);
-            fan.setAttribute('aria-valuetext', text || 'No card raised');
-        }
-
-        function selectRibbonCard(index) {
-            const next = index === null ? null : Math.max(0, Math.min(physicalDeck.length - 1, index));
-            if (next === ribbonSelection) return;
-            ribbonSelection = next;
-            paintRibbon();
-        }
-
-        function stepRibbonSelection(step) {
-            if (Math.abs(step) >= 100) { // Home and End jump to either end of the fan
-                selectRibbonCard(step < 0 ? 0 : physicalDeck.length - 1);
-                return;
-            }
-            selectRibbonCard(ribbonSelection === null ? Math.floor(physicalDeck.length / 2) : ribbonSelection + step);
-        }
-
-        function takeRibbonSelection() {
-            if (ribbonSelection === null || Date.now() - ribbonTakenAt < 500) return;
-            ribbonTakenAt = Date.now();
-            handleRibbonCardClick(ribbonSelection);
-        }
-
-        // Added once; the cards inside the fan are replaced on every render.
-        function setUpRibbonControls(fan) {
-            if (fan.dataset.ready) return;
-            fan.dataset.ready = 'true';
-            let pressedPointer = null;
-            const selectUnderPointer = event => {
-                const bounds = fan.getBoundingClientRect();
-                const width = ribbonCardWidth(bounds.width);
-                const position = (event.clientX - bounds.left - 12 - width / 2) / (bounds.width - 24 - width);
-                selectRibbonCard(Math.round(Math.max(0, Math.min(1, position)) * (physicalDeck.length - 1)));
-            };
-            const isInside = event => {
-                const bounds = fan.getBoundingClientRect();
-                return event.clientX >= bounds.left && event.clientX <= bounds.right
-                    && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
-            };
-            // Taking a card redraws the page. Without this, the browser then sends the same tap as a
-            // click to whatever has moved under the finger.
-            fan.addEventListener('touchend', event => {
-                if (event.cancelable) event.preventDefault();
-            }, { passive: false });
-            fan.addEventListener('pointerdown', event => {
-                if (event.button !== 0 || !event.isPrimary) return;
-                pressedPointer = event.pointerId;
-                fan.setPointerCapture(event.pointerId);
-                selectUnderPointer(event);
-            });
-            fan.addEventListener('pointermove', event => {
-                if (event.pointerId === pressedPointer || (event.pointerType === 'mouse' && pressedPointer === null)) selectUnderPointer(event);
-            });
-            fan.addEventListener('pointerup', event => {
-                if (event.pointerId !== pressedPointer) return;
-                pressedPointer = null;
-                // Sliding off the fan before letting go changes your mind.
-                if (isInside(event)) takeRibbonSelection();
-                else selectRibbonCard(null);
-            });
-            // The browser cancels the press when the finger scrolls the page: take nothing.
-            fan.addEventListener('pointercancel', () => {
-                pressedPointer = null;
-                selectRibbonCard(null);
-            });
-            fan.addEventListener('pointerleave', event => {
-                if (pressedPointer === null && event.pointerType === 'mouse') selectRibbonCard(null);
-            });
-            fan.addEventListener('keydown', event => {
-                const steps = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, Home: -100, End: 100 };
-                if (event.key in steps) {
-                    event.preventDefault();
-                    stepRibbonSelection(steps[event.key]);
-                } else if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    takeRibbonSelection();
-                }
-            });
-            new ResizeObserver(() => paintRibbon()).observe(fan);
-        }
-
-        function handleRibbonCardClick(index) {
-            if (manualActionMode === 'overhand') {
-                completeOverhandShuffleAt(index);
-                return;
-            }
-            if (manualActionMode === 'cut') {
-                completeCutDeckAt(index);
-                return;
-            }
-            drawCardFromRibbon(index);
-        }
-
-        // Draw specific fanned card from hand selection ribbon spread
-        function drawCardFromRibbon(index) {
-            if (cutPiles !== null) {
-                alert("Please reassemble or riffle merge your cut piles on the Altar before drawing cards!");
-                return;
-            }
-
-            // Find next vacant slot index sequentially
-            const vacantSlotIndex = SPREADS[currentSpread].findIndex((_, idx) => drawnCards[idx] === undefined);
-            if (vacantSlotIndex === -1) {
-                alert("All active spread slots are already filled!");
-                return;
-            }
-
-            playRustle();
-            playChime("G5");
-
-            // Extract the chosen card out of its exact fanned offset position
-            const drawnCardState = physicalDeck.splice(index, 1)[0];
-            drawnCards[vacantSlotIndex] = drawnCardState;
-            savePhysicalDeckState();
-            saveReadingSessionState();
-
-            // Paint visual artwork coordinates to board slot
-            const cardImgEl = document.getElementById(`card-front-img-${vacantSlotIndex}`);
-            cardImgEl.src = `${imageBaseUrl}${drawnCardState.card.img}`;
-            
-            if (drawnCardState.isReversed) {
-                cardImgEl.style.transform = 'rotate(180deg)';
-            } else {
-                cardImgEl.style.transform = 'none';
-            }
-
-            // Reveal/flip visual selection
-            flipCardAtSlot(vacantSlotIndex);
-            
-            // Update physical states
-            updateAltarView();
-            renderRibbonSpread();
-        }
-
-        // Synchronize HTML with physical deck state transitions
-        function updateAltarView() {
-            const pLeft = document.getElementById('pile-left');
-            const pLeftCount = document.getElementById('pile-left-count');
-            const pLeftLabel = document.getElementById('pile-left-label');
-            const pLeftContainer = document.getElementById('pile-left-container');
-            const btnInvLeft = document.getElementById('btn-invert-left');
-
-            const pRight = document.getElementById('pile-right');
-            const pRightCount = document.getElementById('pile-right-count');
-            const pRightLabel = document.getElementById('pile-right-label');
-            const pRightContainer = document.getElementById('pile-right-container');
-            const btnInvRight = document.getElementById('btn-invert-right');
-
-            const slider = document.getElementById('cut-slider-container');
-            const btnOverhand = document.getElementById('btn-overhand');
-            const btnCut = document.getElementById('btn-cut-deck');
-            const btnRejoin = document.getElementById('btn-rejoin-cut');
-            const btnRiffle = document.getElementById('btn-riffle-merge');
-
-            const statusText = document.getElementById('altar-status');
-            const instruction = document.getElementById('altar-instruction');
-
-            // Default State: Deck is intact/rejoined
-            if (cutPiles === null) {
-                pLeftCount.innerText = `${physicalDeck.length} Cards`;
-                pLeftLabel.innerText = physicalDeck.length > 0 ? "Main Pile" : "Fully Dealt";
-                pLeftContainer.classList.remove('opacity-50');
-                btnInvLeft.classList.add('hidden');
-
-                pRightCount.innerText = "0 Cards";
-                pRightLabel.innerText = "Empty";
-                pRightContainer.classList.add('opacity-50');
-                pRight.className = "manual-pile manual-pile-empty bg-cosmic-950/35 rounded-[1.15rem] border border-dashed border-cosmic-700 flex items-center justify-center transition-all duration-300";
-                btnInvRight.classList.add('hidden');
-
-                slider.classList.add('hidden');
-                btnOverhand.classList.remove('hidden');
-                btnCut.classList.remove('hidden');
-                btnRejoin.classList.add('hidden');
-                btnRiffle.classList.add('hidden');
-
-                if (physicalDeck.length === 78) {
-                    statusText.innerText = "78 cards in the deck";
-                    statusText.className = "text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20";
-                    instruction.innerText = "Optional: move a packet or cut the deck, then pick from the spread above.";
-                } else if (physicalDeck.length === 0) {
-                    statusText.innerText = "Altar Cleared: All cards drawn";
-                    statusText.className = "text-[10px] font-mono text-rose-400 bg-rose-500/10 px-2.5 py-1 rounded-full border border-rose-500/20";
-                    instruction.innerText = "The oracle is reading your alignment. Use Start picks again for a freshly shuffled deck.";
-                } else {
-                    statusText.innerText = `Intact Stack: ${physicalDeck.length} Cards remaining`;
-                    statusText.className = "text-[10px] font-mono text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded-full border border-purple-500/20";
-                    instruction.innerText = "Pick your next card from the spread above.";
-                }
-            } 
-            // Cut State: Deck split in two halves
-            else {
-                pLeftCount.innerText = `${cutPiles.left.length} Cards`;
-                pLeftLabel.innerText = "Left Pile";
-                pLeftContainer.classList.remove('opacity-50');
-                btnInvLeft.classList.remove('hidden');
-
-                pRightCount.innerText = `${cutPiles.right.length} Cards`;
-                pRightLabel.innerText = "Right Pile";
-                pRightContainer.classList.remove('opacity-50');
-                pRight.className = "manual-pile manual-pile-glow bg-gradient-to-b from-cosmic-950 to-cosmic-900 rounded-[1.15rem] border border-cosmic-500/50 deck-stack-3d flex items-center justify-center transition-all duration-300";
-                btnInvRight.classList.remove('hidden');
-
-                slider.classList.remove('hidden');
-                btnOverhand.classList.add('hidden');
-                btnCut.classList.add('hidden');
-                btnRejoin.classList.remove('hidden');
-                btnRiffle.classList.remove('hidden');
-
-                statusText.innerText = `Deck split: Left (${cutPiles.left.length}) | Right (${cutPiles.right.length})`;
-                statusText.className = "text-[10px] font-mono text-yellow-400 bg-yellow-500/10 px-2.5 py-1 rounded-full border border-yellow-500/20";
-                instruction.innerText = "Invert any pile to reverse cards, then trigger Riffle Merge to interleave them!";
-            }
-        }
-
-        // Handle Overhand Shuffle Protocol
-        function triggerOverhandShuffle() {
-            if (physicalDeck.length < 2 || cutPiles !== null) return;
-            manualActionMode = 'overhand';
-            playChime("C4");
-            document.getElementById('altar-status').innerText = "Choose an overhand packet from the ribbon";
-            document.getElementById('altar-instruction').innerText = "Choose a card in the fan to set the packet size; no random numbers are used.";
-            renderRibbonSpread();
-            showInView('ribbon-spread-section');
-        }
-
-        function completeOverhandShuffleAt(index) {
-            const packetEnd = Math.min(index + 1, physicalDeck.length - 1);
-            if (packetEnd < 1) return;
-            playRustle();
-            playChime("C4");
-
-            const liftedPacket = physicalDeck.slice(0, packetEnd);
-            const remainingDeck = physicalDeck.slice(packetEnd);
-            physicalDeck = remainingDeck.concat(liftedPacket);
-            manualActionMode = null;
-            manualDeckPrepared = true;
-            savePhysicalDeckState();
-
-            const statusText = document.getElementById('altar-status');
-            statusText.innerText = `Overhand packet moved: ${liftedPacket.length} Cards`;
-            statusText.className = "text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20";
-            updateAltarView();
-            renderRibbonSpread();
-            markNextSlot();
-        }
-
-        // Cut the active physical deck stack
-        function triggerCutDeck() {
-            if (physicalDeck.length < 2 || cutPiles !== null) return;
-            manualActionMode = 'cut';
-            playChime("G4");
-            document.getElementById('altar-status').innerText = "Choose a cut point from the ribbon";
-            document.getElementById('altar-instruction').innerText = "Choose the card in the fan where the left pile should end.";
-            renderRibbonSpread();
-            showInView('ribbon-spread-section');
-        }
-
-        function completeCutDeckAt(index) {
-            const cutIndex = Math.min(Math.max(index + 1, 1), physicalDeck.length - 1);
-            playRustle();
-            playChime("G4");
-
-            cutPiles = {
-                left: physicalDeck.slice(0, cutIndex),
-                right: physicalDeck.slice(cutIndex)
-            };
-            manualActionMode = null;
-            document.getElementById('cut-slider').value = Math.round((cutIndex / physicalDeck.length) * 100);
-            updateCutSliderValue();
-            updateAltarView();
-            renderRibbonSpread();
-            setBoardInstruction('Deck cut. Finish below: complete the cut or riffle the piles together.');
-            showInView('altar-controls');
-        }
-
-        function updateCutSliderValue() {
-            const val = document.getElementById('cut-slider').value;
-            document.getElementById('cut-val').innerText = `${val}%`;
-            
-            // If already cut, update cut dynamically with sound feedback
-            if (cutPiles !== null) {
-                // Reassemble temporarily and recut
-                const combined = cutPiles.left.concat(cutPiles.right);
-                const depthFraction = parseInt(val) / 100;
-                const cutIndex = Math.floor(combined.length * depthFraction);
-
-                cutPiles = {
-                    left: combined.slice(0, cutIndex),
-                    right: combined.slice(cutIndex)
-                };
-                playRustle();
-                updateAltarView();
-                renderRibbonSpread();
-            }
-        }
-
-        // Invert specific pile
-        function invertPile(pileSide) {
-            if (cutPiles === null) return;
-            playRustle();
-            playChime("A5");
-
-            const targetedPile = cutPiles[pileSide];
-            
-            // Invert both sequencing and orientation of every single card inside the pile block
-            const inverted = targetedPile.reverse().map(cardState => {
-                return {
-                    card: cardState.card,
-                    isReversed: !cardState.isReversed
-                };
-            });
-
-            cutPiles[pileSide] = inverted;
-            
-            const instruction = document.getElementById('altar-instruction');
-            instruction.innerText = `Inverted ${pileSide} pile! Orientation alignments updated.`;
-            updateAltarView();
-            renderRibbonSpread();
-        }
-
-        // Join piles back together without interleaving
-        function triggerRejoinCut() {
-            if (cutPiles === null) return;
-            playRustle();
-            playChime("E4");
-
-            // Standard rejoinder placing top pile straight back on bottom
-            physicalDeck = cutPiles.left.concat(cutPiles.right);
-            cutPiles = null;
-            manualDeckPrepared = true;
-            savePhysicalDeckState();
-            updateAltarView();
-            renderRibbonSpread();
-            markNextSlot();
-            showInView('ribbon-spread-section');
-        }
-
-        // Interleave piles with physical imperfections (Riffle Shuffle)
-        function triggerRiffleShuffle() {
-            if (cutPiles === null) return;
-            playRustle();
-            setTimeout(() => { playRustle(); }, 150);
-            playChime("C5");
-
-            let left = [...cutPiles.left];
-            let right = [...cutPiles.right];
-            let merged = [];
-
-            // Deterministic hand merge: the user's cut point controls pile sizes, then cards fall alternately.
-            while (left.length > 0 || right.length > 0) {
-                if (left.length > 0) {
-                    merged.push(left.shift());
-                }
-                if (right.length > 0) {
-                    merged.push(right.shift());
-                }
-            }
-
-            physicalDeck = merged;
-            cutPiles = null;
-            manualDeckPrepared = true;
-            savePhysicalDeckState();
-            updateAltarView();
-            renderRibbonSpread();
-            markNextSlot();
-            showInView('ribbon-spread-section');
-        }
-
-        function triggerHandShuffleTip() {
-            if (cutPiles === null && physicalDeck.length > 0) {
-                triggerOverhandShuffle();
-            }
-        }
-
-        function revealPhysicalDeck() {
-            const modal = document.getElementById('deck-reveal-modal');
-            const grid = document.getElementById('deck-reveal-grid');
-            const summary = document.getElementById('deck-reveal-summary');
-
-            if (cutPiles !== null) {
-                alert("Please reassemble or riffle merge your cut piles before revealing the complete deck order.");
-                return;
-            }
-
-            summary.innerText = `Inspecting ${physicalDeck.length} cards in exact draw order. Position 01 is the top card; position ${String(physicalDeck.length).padStart(2, '0')} is the bottom card.`;
-            grid.innerHTML = physicalDeck.map((cardState, index) => {
-                const position = index + 1;
-                const paddedPosition = String(position).padStart(2, '0');
-                const orientation = cardState.isReversed ? 'Reversed' : 'Upright';
-                const orderHint = position === 1 ? 'Top card — drawn next' : position === physicalDeck.length ? 'Bottom card' : `Follows position ${String(index).padStart(2, '0')}`;
-
-                return `
-                    <article class="deck-reveal-card" aria-label="Position ${position}: ${cardState.card.name}, ${orientation}">
-                        <div class="deck-reveal-position">
-                            <span class="text-[9px] font-mono tracking-[0.28em] text-cosmic-300 uppercase mb-2">Order</span>
-                        </div>
-                        <div class="deck-reveal-image-frame">
-                            <img class="${cardState.isReversed ? 'rotate-180' : ''}" src="${imageBaseUrl}${cardState.card.img}" alt="${cardState.card.name} at deck position ${paddedPosition}, ${orientation}">
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-[10px] font-mono tracking-[0.24em] text-aurora-gold uppercase">${orderHint}</p>
-                            <h4 class="font-serif text-xl md:text-2xl text-cosmic-100 mt-1">${paddedPosition}. ${cardState.card.name}</h4>
-                            <p class="inline-flex mt-3 px-3 py-1 rounded-full border text-[10px] font-mono uppercase ${cardState.isReversed ? 'text-rose-200 border-rose-400/30 bg-rose-500/10' : 'text-emerald-200 border-emerald-400/30 bg-emerald-500/10'}">${orientation}</p>
-                        </div>
-                    </article>
-                `;
-            }).join('') || '<div class="text-center py-16 text-cosmic-300">The deck is empty. Use Start picks again to restore all 78 cards.</div>';
-
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-                modal.firstElementChild.classList.remove('scale-95');
-            }, 10);
-        }
-
-        function closeDeckReveal() {
-            const modal = document.getElementById('deck-reveal-modal');
-            modal.classList.add('opacity-0');
-            modal.firstElementChild.classList.add('scale-95');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-            }, 300);
-        }
-
-        // =================================================================
-
-        // 3. Oracle Reading spread engine setup
+        // Spreads: label and desc go to the AI; short is shown on the table
         const SPREADS = {
             single: [
-                { label: "Daily Insight", desc: "Your general alignment, energy focus, or card for today." }
+                { label: "Daily Insight", short: "Your card", desc: "Your general alignment, energy focus, or card for today." }
             ],
             three: [
-                { label: "Past Context", desc: "Forces and experiences that led up to your current situation." },
-                { label: "Present Situation", desc: "The active energies, choices, and hurdles right now." },
-                { label: "Future Potential", desc: "The direct outcome if current momentum continues." }
+                { label: "Past Context", short: "Past", desc: "Forces and experiences that led up to your current situation." },
+                { label: "Present Situation", short: "Present", desc: "The active energies, choices, and hurdles right now." },
+                { label: "Future Potential", short: "Future", desc: "The direct outcome if current momentum continues." }
             ]
         };
 
-        function updateSpreadButtons() {
-            const btnSingle = document.getElementById('btn-spread-single');
-            const btnThree = document.getElementById('btn-spread-three');
-
-            if (currentSpread === 'single') {
-                btnSingle.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cosmic-500 text-white transition-all duration-200";
-                btnThree.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200";
-            } else {
-                btnThree.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cosmic-500 text-white transition-all duration-200";
-                btnSingle.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-cosmic-300 hover:text-white transition-all duration-200";
-            }
-        }
-
-        function selectSpread(type) {
-            currentSpread = type;
-            
-            // Trigger audio feedback
-            if (window.Tone && Tone.context.state !== 'running') {
-                Tone.start();
-                initSound();
-            }
-            playChime("E4");
-
-            updateSpreadButtons();
-
-            // Clear Altar splits if any, re-integrate before redefining board
-            if (cutPiles !== null) {
-                physicalDeck = cutPiles.left.concat(cutPiles.right);
-                cutPiles = null;
-            }
-
-            setupSpreadBoard();
-            saveUserSettings();
-        }
-
-        function setupSpreadBoard() {
-            const spreadLayout = document.getElementById('spread-layout');
-            const consoleSection = document.getElementById('reading-console');
-            
-            // Reset layout, drawn cards and any reading in progress
-            cancelPendingReading();
-            spreadLayout.innerHTML = '';
-            document.getElementById('report-cards').innerHTML = '';
-            drawnCards = [];
-
-            const layoutConfig = SPREADS[currentSpread];
-            
-            layoutConfig.forEach((slot, index) => {
-                const slotContainer = document.createElement('div');
-                slotContainer.className = "flex flex-col items-center gap-1 flex-1 min-w-0 max-w-[6rem]";
-                
-                // Build interactive 3D Card Slot
-                slotContainer.innerHTML = `
-                    <div class="text-center">
-                        <span class="block min-h-[2.5em] text-[10px] sm:text-xs font-mono uppercase tracking-wider text-cosmic-300">${slot.label}</span>
-                    </div>
-                    <div class="card-container w-full aspect-[11/18]">
-                        <div id="card-inner-${index}" class="card-inner w-full h-full relative rounded-xl">
-
-                            <!-- An empty place, waiting for a card from the fan -->
-                            <div id="slot-empty-${index}" class="card-back absolute inset-0 rounded-xl border-2 border-dashed border-cosmic-700 flex items-center justify-center text-center text-xs text-cosmic-300 px-1"></div>
-
-                            <!-- Card Front: Dynamic Artwork -->
-                            <div class="card-front absolute inset-0 bg-cosmic-950 rounded-xl overflow-hidden border border-cosmic-300">
-                                <img id="card-front-img-${index}" class="w-full h-full object-cover" src="" alt="Drawn Tarot Card">
-                            </div>
-
-                        </div>
-                    </div>
-                    <p id="slot-name-${index}" class="text-center text-xs text-cosmic-100 min-h-[2.5em]"></p>
-                `;
-                spreadLayout.appendChild(slotContainer);
-            });
-            
-            document.getElementById('pick-for-me-button').classList.remove('hidden');
-            document.getElementById('shuffle-tools').classList.remove('hidden');
-            markNextSlot();
-            updateAltarView();
-            renderRibbonSpread();
-        }
-
-        // Shows which place the next pick will fill, in words as well as with a gold outline.
-        function markNextSlot() {
-            const slots = SPREADS[currentSpread];
-            const next = slots.findIndex((slot, index) => drawnCards[index] === undefined);
-            slots.forEach((slot, index) => {
-                const place = document.getElementById(`slot-empty-${index}`);
-                if (!place) return;
-                place.innerText = index === next ? '▼ Next' : `${index + 1}`;
-                place.classList.toggle('border-aurora-gold', index === next);
-                place.classList.toggle('border-solid', index === next);
-                place.classList.toggle('border-cosmic-700', index !== next);
-                place.classList.toggle('border-dashed', index !== next);
-            });
-            if (next === -1) return;
-            setBoardInstruction(slots.length > 1
-                ? `Pick a card from the spread for ${slots[next].label} (${next + 1} of ${slots.length})`
-                : 'Pick your card from the spread');
-        }
-
-        // A full deck in random order, with about three cards in ten reversed.
-        function createShuffledDeck() {
-            const cards = createFreshPhysicalDeck();
-            for (let i = cards.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [cards[i], cards[j]] = [cards[j], cards[i]];
-            }
-            cards.forEach(cardState => { cardState.isReversed = Math.random() < 0.3; });
-            return cards;
-        }
-
-        function prepareFreshDeck() {
-            physicalDeck = createShuffledDeck();
-            cutPiles = null;
-            manualActionMode = null;
-            manualDeckPrepared = true;
-        }
-
-        function pickForMe() {
-            if (cutPiles !== null) { // put an unfinished cut back together first
-                physicalDeck = cutPiles.left.concat(cutPiles.right);
-                cutPiles = null;
-            }
-            manualActionMode = null;
-            updateAltarView();
-            SPREADS[currentSpread].forEach((slot, index) => {
-                if (drawnCards[index] === undefined && physicalDeck.length) drawCardFromRibbon(Math.floor(Math.random() * physicalDeck.length));
-            });
-        }
-
-        // Brings the fan or the shuffle tools to where the next action is.
-        function showInView(id) {
-            document.getElementById(id).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        }
-
-        // ================= SCREEN FLOW =================
-        function showScreen(name) {
-            currentScreen = name;
-            document.getElementById('screen-ask').classList.toggle('hidden', name !== 'ask');
-            document.getElementById('screen-bar').classList.toggle('hidden', name === 'ask');
-            document.getElementById('screen-draw').classList.toggle('hidden', name !== 'draw');
-            document.getElementById('reading-console').classList.toggle('hidden', name !== 'report');
-            document.getElementById('reading-question').innerText = readingQuestion || 'General guidance';
-            window.scrollTo({ top: 0, behavior: 'instant' });
-        }
-
-        function setBoardInstruction(text) {
-            document.getElementById('board-instruction').innerText = text;
-        }
-
-        function cancelPendingReading() {
-            clearTimeout(revealTimer);
-            aiRequestId += 1;
-            Object.assign(aiReading, { status: 'idle', text: '', error: '' });
-        }
-
-        function beginReading() {
-            if (deck.length === 0) {
-                alert('The card deck is still loading. Please try again in a moment.');
-                return;
-            }
-            if (window.Tone && Tone.context.state !== 'running') {
-                Tone.start();
-                initSound();
-            }
-            playChime("E4");
-            readingQuestion = document.getElementById('oracle-question').value.trim();
-            localStorage.removeItem(READING_SESSION_STORAGE_KEY);
-            prepareFreshDeck();
-            document.getElementById('shuffle-tools').open = false;
-            showScreen('draw');
-            setupSpreadBoard();
-            savePhysicalDeckState();
-        }
-
-        function paintCardFace(index) {
-            const draw = drawnCards[index];
-            const image = document.getElementById(`card-front-img-${index}`);
-            image.src = `${imageBaseUrl}${draw.card.img}`;
-            image.alt = `${draw.card.name}, ${draw.isReversed ? 'reversed' : 'upright'}`;
-            image.style.transform = draw.isReversed ? 'rotate(180deg)' : 'none';
-        }
-
-        function showSlotName(index) {
-            const draw = drawnCards[index];
-            const label = document.getElementById(`slot-name-${index}`);
-            label.innerText = `${draw.card.name}\n${draw.isReversed ? '↓ Reversed' : '↑ Upright'}`;
-        }
-
-        // Reset the active board for consecutive readings without requiring refresh
-        function resetReading() {
-            // Clear current input question
-            document.getElementById('oracle-question').value = '';
-            drawnCards = [];
-            localStorage.removeItem(READING_SESSION_STORAGE_KEY);
-            saveUserSettings();
-
-            // Clean the reading layout while preserving the perpetual physical deck.
-            if (cutPiles !== null) {
-                physicalDeck = cutPiles.left.concat(cutPiles.right);
-                cutPiles = null;
-                savePhysicalDeckState();
-            }
-            manualActionMode = null;
-            readingQuestion = '';
-            setupSpreadBoard();
-            showScreen('ask');
-            
-            // Play resetting chime
-            playChime("C4");
-        }
-
-        // Individual card flip reveal
-        function flipCardAtSlot(index) {
-            if (drawnCards[index] === undefined) return; // Slot must be filled first
-            
-            const cardInnerEl = document.getElementById(`card-inner-${index}`);
-            if (!cardInnerEl.classList.contains('flipped')) {
-                cardInnerEl.classList.add('flipped');
-                showSlotName(index);
-                markNextSlot();
-                
-                // Select chime note frequency depending on the card's arcana
-                const isMajor = drawnCards[index].card.arcana === "Major Arcana";
-                playChime(isMajor ? "B5" : "G5");
-
-                checkAllCardsFlipped();
-            }
-        }
-
-        // Auto-compile written interpretation overview when reading is completely revealed
-        function checkAllCardsFlipped() {
-            const numCards = SPREADS[currentSpread].length;
-            let flippedCount = 0;
-
-            for(let i = 0; i < numCards; i++) {
-                const el = document.getElementById(`card-inner-${i}`);
-                if(el && el.classList.contains('flipped')) {
-                    flippedCount++;
-                }
-            }
-
-            if(flippedCount === numCards) {
-                setBoardInstruction('Opening your report…');
-                document.getElementById('pick-for-me-button').classList.add('hidden');
-                document.getElementById('shuffle-tools').classList.add('hidden');
-                if (isAiConfigured()) requestAiReading();
-                clearTimeout(revealTimer);
-                revealTimer = setTimeout(revealOracleInterpretation, 1600);
-            }
-        }
-
-        // ================= REPORT =================
         function escapeHtml(value) {
             return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
-        }
-
-        function revealOracleInterpretation() {
-            if (drawnCards.filter(Boolean).length !== SPREADS[currentSpread].length) return;
-            document.getElementById('report-cards').innerHTML = ''; // A new report starts with details closed
-            showScreen('report');
-            renderReport();
         }
 
         // Splits the AI reply into summary, one paragraph per card and advice.
@@ -2535,86 +1313,9 @@
             return parseReading(aiReading.text, SPREADS[currentSpread].map(slot => slot.label));
         }
 
-        function renderReportVerdict() {
-            const verdict = document.getElementById('report-verdict');
-            if (!verdict || currentScreen !== 'report') return;
-
-            const heading = title => `<h3 class="font-serif text-xs tracking-[0.2em] uppercase text-aurora-gold">${title}</h3>`;
-            const button = (label, action) => `<button class="mt-3 mr-2 bg-cosmic-800 hover:bg-cosmic-700 border border-cosmic-700 text-cosmic-100 text-sm font-semibold px-4 py-2 rounded-lg transition" onclick="${action}">${label}</button>`;
-            const line = (text, classes = 'text-slate-200') => `<p class="mt-2 ${classes}">${escapeHtml(text)}</p>`;
-            let html;
-
-            if (aiReading.status === 'wait') {
-                html = heading('Overall advice') + line('The AI is still writing. Your cards are ready to read below.', 'text-cosmic-300 italic animate-pulse');
-            } else if (aiReading.status === 'fail') {
-                html = heading('Overall advice') + line(`The AI reading could not be generated: ${aiReading.error}`)
-                    + line('The standard card meanings are shown below.', 'text-sm text-cosmic-300')
-                    + button('↻ Try again', 'requestAiReading()') + button('⚙ AI Setup', 'toggleSettings()');
-            } else if (aiReading.status === 'ok') {
-                const parsed = getParsedReading();
-                if (!parsed) {
-                    // parseCosmicMarkdown escapes any HTML in the reply.
-                    html = heading('AI reading') + `<div class="mt-2 text-sm leading-relaxed text-slate-200">${parseCosmicMarkdown(aiReading.text)}</div>`;
-                } else if (parsed.summary || parsed.advice) {
-                    html = heading('Overall advice')
-                        + (parsed.summary ? line(parsed.summary, 'text-lg md:text-xl text-cosmic-100') : '')
-                        + (parsed.advice ? line(parsed.advice, parsed.summary ? 'text-slate-200' : 'text-lg text-cosmic-100') : '');
-                } else {
-                    html = heading('AI reading') + line('See what each card says about your question below.');
-                }
-            } else if (isAiConfigured()) {
-                html = heading('Overall advice') + line('No AI reading for these cards yet.') + button('✨ Ask the AI', 'requestAiReading()');
-            } else {
-                html = heading('Standard reading') + line('Set up an AI provider to get advice on your question. The standard card meanings are shown below.') + button('⚙ AI Setup', 'toggleSettings()');
-            }
-            verdict.innerHTML = html;
-        }
-
-        function renderReport() {
-            if (currentScreen !== 'report') return;
-            renderReportVerdict();
-
-            const container = document.getElementById('report-cards');
-            const wasOpen = [...container.querySelectorAll('details')].map(details => details.open);
-            const parsed = getParsedReading();
-            container.className = drawnCards.length > 1 ? 'grid grid-cols-1 md:grid-cols-3 gap-4 items-start' : 'grid grid-cols-1 gap-4 max-w-xl mx-auto';
-            container.classList.add('[overflow-wrap:anywhere]');
-            container.innerHTML = '';
-
-            drawnCards.forEach((draw, index) => {
-                const slot = SPREADS[currentSpread][index];
-                const card = enrichCardMeanings(draw.card);
-                const orientation = draw.isReversed ? '↓ Reversed' : '↑ Upright';
-                const meanings = card.meanings || {};
-                const standard = normalizeMeaningList(draw.isReversed ? meanings.shadow : meanings.light).join(' ');
-
-                const article = document.createElement('article');
-                article.className = 'glass-panel rounded-2xl p-4 min-w-0';
-                article.innerHTML = `
-                    <div class="flex gap-3 items-start">
-                        <div class="w-20 flex-none aspect-[11/18] rounded-md overflow-hidden border border-aurora-gold/60">
-                            <img class="w-full h-full object-cover ${draw.isReversed ? 'rotate-180' : ''}" src="${escapeHtml(imageBaseUrl + card.img)}" alt="${escapeHtml(card.name)}, ${draw.isReversed ? 'reversed' : 'upright'}">
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-[11px] font-mono uppercase tracking-widest text-cosmic-300">${escapeHtml(slot.label)}</p>
-                            <h4 class="font-serif text-lg text-cosmic-100 leading-snug">${escapeHtml(card.name)}</h4>
-                            <p class="text-xs text-cosmic-300 mt-1">${orientation}</p>
-                        </div>
-                    </div>
-                    <p class="mt-3 text-sm leading-relaxed text-slate-200">${escapeHtml(parsed ? parsed.cards[index] : standard)}</p>
-                    ${aiReading.status === 'wait' ? '<p class="mt-1 text-xs text-cosmic-300 italic">Standard meaning, until the AI replies.</p>' : ''}
-                    <details class="mt-3 text-sm text-cosmic-300" ${wasOpen[index] ? 'open' : ''}>
-                        <summary class="cursor-pointer">Card details</summary>
-                        <p class="mt-2"><strong>Position:</strong> ${escapeHtml(slot.desc)}</p>
-                        <p class="mt-2"><strong>Keywords:</strong> ${escapeHtml((card.keywords || []).join(', '))}</p>
-                        ${parsed ? `<p class="mt-2"><strong>Standard meaning:</strong> ${escapeHtml(standard)}</p>` : ''}
-                        <button class="mt-3 text-xs bg-cosmic-800 hover:bg-cosmic-700 text-cosmic-100 border border-cosmic-700/60 px-3 py-1.5 rounded-lg transition">Study card symbology</button>
-                    </details>
-                `;
-                article.querySelector('button').addEventListener('click', () => openDetailsDirectly(draw.card.name));
-                container.appendChild(article);
-            });
-        }
+        // The table (table.js) listens for this and redraws the report when the AI replies or fails.
+        function renderReport() { window.dispatchEvent(new Event('tarot:ai')); }
+        function renderReportVerdict() { renderReport(); }
 
         // ================= AI INTERPRETATION LOGIC =================
 
@@ -3017,13 +1718,36 @@ Finish with a line starting "Advice:" giving one sentence of practical advice ab
             if(e.target === settingsModal) {
                 toggleSettings();
             }
-            if(e.target === document.getElementById('deck-reveal-modal')) {
-                closeDeckReveal();
-            }
         });
+
+        // What the reading table (table.js) uses from the app.
+        window.TarotApp = {
+            get deck() { return deck; },
+            get imageBaseUrl() { return imageBaseUrl; },
+            get spread() { return currentSpread; },
+            SPREADS,
+            ai: aiReading,
+            setSpread(spread) { if (SPREADS[spread]) { currentSpread = spread; saveUserSettings(); } },
+            // The last card is down: save the reading and ask the AI while the cards are read out.
+            startReading(question, draws) {
+                readingQuestion = question;
+                drawnCards = draws;
+                Object.assign(aiReading, { status: 'idle', text: '', error: '' });
+                saveReadingSessionState({ aiReadingText: null, aiReadingProvider: null });
+                if (isAiConfigured()) requestAiReading(); else renderReport();
+            },
+            retryAi() { requestAiReading(); },
+            clearReading() { aiRequestId++; drawnCards = []; Object.assign(aiReading, { status: 'idle', text: '', error: '' }); saveReadingSessionState(); },
+            storedReading: getStoredFinishedReading,
+            isAiConfigured, parsed: getParsedReading, markdown: parseCosmicMarkdown,
+            enrich: enrichCardMeanings, normalize: normalizeMeaningList, escapeHtml,
+            openSettings: toggleSettings, openLibrary: () => switchMode('explorer'), openCard: openCardModal,
+            tableShown: () => activeMode !== 'explorer'
+        };
 
         // App initialization is handled by the primary DOMContentLoaded listener above.
 
     </script>
+    <script type="module" src="table.js?v=1.7.0"></script>
 </body>
 </html>

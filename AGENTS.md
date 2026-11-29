@@ -4,11 +4,12 @@ Guidance for AI coding agents working in this repository.
 
 ## Project overview
 
-Cosmic Tarot is a static, single-page web application. The primary app code lives in `index.html`, which contains the HTML, Tailwind-driven styling, and vanilla JavaScript used for tarot readings, deck exploration, provider configuration, and AI-generated interpretations.
+Cosmic Tarot is a single-page web application. `index.html` holds the app: settings, AI providers and prompt, card data, the card library and saved readings. `table.js` is the full-screen 3D reading table (three.js from `vendor/three.module.js`); it talks to the app only through `window.TarotApp` in `index.html`.
 
 ## Development workflow
 
-- Keep the app runnable by opening `index.html` directly in a browser unless a future change adds a build system.
+- Serve the folder over HTTP to run it (`node server.js` or `python3 -m http.server`); `table.js` is a module, which browsers will not load from disk.
+- New files the app serves must be added to `deploy.sh` (the copy list and the Dockerfile).
 - Prefer small, focused changes because the project currently has a compact file structure.
 - Do not add package managers, bundlers, or frameworks unless the task explicitly requires them.
 - If you add tooling, document the new commands in `README.md`.

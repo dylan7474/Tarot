@@ -1,23 +1,21 @@
 # Cosmic Tarot
 
-Cosmic Tarot is a single-page, browser-based tarot reading application. It combines a mystical Tailwind CSS interface, animated card draws, a deck encyclopedia, optional sound effects, and AI-assisted interpretation through either Gemini or a local Ollama server.
+Cosmic Tarot is a browser-based tarot reading application. A reading happens at a full-screen, candlelit 3D table: you write your question on a paper slip, take cards from a fan, hear each card read aloud, and get an AI reading of your question on a sheet of paper. It also has a card library and AI readings through Gemini, Ollama or a free OpenRouter model.
 
 ## Features
 
-- **Spread Reading mode** for one-card daily insight or three-card past/present/future readings.
-- **Deck Explorer mode** for browsing and searching tarot card meanings by arcana or suit.
-- **Card details modal** with keywords plus light and shadow interpretations.
-- **Optional AI readings** that synthesize your question and drawn cards using Gemini, Ollama, or a free OpenRouter model.
-- **No build step required**: the app runs directly from `index.html` and loads UI/audio libraries from public CDNs.
+- **The reading table**: one-card or three-card (past, present, future) readings at a 3D table drawn with three.js (`table.js`, with `vendor/three.module.js` served by the app itself).
+- **Card by card**: each card you take is held up in turn with its meaning, read aloud by your browser's own voice (Google voices on Android and Chrome). **Voice on/off** sits in the top corner.
+- **AI readings** of your question and cards using Gemini, Ollama or a free OpenRouter model, written while the cards are being read.
+- **Card library** for browsing and searching card meanings by arcana or suit, from the **☰** menu.
+- **No build step**: `index.html` holds the app, `table.js` the table.
 
 ## Getting Started
 
 ### Run locally
 
 1. Clone this repository.
-2. Open `index.html` in a modern browser.
-
-You can also serve the folder with any static file server if you prefer local HTTP URLs:
+2. Serve the folder over HTTP (the table is a JavaScript module, which browsers will not load from a file opened from disk):
 
 ```bash
 python3 -m http.server 8000
@@ -27,7 +25,7 @@ Then visit `http://localhost:8000`.
 
 ### Run with server-side persistence
 
-To make settings and the physical deck order perpetual across browsers and sessions, run the included Node.js server instead of a generic static server:
+To keep settings and the last reading across browsers and sessions, run the included Node.js server instead of a generic static server:
 
 ```bash
 node server.js
@@ -86,7 +84,7 @@ Run `./create_data.sh --help` for all options, or `./create_data.sh --list-cards
 
 ### Optional AI setup
 
-Open **AI Setup** in the app header to configure one of the supported providers:
+Open **AI setup** from the **☰** menu to configure one of the supported providers:
 
 - **Gemini**: paste and save a Gemini API key.
 - **Ollama**: enter your local Ollama address, fetch available models, select one, and save.
@@ -94,19 +92,16 @@ Open **AI Setup** in the app header to configure one of the supported providers:
 
 When the app is served by `server.js` (including Docker), AI requests go through the server: the Gemini and OpenRouter keys are stored only on the server and never sent to browsers, and the server talks to Ollama itself, so no `OLLAMA_ORIGINS` setup is needed. Enter the Ollama address as the server sees it; inside the container use `http://host.docker.internal:11434` for Ollama on the same machine (the deploy script maps that name to the host), or the machine's LAN address. Each card's curated upright or reversed meaning is included in the AI prompt so readings stay faithful to it. Set `GEMINI_MODEL` or `AI_TIMEOUT_MS` to change the Gemini model or the AI time limit.
 
-Without AI configuration, the app still supports card drawing, card flipping, built-in interpretations, and deck exploration.
+Without AI configuration, the app still reads each card's meaning and has the card library.
 
 ## Basic Controls
 
-The reading has three screens, shown one at a time.
+1. **Ask**: write a question on the slip (optional), choose **One card** or **Three cards**, then touch the deck or press **Shuffle & begin**. The deck is shuffled, with about three cards in ten reversed.
+2. **Draw**: the deck is spread in a fan. The card under your mouse or finger rises. **Click** to take it, or on a touch screen slide along and **lift your finger**; slide off the fan before letting go to take nothing. With a keyboard, use the arrow keys and **Enter**. **Pick for me** takes the cards for you.
+3. **Card by card**: each card is held up with its position, name, keywords and meaning, and read aloud when the voice is on. It moves on by itself when the voice finishes (or after six seconds with the voice off). **Next card** or tapping the table moves on sooner; with the voice on, tapping the card or **Hear again** repeats it.
+4. **Report**: a sheet of paper with two pages. **The reading** is the AI's summary, a paragraph per card and its advice, with **Read it to me**. **The cards** has each card's full meaning, picture and advice. **See the table** shows the cards again; **New reading** gathers them up.
 
-1. **Ask**: type a question (optional), choose one or three cards, and press **Begin**.
-2. **Draw**: a freshly shuffled deck is spread out, and the next empty place is marked. The card under your mouse or finger rises. **Click** to take it, or on a touch screen slide along and **lift your finger**; slide off the fan before letting go to take nothing. With a keyboard, use the arrow keys and **Enter**. **Pick for me** fills the remaining places at random. If you like, open **Shuffle or cut the deck yourself** to move a packet, cut, invert and riffle before or between picks.
-3. **Report**: overall advice first, then each card with what it means for your question. **Card details** holds the position, keywords, standard meaning and a link to the card's symbology.
-
-**New reading** returns to the first screen. **Spread Reading / Deck Explorer** switches to the card encyclopedia and back without losing your place. An unfinished or finished reading is restored after a reload.
-
-If an AI provider is set up, it is asked automatically when the last card is picked, so each draw uses one AI request. If it is not set up, or fails, the report shows the standard card meanings. Reloading never asks the AI again; use **Ask the AI** or **Try again** on the report.
+If an AI provider is set up, it is asked as soon as the last card is taken, so each reading uses one AI request, and the reading is usually ready by the time the cards have been read. If it is not ready, the sheet says the reader is writing and fills in when the reply comes. If it is not set up, or fails, the sheet shows the card meanings with **Try again** or **AI setup**. A finished reading comes back after a reload, without asking the AI again; an unfinished one is not kept.
 
 ## Roadmap
 

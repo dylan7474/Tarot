@@ -34,6 +34,9 @@ trap cleanup EXIT
 cp "${SCRIPT_DIR}/index.html" "${BUILD_DIR}/index.html"
 cp "${SCRIPT_DIR}/server.js" "${BUILD_DIR}/server.js"
 cp "${SCRIPT_DIR}/tarot-images.json" "${BUILD_DIR}/tarot-images.json"
+cp "${SCRIPT_DIR}/table.js" "${BUILD_DIR}/table.js"
+mkdir -p "${BUILD_DIR}/vendor"
+cp "${SCRIPT_DIR}/vendor/three.module.js" "${BUILD_DIR}/vendor/three.module.js"
 
 # Record which commit this image is built from; the app shows it in the header.
 COMMIT="$(git -C "${SCRIPT_DIR}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
@@ -45,7 +48,8 @@ printf '{"commit":"%s","builtAt":"%s"}\n' "${COMMIT}" "$(date -u +%Y-%m-%dT%H:%M
 cat > "${BUILD_DIR}/Dockerfile" <<'DOCKER_EOF'
 FROM node:24-alpine
 WORKDIR /app
-COPY index.html server.js tarot-images.json build-info.json ./
+COPY index.html server.js tarot-images.json table.js build-info.json ./
+COPY vendor ./vendor
 RUN mkdir -p /data
 ENV TAROT_DATA_DIR=/data
 EXPOSE 8000
