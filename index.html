@@ -482,15 +482,21 @@
                 </div>
 
                 <!-- ================= THE PHYSICAL DECK RIBBON SPREAD ================= -->
-                <div id="ribbon-spread-section" class="hidden w-full max-w-6xl bg-cosmic-900/35 border border-cosmic-800/60 rounded-[2rem] p-5 md:p-8 mb-8 text-center space-y-4 shadow-2xl shadow-black/20">
+                <div id="ribbon-spread-section" class="hidden w-full max-w-6xl bg-cosmic-900/35 border border-cosmic-800/60 rounded-[2rem] px-1 py-4 sm:p-5 md:p-8 mb-2 sm:mb-8 text-center space-y-4 shadow-2xl shadow-black/20">
                     <div class="space-y-1">
                         <span id="ribbon-spread-title" class="text-xs font-mono tracking-[0.3em] text-aurora-gold uppercase">The Ribbon Spread: Choose Your Cards</span>
                         <p class="text-xs text-cosmic-300">Pick from the face-down cards when you shuffle, cut or deal.</p>
                     </div>
-                    <div id="ribbon-spread-scroll" class="relative w-full h-[22rem] sm:h-[28rem] overflow-hidden flex justify-center mt-4 rounded-3xl bg-cosmic-950/30 border border-cosmic-800/50">
+                    <div id="ribbon-spread-scroll" role="slider" tabindex="0" aria-label="Face-down cards. Arrow keys choose a card, Enter confirms." aria-valuemin="1" class="relative w-full h-[17.5rem] sm:h-[21rem] overflow-hidden touch-pan-y mt-4 rounded-3xl bg-cosmic-950/30 border border-cosmic-800/50 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-aurora-gold">
                         <!-- Dynamic face-down fanned cards loaded here in a gorgeous crescent arch -->
                     </div>
-                    <p id="ribbon-spread-instruction" class="text-[10px] text-cosmic-300 font-mono tracking-widest uppercase">Click any card from the ribbon spread above to deal it to the next empty slot.</p>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button id="ribbon-prev" type="button" class="manual-action-button !min-w-0 px-4 py-2 rounded-xl text-cosmic-100 disabled:opacity-40" aria-label="Previous card" onclick="stepRibbonSelection(-1)">◀</button>
+                        <span id="ribbon-selection" class="min-w-[10rem] text-sm text-cosmic-100 tabular-nums" role="status"></span>
+                        <button id="ribbon-next" type="button" class="manual-action-button !min-w-0 px-4 py-2 rounded-xl text-cosmic-100 disabled:opacity-40" aria-label="Next card" onclick="stepRibbonSelection(1)">▶</button>
+                        <button id="ribbon-confirm" type="button" class="basis-full sm:basis-auto mx-auto sm:mx-0 bg-cosmic-500 hover:bg-purple-600 border border-aurora-gold text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition disabled:opacity-40" onclick="confirmRibbonSelection()">Take this card</button>
+                    </div>
+                    <p id="ribbon-spread-instruction" class="text-xs text-cosmic-300 px-2">Slide along the fan to choose a card.</p>
                 </div>
 
                 <!-- Mystical background circle -->
@@ -742,7 +748,7 @@
         const READING_SESSION_STORAGE_KEY = 'cosmic_tarot_reading_session_v1';
         const USER_SETTINGS_STORAGE_KEY = 'cosmic_tarot_user_settings_v1';
         const SERVER_STATE_ENDPOINT = '/api/state';
-        const APP_VERSION = '1.4.0'; // Keep in step with APP_VERSION in server.js
+        const APP_VERSION = '1.5.0'; // Keep in step with APP_VERSION in server.js
 
         // Show the page version plus the server's build (commit and time), and flag a mismatch.
         async function showAppVersion() {
@@ -774,6 +780,8 @@
         let openrouterModel = DEFAULT_OPENROUTER_MODEL;
         let openrouterKeySetOnServer = false; // OpenRouter is server mode only
         let openrouterModelsLoaded = false;
+        let ribbonSelection = null; // Index of the raised card in the fan
+        let ribbonSelectionLocked = false; // Set by a click, touch or arrow, so hovering no longer moves it
 
         // One screen at a time: 'ask', 'draw' or 'report'.
         let currentScreen = 'ask';
@@ -1747,58 +1755,156 @@
             const ribbonInstruction = document.getElementById('ribbon-spread-instruction');
             if (manualActionMode === 'overhand') {
                 ribbonTitle.innerText = "The Ribbon Spread: Choose an Overhand Packet";
-                ribbonInstruction.innerText = "Click the last card of the packet you want to lift from the top, then drop behind the remaining deck.";
+                ribbonInstruction.innerText = "Slide along the fan to the last card of the packet you want to lift, then press Move this packet. It drops behind the rest of the deck.";
             } else if (manualActionMode === 'cut') {
                 ribbonTitle.innerText = "The Ribbon Spread: Choose the Cut Point";
-                ribbonInstruction.innerText = "Click the card where your left-hand pile should end; the remaining cards become the right-hand pile.";
+                ribbonInstruction.innerText = "Slide along the fan to where your left-hand pile should end, then press Cut here. The rest become the right-hand pile.";
             } else {
                 ribbonTitle.innerText = "The Ribbon Spread: Choose Your Cards";
-                ribbonInstruction.innerText = "Click any card from the ribbon spread above to deal it to the next empty slot!";
+                ribbonInstruction.innerText = "Slide your finger or mouse along the fan. Click or lift your finger to hold a card, adjust with ◀ ▶, then press Take this card.";
             }
 
             ribbonScroll.innerHTML = '';
+            ribbonSelection = null;
+            ribbonSelectionLocked = false;
 
-            const total = physicalDeck.length;
-            const radius = window.innerWidth < 640 ? 165 : 245; // Responsive radius alignment
-            const startAngle = -68;
-            const endAngle = 68;
-
-            physicalDeck.forEach((cardState, index) => {
+            physicalDeck.forEach(() => {
                 const cardEl = document.createElement('div');
-                // Absolute placement centered at bottom, sweeping outward radially via inline transitions
-                cardEl.className = "ribbon-card absolute bottom-6 left-1/2 -ml-7 sm:-ml-10 w-14 h-24 sm:w-20 sm:h-32 cursor-pointer rounded-xl border border-cosmic-500/30 bg-gradient-to-b from-cosmic-950 to-cosmic-900 hover:border-aurora-gold hover:shadow-lg hover:shadow-cosmic-500/40 hover:z-50 transition-all duration-300 origin-bottom transform-gpu focus:outline-none focus:ring-2 focus:ring-aurora-gold/60";
-                cardEl.setAttribute('role', 'button');
-                cardEl.setAttribute('tabindex', '0');
-                cardEl.setAttribute('aria-label', `Select card ${index + 1} of ${total}`);
-                
-                // Distribute angles evenly across the crescent arc
-                const angle = startAngle + (index / (total - 1 || 1)) * (endAngle - startAngle);
-                
-                cardEl.style.transform = `rotate(${angle}deg) translateY(-${radius}px)`;
-
-                // Pull outward smoothly when hovering
-                cardEl.addEventListener('mouseenter', () => {
-                    cardEl.style.transform = `rotate(${angle}deg) translateY(-${radius + 22}px) scale(1.08)`;
-                });
-                cardEl.addEventListener('mouseleave', () => {
-                    cardEl.style.transform = `rotate(${angle}deg) translateY(-${radius}px)`;
-                });
-
+                cardEl.className = "ribbon-card absolute left-0 top-0 rounded-lg border border-aurora-gold/30 bg-gradient-to-b from-cosmic-950 to-cosmic-900 transition-transform duration-150 motion-reduce:transition-none pointer-events-none";
+                cardEl.setAttribute('aria-hidden', 'true');
                 cardEl.innerHTML = `
-                    <div class="card-back-art w-full h-full border border-aurora-gold/20 rounded-md flex items-center justify-center">
+                    <div class="card-back-art w-full h-full rounded-md flex items-center justify-center">
                         <span class="constellation-mark scale-50"></span>
                     </div>
                 `;
-
-                cardEl.addEventListener('click', () => handleRibbonCardClick(index));
-                cardEl.addEventListener('keydown', (event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        handleRibbonCardClick(index);
-                    }
-                });
                 ribbonScroll.appendChild(cardEl);
             });
+            setUpRibbonControls(ribbonScroll);
+            paintRibbon();
+        }
+
+        // ================= MAGNIFYING FAN =================
+        // The card under the finger or pointer rises and grows. It is only taken when confirmed.
+        function ribbonCardWidth(fanWidth) {
+            return fanWidth < 600 ? 54 : 74;
+        }
+
+        function paintRibbon() {
+            const fan = document.getElementById('ribbon-spread-scroll');
+            const cards = fan.querySelectorAll('.ribbon-card');
+            const fanWidth = fan.clientWidth;
+            const phone = fanWidth < 600;
+            const width = ribbonCardWidth(fanWidth);
+            const height = width * 1.65;
+            const total = cards.length;
+
+            // A hidden fan has no width yet; the resize observer paints it when it appears.
+            if (fanWidth) cards.forEach((cardEl, index) => {
+                const position = total > 1 ? index / (total - 1) : 0.5;
+                const distance = ribbonSelection === null ? null : index - ribbonSelection;
+                const selected = distance === 0;
+                // Neighbours move aside to make room around the selected card.
+                const push = distance === null || selected ? 0
+                    : Math.sign(distance) * (phone ? 24 : 38) * Math.max(0, 1 - (Math.abs(distance) - 1) / 14);
+                const left = 12 + position * (fanWidth - 24 - width) + push;
+                const top = (phone ? 110 : 140) + Math.pow(position - 0.5, 2) * 160;
+                const scale = phone ? 1.5 : 1.6;
+                // The raised card is held in far enough to stay whole at either end of the fan.
+                const overhang = selected ? width * (scale - 1) / 2 : 0;
+                Object.assign(cardEl.style, {
+                    width: `${width}px`,
+                    height: `${height}px`,
+                    left: `${Math.max(2 + overhang, Math.min(fanWidth - width - 4 - overhang, left))}px`,
+                    top: `${top}px`,
+                    zIndex: selected ? 200 : index,
+                    transform: selected ? `translateY(-${phone ? 80 : 100}px) scale(${scale})` : `rotate(${(position - 0.5) * 34}deg)`,
+                    borderWidth: selected ? '3px' : '1px',
+                    borderColor: selected ? '#f7d77b' : ''
+                });
+            });
+            describeRibbonSelection(fan, total);
+        }
+
+        function describeRibbonSelection(fan, total) {
+            const chosen = ribbonSelection !== null;
+            const number = chosen ? ribbonSelection + 1 : 0;
+            let text = 'No card selected';
+            let action = 'Take this card';
+            if (manualActionMode === 'overhand') {
+                action = 'Move this packet';
+                // The packet can never be the whole deck.
+                if (chosen) text = `Packet: top ${Math.min(number, total - 1)} cards`;
+            } else if (manualActionMode === 'cut') {
+                action = 'Cut here';
+                if (chosen) text = `Cut after card ${Math.min(number, total - 1)} of ${total}`;
+            } else if (chosen) {
+                text = `Card ${number} of ${total}`;
+            }
+            document.getElementById('ribbon-selection').innerText = text;
+            const confirm = document.getElementById('ribbon-confirm');
+            confirm.innerText = action;
+            confirm.disabled = !chosen;
+            fan.setAttribute('aria-valuemax', total);
+            fan.setAttribute('aria-valuenow', chosen ? number : 1);
+            fan.setAttribute('aria-valuetext', text);
+        }
+
+        function selectRibbonCard(index) {
+            const next = Math.max(0, Math.min(physicalDeck.length - 1, index));
+            if (next === ribbonSelection) return;
+            ribbonSelection = next;
+            paintRibbon();
+        }
+
+        function stepRibbonSelection(step) {
+            ribbonSelectionLocked = true;
+            if (Math.abs(step) >= 100) { // Home and End jump to either end of the fan
+                selectRibbonCard(step < 0 ? 0 : physicalDeck.length - 1);
+                return;
+            }
+            selectRibbonCard(ribbonSelection === null ? Math.floor(physicalDeck.length / 2) : ribbonSelection + step);
+        }
+
+        function confirmRibbonSelection() {
+            if (ribbonSelection === null) return;
+            const index = ribbonSelection;
+            ribbonSelection = null; // A second press cannot take another card
+            handleRibbonCardClick(index);
+        }
+
+        // Added once; the cards inside the fan are replaced on every render.
+        function setUpRibbonControls(fan) {
+            if (fan.dataset.ready) return;
+            fan.dataset.ready = 'true';
+            let pressed = false;
+            const selectUnderPointer = event => {
+                const bounds = fan.getBoundingClientRect();
+                const width = ribbonCardWidth(bounds.width);
+                const position = (event.clientX - bounds.left - 12 - width / 2) / (bounds.width - 24 - width);
+                selectRibbonCard(Math.round(Math.max(0, Math.min(1, position)) * (physicalDeck.length - 1)));
+            };
+            fan.addEventListener('pointerdown', event => {
+                pressed = true;
+                // A click or touch keeps the card selected while the pointer travels to the button.
+                ribbonSelectionLocked = true;
+                fan.setPointerCapture(event.pointerId);
+                selectUnderPointer(event);
+            });
+            fan.addEventListener('pointermove', event => {
+                if (pressed || (event.pointerType === 'mouse' && !ribbonSelectionLocked)) selectUnderPointer(event);
+            });
+            ['pointerup', 'pointercancel'].forEach(type => fan.addEventListener(type, () => { pressed = false; }));
+            fan.addEventListener('keydown', event => {
+                const steps = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, Home: -100, End: 100 };
+                if (event.key in steps) {
+                    event.preventDefault();
+                    stepRibbonSelection(steps[event.key]);
+                } else if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    confirmRibbonSelection();
+                }
+            });
+            new ResizeObserver(() => paintRibbon()).observe(fan);
         }
 
         function handleRibbonCardClick(index) {
@@ -1944,7 +2050,7 @@
             manualActionMode = 'overhand';
             playChime("C4");
             document.getElementById('altar-status').innerText = "Choose an overhand packet from the ribbon";
-            document.getElementById('altar-instruction').innerText = "Click a card in the ribbon to set the packet size; no random numbers are used.";
+            document.getElementById('altar-instruction').innerText = "Choose a card in the fan to set the packet size; no random numbers are used.";
             renderRibbonSpread();
         }
 
@@ -1974,7 +2080,7 @@
             manualActionMode = 'cut';
             playChime("G4");
             document.getElementById('altar-status').innerText = "Choose a cut point from the ribbon";
-            document.getElementById('altar-instruction').innerText = "Click the ribbon card where the left pile should end.";
+            document.getElementById('altar-instruction').innerText = "Choose the card in the fan where the left pile should end.";
             renderRibbonSpread();
         }
 
